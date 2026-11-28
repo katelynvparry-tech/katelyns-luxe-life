@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AurOra's Luxe Run | Chic Games Lounge</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --rose:#e8a0b8; --gold:#d4a574; --cream:#fdf6f0; }
+* { box-sizing:border-box; margin:0; padding:0 }
+body {
+  font-family:'Outfit',sans-serif;
+  background:linear-gradient(165deg,#2a1a24,#1a1218 55%,#120d12);
+  color:var(--cream); min-height:100vh;
+  display:flex; flex-direction:column; align-items:center;
+  padding:20px 14px 40px;
+}
+.top { width:100%; max-width:650px; margin-bottom:8px }
+.back { color:var(--gold); text-decoration:none }
+h1 { font-family:'Cormorant Garamond',serif; font-size:2.6rem; text-align:center }
+.sub { text-align:center; color:#d8c5ca; margin-bottom:16px }
+.game { width:100%; max-width:650px }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px }
+.stat { text-align:center; background:#35232f; border:1px solid #70505e; border-radius:12px; padding:10px 4px }
+.stat small { display:block; color:var(--gold); font-size:.68rem; text-transform:uppercase }
+.stat strong { font-size:1.2rem }
+.canvas-wrap {
+  width:min(100%, calc(70vh * 0.5714)); margin:0 auto;
+  border-radius:18px; overflow:hidden; border:2px solid var(--gold);
+  box-shadow:0 12px 40px #0008; background:#2a1a24;
+}
+canvas { display:block; width:100%; height:auto; touch-action:none; cursor:pointer }
+#message { text-align:center; color:var(--rose); margin:14px 0 6px; min-height:25px; font-size:1.05rem }
+.hint { text-align:center; font-size:.82rem; color:#b9a5ad; margin-bottom:12px }
+.buttons { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:10px }
+.action {
+  background:linear-gradient(135deg,#e8a0b8,#d4a574); border:none; border-radius:25px;
+  padding:12px 23px; font-family:inherit; font-weight:600; color:#271722; cursor:pointer; font-size:.9rem;
+}
+.action:hover { filter:brightness(1.1) }
+@media(max-width:420px) {
+  .stats { gap:5px } .stat { padding:8px 2px } .stat strong { font-size:1rem } .stat small { font-size:.58rem }
+}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="chic-games-lounge.html">← Back to Lounge</a></div>
+<h1>AurOra's Luxe Run</h1>
+<p class="sub">Your Luxe Concierge is on the move ✨</p>
+
+<div class="game">
+  <div class="stats">
+    <div class="stat"><small>Level</small><strong id="sLevel">1</strong></div>
+    <div class="stat"><small>Score</small><strong id="sScore">0</strong></div>
+    <div class="stat"><small>Diamonds</small><strong id="sGems">0</strong></div>
+    <div class="stat"><small>Best</small><strong id="sBest">0</strong></div>
+  </div>
+  <div class="canvas-wrap"><canvas id="c" width="400" height="700"></canvas></div>
+  <p id="message">Tap or press a key to start running!</p>
+  <p class="hint">← → switch lanes · ↑ / Space jump · ↓ slide. On phones: swipe left/right to change lane, up to jump, down to slide.</p>
+  <div class="buttons"><button class="action" onclick="start(); this.blur()">✨ New Run</button></div>
+</div>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 400, H = 700, CX = W/2, HOR = 230, GND = 600, D0 = 600;
+const LANE_W = 110, HALF_ROAD = LANE_W*1.5 + 20, FAR = 3200;
+const GOLD = '#d4a574', ROSE = '#e8a0b8';
+const SERIF = "'Cormorant Garamond', Georgia, serif";
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const $ = id => document.getElementById(id);
+function setMessage(t) { $('message').textContent = t; }
+const total = () => Math.floor(score) + coins*10;
+function updateStats() {
+  $('sLevel').textContent = Math.floor(total()/150) + 1;
+  $('sScore').textContent = total();
+  $('sGems').textContent = coins;
+  $('sBest').textContent = best;
+}
+
+// ---------- palettes: blush day -> rose-gold sunset -> plum night -> pearl dawn ----------
+const pal = [
+  { top:[255,190,215], bot:[255,238,242], ground:[238,196,210], road:[232,224,222], road2:[244,238,236], tree:[255,150,190] },
+  { top:[255,140,150], bot:[255,208,150], ground:[212,152,152], road:[205,182,186], road2:[216,194,198], tree:[240,120,150] },
+  { top:[25,10,50],    bot:[95,42,115],   ground:[62,32,82],    road:[72,56,98],   road2:[84,68,110],   tree:[185,92,152] },
+  { top:[170,150,235], bot:[255,212,232], ground:[192,172,212], road:[216,206,232],road2:[226,216,242], tree:[232,152,202] }
+];
+const KEYS = ['top','bot','ground','road','road2','tree'];
+let cur;
+const rgb = c => `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+function stepPal(dt) {
+  const t = pal[Math.floor(total()/150) % 4];
+  for (const k of KEYS) for (let i=0;i<3;i++) cur[k][i] += (t[k][i]-cur[k][i]) * Math.min(1, dt*1.5);
+}
+
+// ---------- state ----------
+let state = 'menu', deathAt = 0;
+let best = +store.get('auroraRunBest') || 0;
+let player, objs, travel, speed, score = 0, coins = 0, nextSpawn, rows, shake, parts, pops, lvlShown;
+const stars = Array.from({length:45}, () => ({ x:Math.random()*W, y:Math.random()*HOR*0.9, r:Math.random()*1.5+0.5 }));
+const clouds = Array.from({length:6}, (_, i) => ({ x:i*80, y:20+Math.random()*130, r:18+Math.random()*16, v:6+Math.random()*10 }));
+
+const proj = d => 1/(1 + d/D0);
+const yAt = s => HOR + (GND-HOR)*s;
+const xAt = (lane, s) => CX + lane*LANE_W*s;
+
+function reset() {
+  player = { lane:0, px:0, h:0, vy:0, slide:0, t:0 };
+  objs = []; travel = 0; speed = 900; score = 0; coins = 0; nextSpawn = 600; rows = 0;
+  shake = 0; parts = []; pops = []; lvlShown = 0;
+  cur = JSON.parse(JSON.stringify(pal[0]));
+  updateStats();
+}
+
+// ---------- spawning ----------
+function spawnRow(d) {
+  const lvl = Math.min(1, rows/25); rows++;
+  const free = [-1,0,1][Math.random()*3|0];
+  for (const l of [-1,0,1]) {
+    if (l === free) continue;
+    if (Math.random() < 0.8 + 0.15*lvl) {
+      const r = Math.random();
+      const type = r < 0.4 ? 'barrier' : r < 0.7 ? 'overhead' : 'block';
+      objs.push({ type, lane:l, d, v:Math.random()<0.5?0:1 });
+      if (type === 'barrier' && Math.random() < 0.6)
+        for (let i=0;i<3;i++) objs.push({ type:'coin', lane:l, d:d-100+i*100, h:100+(i===1?14:0), got:false });
+    }
+  }
+  if (Math.random() < 0.85)
+    for (let i=0;i<5;i++) objs.push({ type:'coin', lane:free, d:d+i*100, h:35, got:false });
+}
+
+// ---------- input ----------
+function burst(x, y, n, colors, spd) {
+  for (let i=0;i<n;i++) {
+    const a = Math.random()*6.28, v = Math.random()*spd;
+    parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:0.5+Math.random()*0.4, c:colors[i%colors.length] });
+  }
+}
+function start() { reset(); state = 'play'; setMessage('Run, gorgeous, run ✨'); }
+function guard() { if (state === 'play') return true; if (state === 'menu' || (state === 'over' && performance.now()-deathAt > 500)) start(); return false; }
+function jump()  { if (!guard()) return; if (player.h <= 0.01) { player.vy = 640; player.slide = 0; } }
+function slide() { if (!guard()) return; player.slide = 0.6; if (player.h > 0) player.vy = -1000; }
+function left()  { if (guard()) player.lane = Math.max(-1, player.lane-1); }
+function right() { if (guard()) player.lane = Math.min(1, player.lane+1); }
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowleft','a'].includes(k)) left();
+  else if (['arrowright','d'].includes(k)) right();
+  else if (['arrowup','w',' '].includes(k)) { if (!e.repeat) jump(); }
+  else if (['arrowdown','s'].includes(k)) slide();
+  if (['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k)) e.preventDefault();
+});
+let tx = 0, ty = 0;
+cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; e.preventDefault(); }, {passive:false});
+cv.addEventListener('touchend', e => {
+  const t = e.changedTouches[0], dx = t.clientX-tx, dy = t.clientY-ty;
+  if (Math.abs(dx) < 25 && Math.abs(dy) < 25) jump();
+  else if (Math.abs(dx) > Math.abs(dy)) (dx>0 ? right : left)();
+  else (dy<0 ? jump : slide)();
+  e.preventDefault();
+}, {passive:false});
+cv.addEventListener('mousedown', () => { if (state !== 'play') guard(); });
+
+// ---------- update ----------
+function die() {
+  if (state !== 'play') return;
+  state = 'over'; deathAt = performance.now(); shake = 0.45;
+  burst(xAt(player.px,1), GND-player.h-50, 30, ['#f8d77b','#fff','#f4a5c1','#d4a574'], 300);
+  if (total() > best) { best = total(); store.set('auroraRunBest', best); }
+  setMessage('Oh no! You scored ' + total() + '. Tap to run again ♡');
+  updateStats();
+}
+function update(dt) {
+  stepPal(dt);
+  for (const p of parts) { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 300*dt; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+  for (const p of pops) { p.y -= 40*dt; p.life -= dt; }
+  pops = pops.filter(p => p.life > 0);
+  for (const c of clouds) { c.x -= c.v*dt; if (c.x < -60) c.x = W+60; }
+  if (shake > 0) shake -= dt;
+
+  if (state === 'menu') { player.t += dt*9; return; }
+  if (state === 'over') return;
+
+  speed = Math.min(2400, speed + 14*dt);
+  const dist = speed*dt;
+  travel += dist; score += dist/50;
+  player.t += dt*(9 + speed/250);
+
+  player.px += (player.lane - player.px) * Math.min(1, dt*14);
+  if (player.h > 0 || player.vy > 0) {
+    player.vy -= 1800*dt; player.h += player.vy*dt;
+    if (player.h <= 0) { player.h = 0; player.vy = 0; }
+  }
+  if (player.slide > 0) player.slide -= dt;
+
+  if (player.h <= 0 && Math.random() < dt*20)
+    parts.push({ x:xAt(player.px,1)+(Math.random()-.5)*16, y:GND-2, vx:(Math.random()-.5)*40, vy:-40-Math.random()*40, life:0.4, c:Math.random()<.5?'#f8d77b':'#f4a5c1' });
+
+  if (travel >= nextSpawn) { spawnRow(FAR); nextSpawn = travel + 900 + Math.random()*600 - Math.min(300, speed/10); }
+
+  const sliding = player.slide > 0, mid = player.h + 45;
+  for (const o of objs) {
+    o.d -= dist;
+    if (Math.abs(o.d) < 45 && Math.abs(o.lane - player.px) < 0.55) {
+      if (o.type === 'coin') {
+        if (!o.got && Math.abs(o.h - mid) < 42) {
+          o.got = true; coins++;
+          burst(xAt(player.px,1), GND-player.h-60, 10, ['#f4a5c1','#fff','#f8d77b'], 150);
+        }
+      } else if (o.type === 'barrier') { if (player.h < 50) die(); }
+      else if (o.type === 'overhead') { if (!sliding) die(); }
+      else if (o.type === 'block') die();
+    }
+  }
+  objs = objs.filter(o => o.d > -150 && !o.got);
+
+  const lv = Math.floor(total()/150);
+  if (lv > lvlShown) { lvlShown = lv; pops.push({ t:'LEVEL ' + (lv+1) + ' ✨', x:CX, y:200, life:1.2 }); }
+  updateStats();
+}
+
+// ---------- drawing ----------
+function trap(d1, d2, hw, color) {
+  const s1 = proj(d1), s2 = proj(d2);
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.moveTo(CX - hw*s1, yAt(s1)); ctx.lineTo(CX + hw*s1, yAt(s1));
+  ctx.lineTo(CX + hw*s2, yAt(s2)); ctx.lineTo(CX - hw*s2, yAt(s2));
+  ctx.closePath(); ctx.fill();
+}
+function laneLine(l) {
+  const a = proj(-300), b = proj(6000);
+  ctx.beginPath(); ctx.moveTo(xAt(l,a), yAt(a)); ctx.lineTo(xAt(l,b), yAt(b)); ctx.stroke();
+}
+function sparkle(x, y, r) {
+  ctx.beginPath();
+  ctx.moveTo(x, y-r); ctx.lineTo(x+r*0.3, y-r*0.3); ctx.lineTo(x+r, y); ctx.lineTo(x+r*0.3, y+r*0.3);
+  ctx.lineTo(x, y+r); ctx.lineTo(x-r*0.3, y+r*0.3); ctx.lineTo(x-r, y); ctx.lineTo(x-r*0.3, y-r*0.3);
+  ctx.closePath(); ctx.fill();
+}
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
+}
+function flower(x, y, s) {
+  ctx.fillStyle = '#f4a5c1';
+  for (let i=0;i<5;i++) {
+    const a = i*Math.PI*2/5;
+    ctx.beginPath(); ctx.arc(x+Math.cos(a)*7*s, y+Math.sin(a)*7*s, 5*s, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#f8d77b'; ctx.beginPath(); ctx.arc(x, y, 4*s, 0, 7); ctx.fill();
+}
+
+function drawBackground() {
+  const g = ctx.createLinearGradient(0,0,0,HOR);
+  g.addColorStop(0, rgb(cur.top)); g.addColorStop(1, rgb(cur.bot));
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,HOR+1);
+
+  const dark = cur.top[0]+cur.top[1]+cur.top[2];
+  if (dark < 300) {
+    ctx.fillStyle = `rgba(255,255,255,${Math.min(1,(300-dark)/200)})`;
+    for (const s of stars) sparkle(s.x, s.y, s.r*2);
+  }
+  ctx.fillStyle = 'rgba(255,248,225,.9)';
+  ctx.beginPath(); ctx.arc(CX, HOR-30, 42, 0, 7); ctx.fill();
+
+  ctx.fillStyle = dark < 300 ? 'rgba(220,180,240,.25)' : 'rgba(255,255,255,.85)';
+  for (const c of clouds) {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, 7); ctx.arc(c.x+c.r*0.9, c.y+4, c.r*0.8, 0, 7); ctx.arc(c.x-c.r*0.9, c.y+5, c.r*0.7, 0, 7);
+    ctx.fill();
+  }
+  ctx.fillStyle = rgb(cur.ground); ctx.fillRect(0, HOR, W, H-HOR);
+
+  // pink blossom trees and gold lamp posts
+  const gap = 250, first = Math.floor(travel/gap);
+  for (let k = first + Math.ceil(FAR/gap); k >= first; k--) {
+    const d = k*gap - travel; if (d < -150) continue;
+    const s = proj(d), y = yAt(s), v = (k*53)%4;
+    ctx.globalAlpha = Math.max(0, Math.min(1, (FAR-d)/600));
+    for (const side of [-1,1]) {
+      const x = CX + side*(HALF_ROAD + 50 + v*14 + (side>0?20:0))*s;
+      if (k % 2 === 0) {
+        ctx.fillStyle = '#8a5a44'; ctx.fillRect(x-5*s, y-50*s, 10*s, 50*s);
+        ctx.fillStyle = rgb(cur.tree);
+        for (const [ox,oy,r] of [[0,-80,32],[-24,-62,24],[24,-62,24],[0,-52,26]]) {
+          ctx.beginPath(); ctx.arc(x+ox*s, y+oy*s, r*s, 0, 7); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        ctx.beginPath(); ctx.arc(x-10*s, y-88*s, 5*s, 0, 7); ctx.arc(x+14*s, y-70*s, 4*s, 0, 7); ctx.fill();
+      } else {
+        ctx.fillStyle = GOLD; ctx.fillRect(x-3*s, y-120*s, 6*s, 120*s);
+        ctx.fillRect(x-9*s, y-8*s, 18*s, 8*s);
+        ctx.fillStyle = 'rgba(255,240,180,.35)'; ctx.beginPath(); ctx.arc(x, y-128*s, 22*s, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff4c2'; ctx.beginPath(); ctx.arc(x, y-128*s, 9*s, 0, 7); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  trap(-300, 6000, HALF_ROAD, rgb(cur.road));
+  for (let d = -(travel%400); d < 4000; d += 400) trap(Math.max(d,-300), d+200, HALF_ROAD, rgb(cur.road2));
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
+  laneLine(-1.68); laneLine(1.68);
+  ctx.strokeStyle = 'rgba(212,165,116,.6)'; ctx.lineWidth = 2;
+  laneLine(-0.5); laneLine(0.5);
+}
+
+// ---- obstacles ----
+function drawBags(s, x, y) {
+  const bag = (bx, bw, bh, col, rib) => {
+    ctx.fillStyle = col; ctx.fillRect(bx, y-bh*s, bw*s, bh*s);
+    ctx.fillStyle = rib; ctx.fillRect(bx, y-bh*s, bw*s, 7*s);
+    ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, 3*s);
+    ctx.beginPath(); ctx.arc(bx+bw*s/2, y-bh*s, bw*0.24*s, Math.PI, 2*Math.PI); ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,70,60,.5)'; ctx.lineWidth = Math.max(1, 1.5*s); ctx.strokeRect(bx, y-bh*s, bw*s, bh*s);
+  };
+  bag(x-46*s, 42, 52, ROSE, '#fff0f4');
+  bag(x+4*s, 42, 44, '#fff0f4', ROSE);
+  ctx.fillStyle = '#f8d77b'; ctx.beginPath();
+  const cx = x-25*s, cy = y-26*s;
+  ctx.moveTo(cx, cy-9*s); ctx.lineTo(cx+7*s, cy); ctx.lineTo(cx, cy+9*s); ctx.lineTo(cx-7*s, cy); ctx.closePath(); ctx.fill();
+}
+function drawLuggage(s, x, y) {
+  const w = 92, h = 48, L = x-w/2*s;
+  const g = ctx.createLinearGradient(0, y-h*s, 0, y);
+  g.addColorStop(0, '#f1d3a5'); g.addColorStop(0.5, GOLD); g.addColorStop(1, '#a97937');
+  ctx.fillStyle = g; rr(L, y-h*s, w*s, h*s, 6*s); ctx.fill();
+  ctx.fillStyle = ROSE; ctx.fillRect(x-30*s, y-h*s, 9*s, h*s); ctx.fillRect(x+21*s, y-h*s, 9*s, h*s);
+  ctx.strokeStyle = '#7a5420'; ctx.lineWidth = Math.max(1, 3*s);
+  ctx.beginPath(); ctx.moveTo(x-14*s, y-h*s); ctx.lineTo(x-14*s, y-(h+7)*s); ctx.lineTo(x+14*s, y-(h+7)*s); ctx.lineTo(x+14*s, y-h*s); ctx.stroke();
+  ctx.strokeStyle = '#a97937'; ctx.lineWidth = Math.max(1, 2*s); rr(L, y-h*s, w*s, h*s, 6*s); ctx.stroke();
+}
+function drawAwning(s, x, y) {
+  const w = 100, L = x-w/2*s;
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(L, y-125*s, 7*s, 125*s); ctx.fillRect(L+(w-7)*s, y-125*s, 7*s, 125*s);
+  const n = 8, sw = w/n;
+  for (let i=0;i<n;i++) {
+    ctx.fillStyle = i%2 ? '#fff0f4' : ROSE;
+    ctx.fillRect(L + i*sw*s, y-100*s, sw*s, 38*s);
+    ctx.beginPath(); ctx.arc(L + (i+0.5)*sw*s, y-62*s, sw/2*s, 0, Math.PI); ctx.fill();
+  }
+  const g = ctx.createLinearGradient(0, y-125*s, 0, y-100*s);
+  g.addColorStop(0, '#f1d3a5'); g.addColorStop(1, '#a97937');
+  ctx.fillStyle = g; ctx.fillRect(L-4*s, y-125*s, (w+8)*s, 25*s);
+  ctx.fillStyle = ROSE; ctx.beginPath();
+  ctx.moveTo(x, y-123*s); ctx.lineTo(x+9*s, y-112*s); ctx.lineTo(x, y-101*s); ctx.lineTo(x-9*s, y-112*s); ctx.closePath(); ctx.fill();
+}
+function drawHedge(s, x, y) {
+  const w = 96, h = 140, L = x-w/2*s, T = y-h*s;
+  const g = ctx.createLinearGradient(L, 0, L+w*s, 0);
+  g.addColorStop(0, '#12542b'); g.addColorStop(0.5, '#267a3d'); g.addColorStop(1, '#12542b');
+  ctx.fillStyle = g; rr(L, T, w*s, h*s, 8*s); ctx.fill();
+  for (let r=0;r<3;r++) for (let c=0;c<3;c++) flower(L + (18 + c*30 + (r%2)*8)*s, y - (24 + r*40)*s, 0.85*s);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, 4*s); rr(L, T, w*s, h*s, 8*s); ctx.stroke();
+  ctx.fillStyle = '#f1d3a5'; ctx.fillRect(L, y-8*s, w*s, 8*s);
+}
+
+function drawObj(o) {
+  const s = proj(o.d), x = xAt(o.lane, s), y = yAt(s);
+  ctx.globalAlpha = Math.max(0, Math.min(1, (FAR-o.d)/700));
+  if (o.type === 'barrier') (o.v ? drawLuggage : drawBags)(s, x, y);
+  else if (o.type === 'overhead') drawAwning(s, x, y);
+  else if (o.type === 'block') drawHedge(s, x, y);
+  else if (o.type === 'coin') {
+    const sp = 0.35 + 0.65*Math.abs(Math.cos(travel/90 + o.lane));
+    const r = 15*s, cy = y - o.h*s;
+    ctx.fillStyle = ROSE; ctx.beginPath();
+    ctx.moveTo(x, cy-r); ctx.lineTo(x+r*0.85*sp, cy-r*0.25); ctx.lineTo(x, cy+r); ctx.lineTo(x-r*0.85*sp, cy-r*0.25);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(1, 2*s); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
+    ctx.moveTo(x-r*0.3*sp, cy-r*0.3); ctx.lineTo(x, cy-r*0.8); ctx.lineTo(x+r*0.3*sp, cy-r*0.3); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---- AurOra, the Luxe Concierge, running (seen from behind) ----
+function drawRunner() {
+  const x = xAt(player.px, 1), fy = GND - player.h;
+  const sliding = player.slide > 0, air = player.h > 2;
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.beginPath(); ctx.ellipse(x, GND, Math.max(10, 26 - player.h/6), 7, 0, 0, 7); ctx.fill();
+
+  ctx.save(); ctx.translate(x, fy);
+  if (sliding) ctx.scale(1.15, 0.55);
+  const t = player.t, sw = Math.sin(t);
+  const lift = v => air ? 16 : Math.max(0, v)*12;
+  const lL = lift(sw), lR = lift(-sw);
+  const sway = Math.sin(t)*4 + (air ? 6 : 0);
+  ctx.lineCap = 'round';
+
+  // legs + sneakers
+  ctx.strokeStyle = '#3d2a3a'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(-6, -44); ctx.lineTo(-7, -lL-5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(6, -44);  ctx.lineTo(7, -lR-5);  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.ellipse(-7, -lL-3, 7.5, 4.5, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(7, -lR-3, 7.5, 4.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = GOLD; ctx.fillRect(-14, -lL-3, 14, 1.8); ctx.fillRect(0, -lR-3, 14, 1.8);
+
+  // arms (swinging)
+  const lh = air ? -82 : -56 + sw*9, rh = air ? -82 : -56 - sw*9;
+  ctx.strokeStyle = ROSE; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(-15, -72); ctx.lineTo(-21, lh); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(15, -72);  ctx.lineTo(21, rh);  ctx.stroke();
+  ctx.fillStyle = '#f6d0b5';
+  ctx.beginPath(); ctx.arc(-21, lh+3, 3.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(21, rh+3, 3.6, 0, 7); ctx.fill();
+
+  // blazer
+  ctx.fillStyle = ROSE; rr(-15, -78, 30, 36, 7); ctx.fill();
+  ctx.strokeStyle = '#c47a96'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, -76); ctx.lineTo(0, -44); ctx.stroke();
+  ctx.fillStyle = GOLD; ctx.fillRect(-15, -48, 30, 3.5);
+  ctx.fillStyle = '#f1d3a5'; ctx.fillRect(-15, -78, 30, 3);
+
+  // neck, hair, ponytail
+  ctx.fillStyle = '#f6d0b5'; ctx.fillRect(-3.5, -83, 7, 6);
+  ctx.strokeStyle = '#c98a7a'; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(1, -97); ctx.bezierCurveTo(14+sway, -102, 18+sway*1.6, -78, 7+sway*2, -60); ctx.stroke();
+  ctx.fillStyle = '#c98a7a'; ctx.beginPath(); ctx.arc(0, -91, 12.5, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,230,200,.75)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, -91, 8.5, Math.PI*1.15, Math.PI*1.8); ctx.stroke();
+  ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(2, -99, 3, 0, 7); ctx.fill();
+
+  // concierge headset
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(0, -91, 13.6, Math.PI*1.03, Math.PI*1.97); ctx.stroke();
+  ctx.fillStyle = GOLD;
+  ctx.beginPath(); ctx.arc(-13.6, -90, 4.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(13.6, -90, 4.6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd1e8';
+  ctx.beginPath(); ctx.arc(-13.6, -90, 1.9, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(13.6, -90, 1.9, 0, 7); ctx.fill();
+  ctx.lineCap = 'butt';
+  ctx.restore();
+
+  // floating AI orb companion
+  const oy = fy - (sliding ? 62 : 108) + Math.sin(t*0.4)*4, ox = x + 34;
+  const glow = ctx.createRadialGradient(ox, oy, 2, ox, oy, 26);
+  glow.addColorStop(0, 'rgba(255,209,232,.9)'); glow.addColorStop(1, 'rgba(244,165,193,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(ox, oy, 26, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff6fa'; ctx.beginPath(); ctx.arc(ox, oy, 6, 0, 7); ctx.fill();
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.ellipse(ox, oy, 12, 4, t*0.15, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#f8d77b'; sparkle(ox + Math.cos(t*0.5)*12, oy + Math.sin(t*0.5)*4, 3);
+}
+
+function outlined(text, x, y, size, fill) {
+  ctx.font = `700 ${size}px ${SERIF}`; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(70,25,50,.75)'; ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, y); ctx.fillStyle = fill || '#fff'; ctx.fillText(text, x, y);
+}
+function drawHUD() {
+  ctx.textAlign = 'center'; outlined(String(total()), CX, 62, 48);
+  for (const p of pops) { ctx.globalAlpha = Math.min(1, p.life*2); outlined(p.t, p.x, p.y, 28, '#f8d77b'); }
+  ctx.globalAlpha = 1;
+}
+function overlay(title, lines) {
+  ctx.fillStyle = 'rgba(42,26,36,.72)'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.strokeRect(24, 215, W-48, 240);
+  ctx.textAlign = 'center'; outlined(title, CX, 275, 38, '#f8d77b');
+  ctx.font = `600 18px ${SERIF}`; ctx.fillStyle = '#fdf6f0';
+  lines.forEach((t,i) => ctx.fillText(t, CX, 318 + i*26));
+}
+
+function render() {
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random()-.5)*24*shake, (Math.random()-.5)*24*shake);
+  drawBackground();
+  const sorted = objs.slice().sort((a,b) => b.d - a.d);
+  for (const o of sorted) if (o.d >= 0) drawObj(o);
+  drawRunner();
+  for (const o of sorted) if (o.d < 0) drawObj(o);
+  for (const p of parts) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life*2)); ctx.fillStyle = p.c;
+    sparkle(p.x, p.y, 4);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  drawHUD();
+  if (state === 'menu') overlay("AurOra's Luxe Run", ['Your Luxe Concierge is on the move ✨','','Jump the bags and luggage,','slide under the awnings,','switch lanes around the hedges.','','Tap or press a key to start']);
+  if (state === 'over') {
+    const sc = total();
+    const medal = sc >= 600 ? '💎 Diamond Icon' : sc >= 300 ? '👑 Luxe Legend' : sc >= 100 ? '🌸 Rising Star' : 'Keep glowing ♡';
+    overlay('Game Over', ['Score: ' + sc + '   ·   Best: ' + best, medal, '', 'Tap or press a key to run again']);
+  }
+}
+
+reset();
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  update(dt); render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+
