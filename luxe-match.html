@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luxe Match | Chic Games Lounge</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#e8a0b8;--gold:#d4a574;--cream:#fdf6f0;--plum:#4a2c4a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:linear-gradient(160deg,#fdf6f0,#f9dfe8);color:var(--plum);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
+a.back{align-self:flex-start;color:var(--plum);text-decoration:none;font-size:14px;opacity:.7}
+h1{font-family:'Cormorant Garamond',serif;font-size:2.4rem;margin:8px 0 14px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:380px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--gold);border-radius:14px;padding:8px;text-align:center}
+.stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.5rem}
+.stat span{font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:380px;padding:14px;background:#fff;border:2px solid var(--gold);border-radius:20px}
+.card{aspect-ratio:1;perspective:600px;cursor:pointer;border:0;background:none}
+.inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.front{background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff;font-size:1.6rem}
+.back{background:var(--cream);border:2px solid var(--rose);transform:rotateY(180deg);font-size:2rem}
+.card.done .back{background:#fff0f5;border-color:var(--gold);box-shadow:0 0 12px rgba(212,165,116,.7)}
+#msg{margin:14px 0;min-height:24px;font-family:'Cormorant Garamond',serif;font-size:1.3rem;text-align:center}
+.action{background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff;border:0;border-radius:30px;padding:12px 28px;font-family:'Outfit';font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="back" href="chic-games-lounge.html">← Chic Games Lounge</a>
+<h1>Luxe Match</h1>
+<div class="stats">
+  <div class="stat"><b id="sLevel">1</b><span>Level</span></div>
+  <div class="stat"><b id="sMoves">0</b><span>Moves</span></div>
+  <div class="stat"><b id="sBest">-</b><span>Best</span></div>
+</div>
+<div id="board"></div>
+<div id="msg">Find all the pairs ✨</div>
+<button class="action" id="btn">✨ New Game</button>
+
+<script>
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ICONS=['💎','👠','👜','💄','🌸','💍','🎀','🥂','🧴','👗','✨','🕶️'];
+let level=1,moves=0,first=null,lock=false,matched=0,pairs=6;
+const board=document.getElementById('board'),msg=document.getElementById('msg'),btn=document.getElementById('btn');
+
+function bestKey(){return 'luxeMatchBest'+level}
+function showBest(){const b=store.get(bestKey());document.getElementById('sBest').textContent=b||'-'}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function newGame(){
+  pairs=Math.min(4+level*2,12);
+  moves=0;first=null;lock=false;matched=0;
+  document.getElementById('sLevel').textContent=level;
+  document.getElementById('sMoves').textContent=0;
+  showBest();
+  msg.textContent='Find all the pairs ✨';
+  btn.textContent='✨ New Game';
+  const deck=shuffle(ICONS.slice(0,pairs).flatMap(i=>[i,i]));
+  board.innerHTML='';
+  deck.forEach(icon=>{
+    const c=document.createElement('button');
+    c.className='card';c.dataset.icon=icon;
+    c.innerHTML='<div class="inner"><div class="face front">🌸</div><div class="face back">'+icon+'</div></div>';
+    c.addEventListener('click',()=>pick(c));
+    board.appendChild(c);
+  });
+}
+
+function pick(c){
+  if(lock||c.classList.contains('flip')||c.classList.contains('done'))return;
+  c.classList.add('flip');
+  if(!first){first=c;return}
+  moves++;document.getElementById('sMoves').textContent=moves;
+  if(first.dataset.icon===c.dataset.icon){
+    first.classList.add('done');c.classList.add('done');
+    first=null;matched++;
+    if(matched===pairs)win();
+  }else{
+    lock=true;const a=first;first=null;
+    setTimeout(()=>{a.classList.remove('flip');c.classList.remove('flip');lock=false},800);
+  }
+}
+
+function win(){
+  const b=parseInt(store.get(bestKey())||'0');
+  if(!b||moves<b){store.set(bestKey(),moves);showBest();msg.textContent='New best: '+moves+' moves! 💎'}
+  else msg.textContent='Gorgeous! Solved in '+moves+' moves 💎';
+  btn.textContent='Next Level →';
+  btn.onclick=()=>{level=level>=4?1:level+1;btn.onclick=newGame;newGame()};
+}
+btn.onclick=newGame;
+newGame();
+</script>
+</body>
+</html>
+
