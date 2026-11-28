@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Spotlight | Katelyn's Luxe Life</title>
+<style>
+:root {
+  --bg:#100f17;
+  --panel:#1d1a27;
+  --pink:#e8a0b0;
+  --gold:#d4af70;
+  --cream:#f8f4ef;
+  --muted:#b9afbd;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--cream);
+  font-family:Arial,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+.top{
+  text-align:center;padding:12px;
+  background:#090810;color:var(--pink);
+  font-size:11px;letter-spacing:3px;
+}
+header{
+  padding:22px 6%;display:flex;justify-content:space-between;
+  align-items:center;gap:18px;flex-wrap:wrap;
+  border-bottom:1px solid #39313e;
+}
+.logo{font-family:Georgia,serif;font-size:25px;letter-spacing:2px}
+.logo span{color:var(--pink)}
+.sublogo{font-size:9px;letter-spacing:4px;color:var(--gold);margin-top:5px}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{font-size:12px;color:var(--muted)}
+nav a:hover{color:var(--pink)}
+.hero{
+  min-height:440px;padding:75px 8%;
+  display:flex;align-items:center;
+  background:
+    linear-gradient(90deg,#100f17 0%,#100f17df 45%,#100f1760 100%),
+    url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1600') center/cover;
+}
+.hero-content{max-width:650px}
+.eyebrow{
+  color:var(--pink);font-size:11px;letter-spacing:4px;
+  text-transform:uppercase;font-weight:bold;
+}
+h1{font: bold clamp(43px,7vw,72px)/1.05 Georgia,serif;margin:18px 0}
+h1 span{color:var(--pink)}
+.hero p{color:#ddd2dc;line-height:1.8;max-width:500px}
+.btn{
+  border:0;background:var(--pink);color:#211521;
+  padding:13px 20px;font-weight:bold;cursor:pointer;
+  display:inline-block;margin:12px 6px 0 0;border-radius:4px;
+}
+.btn.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.strip{
+  padding:14px;text-align:center;background:#211b29;
+  color:var(--gold);letter-spacing:3px;font-size:10px;
+}
+section{padding:60px 7%}
+.heading{margin-bottom:28px}
+.heading h2{font:36px Georgia,serif;margin:9px 0}
+.heading p{color:var(--muted);font-size:13px}
+.cards{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;
+}
+.card{
+  background:var(--panel);border:1px solid #38303d;
+  border-radius:9px;overflow:hidden;
+}
+.video{aspect-ratio:16/9;background:#08080d}
+.video iframe{width:100%;height:100%;border:0}
+.info{padding:19px}
+.tag{font-size:10px;letter-spacing:2px;color:var(--pink);text-transform:uppercase}
+.info h3{font:22px Georgia,serif;margin:10px 0}
+.info p{font-size:13px;color:var(--muted);line-height:1.7}
+.profile-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;
+}
+.profile{
+  padding:22px 15px;text-align:center;background:var(--panel);
+  border:1px solid #38303d;border-radius:9px;
+}
+.avatar{
+  width:78px;height:78px;margin:auto auto 15px;
+  border-radius:50%;border:2px solid var(--pink);
+  display:grid;place-items:center;color:var(--gold);
+  font:25px Georgia,serif;background:#322637;overflow:hidden;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile h3{font:19px Georgia,serif;margin:8px 0}
+.profile p{font-size:12px;color:var(--muted)}
+.profile button{
+  background:none;border:1px solid var(--pink);
+  color:var(--pink);padding:9px 13px;cursor:pointer;
+}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+input,select,textarea{
+  width:100%;padding:12px;border:1px solid #514452;
+  background:#17141f;color:white;border-radius:5px;
+}
+.filters input,.filters select{width:auto;min-width:190px}
+.about{
+  background:#211b29;display:grid;
+  grid-template-columns:1fr 1fr;gap:35px;align-items:center;
+}
+.about h2{font:38px Georgia,serif}
+.about p{line-height:1.8;color:var(--muted)}
+.quote{
+  padding:32px;border-left:3px solid var(--pink);
+  background:#17141f;font:24px Georgia,serif;color:var(--gold);
+}
+.formbox{
+  max-width:800px;margin:auto;padding:30px;
+  background:var(--panel);border:1px solid #403443;border-radius:10px;
+}
+.formbox h2{font:32px Georgia,serif}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{margin:12px 0}
+.field label{display:block;margin-bottom:8px;font-size:12px;color:var(--gold)}
+textarea{min-height:90px;resize:vertical}
+.notice{font-size:12px;line-height:1.7;color:var(--muted);padding:14px;background:#17141f;margin:15px 0}
+footer{text-align:center;padding:38px;background:#090810;color:var(--muted);font-size:12px}
+footer strong{color:var(--pink);letter-spacing:3px}
+.back{color:var(--gold);font-size:12px}
+@media(max-width:800px){
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .profile-grid{grid-template-columns:repeat(2,1fr)}
+ .about{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+ header{display:block}
+ nav{margin-top:20px;gap:13px}
+ .cards,.profile-grid,.formgrid{grid-template-columns:1fr}
+ section{padding:43px 6%}
+ .hero{padding:60px 7%}
+}
+</style>
+</head>
+
+<body>
+<div class="top">KATELYN'S LUXE LIFE PRESENTS • COLLEGE CULTURE & SPORTS</div>
+
+<header>
+  <div>
+    <div class="logo">CAMPUS <span>SPOTLIGHT</span></div>
+    <div class="sublogo">BEYOND THE GAME</div>
+  </div>
+  <nav>
+    <a href="#home">HOME</a>
+    <a href="#interviews">INTERVIEWS</a>
+    <a href="#athletes">ATHLETES</a>
+    <a href="#about">OUR STORY</a>
+    <a href="#submit">SUBMIT</a>
+    <a class="back" href="index.html">← LUXE LIFE</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <div class="hero-content">
+    <div class="eyebrow">The faces behind the game</div>
+    <h1>Every Athlete Has A <span>Story.</span></h1>
+    <p>
+      The victories, the sacrifices, the personalities and the dreams.
+      Get to know the college athletes behind the jerseys.
+    </p>
+    <a href="#interviews" class="btn">WATCH INTERVIEWS →</a>
+    <a href="#athletes" class="btn secondary">MEET THE ATHLETES</a>
+  </div>
+</div>
+
+<div class="strip">SPORTS • CULTURE • AMBITION • PERSONALITY • COMMUNITY</div>
+
+<section id="interviews">
+  <div class="heading">
+    <div class="eyebrow">On camera</div>
+    <h2>Latest Interviews</h2>
+    <p>Real conversations with the people behind college sports.</p>
+  </div>
+  <div class="cards" id="videos"></div>
+</section>
+
+<section id="athletes">
+  <div class="heading">
+    <div class="eyebrow">Get to know them</div>
+    <h2>Athlete Directory</h2>
+    <p>Discover the personalities, stories and ambitions of college athletes.</p>
+  </div>
+  <div class="filters">
+    <input id="search" placeholder="Search athletes..." oninput="render()">
+    <select id="filter" onchange="render()">
+      <option value="">All Sports</option>
+      <option>Basketball</option>
+      <option>Football</option>
+      <option>Soccer</option>
+      <option>Baseball</option>
+      <option>Softball</option>
+      <option>Volleyball</option>
+      <option>Swimming</option>
+      <option>Track & Field</option>
+      <option>Other</option>
+    </select>
+  </div>
+  <div class="profile-grid" id="profiles"></div>
+</section>
+
+<section class="about" id="about">
+  <div>
+    <div class="eyebrow">Our perspective</div>
+    <h2>More Than A Game.</h2>
+    <p>
+      Campus Spotlight celebrates the people behind college athletics.
+      Through interviews, profiles and personal stories, we explore
+      what it really means to be a student-athlete.
+    </p>
+    <p>
+      Because an athlete is more than a number, a position or a final score.
+    </p>
+  </div>
+  <div class="quote">
+    "Every jersey has a name. Every name has a story."
+  </div>
+</section>
+
+<section id="submit">
+  <div class="formbox">
+    <div class="eyebrow">Editorial studio</div>
+    <h2>Add An Interview</h2>
+    <p style="color:var(--muted);font-size:13px;line-height:1.7">
+      Add an athlete profile and embed your published interview video.
+    </p>
+    <div class="notice">
+      This starter version saves posts in this browser only.
+      To publish posts for every website visitor, connect a shared database
+      such as your existing Supabase project.
+    </div>
+
+    <form id="postForm">
+      <div class="formgrid">
+        <div class="field">
+          <label>Athlete Name *</label>
+          <input id="name" required placeholder="Full name">
+        </div>
+        <div class="field">
+          <label>Sport *</label>
+          <select id="sport" required>
+            <option value="">Choose sport</option>
+            <option>Basketball</option><option>Football</option>
+            <option>Soccer</option><option>Baseball</option>
+            <option>Softball</option><option>Volleyball</option>
+            <option>Swimming</option><option>Track & Field</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>College</label>
+          <input id="college" placeholder="University">
+        </div>
+        <div class="field">
+          <label>Position / Year</label>
+          <input id="position" placeholder="Guard • Junior">
+        </div>
+      </div>
+      <div class="field">
+        <label>Interview Title *</label>
+        <input id="title" required placeholder="Meet the athlete...">
+      </div>
+      <div class="field">
+        <label>YouTube Video URL *</label>
+        <input id="video" type="url" required placeholder="https://youtube.com/watch?v=...">
+      </div>
+      <div class="field">
+        <label>Athlete Photo URL (optional)</label>
+        <input id="photo" type="url" placeholder="Approved photo URL">
+      </div>
+      <div class="field">
+        <label>About This Athlete</label>
+        <textarea id="bio" placeholder="Their background, achievements and story..."></textarea>
+      </div>
+      <div class="field">
+        <label>Interview Description</label>
+        <textarea id="description" placeholder="What did you discuss?"></textarea>
+      </div>
+      <button class="btn" type="submit">ADD INTERVIEW →</button>
+    </form>
+    <p id="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>
+  <strong>CAMPUS SPOTLIGHT</strong>
+  <p>BEYOND THE GAME • PART OF KATELYN'S LUXE LIFE</p>
+  <p><a href="index.html">← Return to Luxe Life</a></p>
+  <p>© <span id="year"></span> Katelyn's Luxe Life</p>
+</footer>
+
+<script>
+const KEY = "luxeCampusSpotlight";
+const $ = id => document.getElementById(id);
+
+function getPosts(){
+  try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+  catch{return []}
+}
+function savePosts(posts){
+  localStorage.setItem(KEY,JSON.stringify(posts));
+}
+function esc(v){
+  return String(v||"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function initials(name){
+  return name.split(" ").map(x=>x[0]).slice(0,2).join("");
+}
+function embedUrl(url){
+  try{
+    const u=new URL(url);
+    const host=u.hostname.replace(/^www\./,"");
+    let id="";
+    if(host==="youtu.be") id=u.pathname.slice(1).split("/")[0];
+    if(host==="youtube.com"||host==="m.youtube.com"){
+      if(u.pathname==="/watch") id=u.searchParams.get("v");
+      else if(/^\/(shorts|embed|live)\//.test(u.pathname))
+        id=u.pathname.split("/")[2];
+    }
+    if(id && /^[\w-]{11}$/.test(id))
+      return "https://www.youtube-nocookie.com/embed/"+id;
+    if(host==="vimeo.com"||host==="player.vimeo.com"){
+      const match=u.pathname.match(/(\d+)/);
+      if(match)return "https://player.vimeo.com/video/"+match[1];
+    }
+  }catch(e){}
+  return "";
+}
+function render(){
+  const posts=getPosts();
+  const query=$("search").value.toLowerCase();
+  const sport=$("filter").value;
+  const list=posts.filter(p=>
+    (!sport||p.sport===sport) &&
+    [p.name,p.sport,p.college,p.title].join(" ").toLowerCase().includes(query)
+  );
+
+  $("videos").innerHTML="";
+  $("profiles").innerHTML="";
+
+  if(!list.length){
+    $("videos").innerHTML='<p style="color:#b9afbd">Your first interview is waiting to be added!</p>';
+    $("profiles").innerHTML='<p style="color:#b9afbd">Athlete profiles will appear here.</p>';
+    return;
+  }
+
+  list.forEach(p=>{
+    const frame=embedUrl(p.video);
+    const card=document.createElement("article");
+    card.className="card";
+    card.innerHTML=`
+      <div class="video">
+      ${frame?`<iframe src="${esc(frame)}" title="${esc(p.title)}" loading="lazy" allowfullscreen></iframe>`:'<p style="padding:40px;color:white">Video unavailable</p>'}
+      </div>
+      <div class="info">
+        <div class="tag">${esc(p.sport)} • INTERVIEW</div>
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.description)}</p>
+        <p>${esc(p.name)} · ${esc(p.college)}</p>
+        <button class="btn secondary" onclick="profile('${esc(p.id)}')">MEET THE ATHLETE</button>
+      </div>`;
+    $("videos").appendChild(card);
+
+    const profileCard=document.createElement("article");
+    profileCard.className="profile";
+    profileCard.innerHTML=`
+      <div class="avatar">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:esc(initials(p.name))}</div>
+      <h3>${esc(p.name)}</h3>
+      <p>${esc(p.sport)} · ${esc(p.position)}</p>
+      <p>${esc(p.college)}</p>
+      <button onclick="profile('${esc(p.id)}')">VIEW PROFILE</button>`;
+    $("profiles").appendChild(profileCard);
+  });
+}
+function profile(id){
+  const p=getPosts().find(x=>x.id===id);
+  if(!p)return;
+  alert(
+    "ATHLETE SPOTLIGHT\n\n"+p.name+
+    "\n"+p.sport+" | "+p.position+
+    "\n"+p.college+
+    "\n\nABOUT THE ATHLETE\n"+(p.bio||"More about this athlete coming soon.")+
+    "\n\nINTERVIEW\n"+p.title+
+    "\n"+p.description
+  );
+}
+$("postForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const video=$("video").value.trim();
+  if(!embedUrl(video)){
+    $("status").textContent="Please enter a valid YouTube or Vimeo link.";
+    return;
+  }
+  const post={
+    id:Date.now().toString(),
+    name:$("name").value.trim(),
+    sport:$("sport").value,
+    college:$("college").value.trim(),
+    position:$("position").value.trim(),
+    title:$("title").value.trim(),
+    video,
+    photo:$("photo").value.trim(),
+    bio:$("bio").value.trim(),
+    description:$("description").value.trim()
+  };
+  const posts=getPosts();
+  posts.unshift(post);
+  savePosts(posts);
+  e.target.reset();
+  $("status").textContent="Interview added to your local preview!";
+  render();
+  $("interviews").scrollIntoView();
+});
+$("year").textContent=new Date().getFullYear();
+render();
+</script>
+</body>
+</html>
