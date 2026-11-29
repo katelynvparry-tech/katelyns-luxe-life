@@ -521,7 +521,228 @@
           </div>
         </div>
       `,
+      calendar: `
+        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
+          <div class="text-center mb-8">
+            <p class="text-xs tracking-widest text-amber-600 font-semibold">
+              YOUR LIFE, BEAUTIFULLY ORGANIZED
+            </p>
+            <h2 class="text-4xl font-serif gradient-text mt-2">
+              Luxe Life Calendar
+            </h2>
+            <p class="text-stone-500 mt-2">
+              Classes, appointments, plans and special moments.
+            </p>
+          </div>
 
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <p id="calendar-access" class="text-sm text-stone-500">
+              Viewing calendar • Admin access is required to manage events.
+            </p>
+
+            <div class="flex gap-2">
+              <button onclick="showCalendarLogin()"
+                class="px-4 py-2 rounded-full border border-rose-200 text-rose-700">
+                Admin Login
+              </button>
+
+              <button id="calendar-add" onclick="openCalendarEvent()"
+                class="hidden px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white">
+                + Add Event
+              </button>
+            </div>
+          </div>
+
+          <div id="luxe-calendar"
+            class="bg-white rounded-2xl p-3 border border-stone-100">
+          </div>
+
+          <p class="text-xs text-stone-400 mt-4">
+            Calendar events are saved in this browser on this device.
+          </p>
+
+          <div id="calendar-login-panel"
+            class="hidden mt-5 rounded-2xl bg-rose-50 border border-rose-100 p-5">
+
+            <h3 class="font-semibold mb-2">Calendar Admin Access</h3>
+            <p class="text-sm text-stone-500 mb-3">
+              Enter the calendar admin code to manage events.
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <input id="calendar-code" type="password"
+                placeholder="Admin code"
+                class="flex-1 min-w-0 rounded-xl border border-rose-200 p-3">
+
+              <button onclick="unlockLuxeCalendar()"
+                class="rounded-xl bg-rose-500 text-white px-5 py-3">
+                Unlock
+              </button>
+
+              <button onclick="hideCalendarLogin()"
+                class="rounded-xl border border-stone-200 px-4 py-3">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div id="calendar-event-panel"
+            class="hidden mt-5 rounded-2xl bg-amber-50 border border-amber-100 p-5">
+
+            <h3 id="calendar-event-heading" class="font-semibold mb-3">
+              Add an event
+            </h3>
+
+            <form onsubmit="saveLuxeCalendarEvent(event)"
+              class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+              <input id="luxe-event-title" required
+                placeholder="Event title"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-date" type="date" required
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-time" type="time"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-location"
+                placeholder="Location"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <textarea id="luxe-event-desc"
+                placeholder="Notes or details"
+                class="md:col-span-2 rounded-xl border border-amber-200 p-3"></textarea>
+
+              <div class="md:col-span-2 flex flex-wrap gap-2">
+                <button type="submit"
+                  class="rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white px-6 py-3">
+                  Save Event
+                </button>
+
+                <button type="button" id="calendar-delete"
+                  onclick="deleteLuxeCalendarEvent()"
+                  class="hidden rounded-full bg-rose-100 text-rose-700 px-6 py-3">
+                  Delete Event
+                </button>
+
+                <button type="button" onclick="closeCalendarEvent()"
+                  class="rounded-full border border-stone-300 px-6 py-3">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <button onclick="showPage('home')"
+            class="mt-7 w-full border border-stone-200 rounded-full py-3">
+            Back to Home
+          </button>
+        </div>
+      `,
+
+      planner: `
+        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
+
+          <div class="text-center mb-8">
+            <p class="text-xs tracking-widest text-amber-600 font-semibold">
+              YOUR PERSONAL COMMAND CENTER
+            </p>
+            <h2 class="text-4xl font-serif gradient-text mt-2">
+              My Luxe Planner
+            </h2>
+            <p class="text-stone-500 mt-2">
+              A little structure, a lot more breathing room.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            <section id="planner-card-homework"
+              class="rounded-2xl bg-rose-50 border border-rose-100 p-5">
+
+              <h3 class="text-xl font-serif text-rose-800 mb-2">
+                📚 Homework Priorities
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Assignments, projects and deadlines.
+              </p>
+
+              <ul id="planner-homework" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-homework-input"
+                  class="min-w-0 flex-1 rounded-xl border border-rose-200 p-3"
+                  placeholder="Add homework...">
+
+                <button onclick="addPlannerTask('homework')"
+                  class="rounded-xl bg-rose-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+            <section id="planner-card-shopping"
+              class="rounded-2xl bg-amber-50 border border-amber-100 p-5">
+
+              <h3 class="text-xl font-serif text-amber-800 mb-2">
+                🛍 Shopping List
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Keep your essentials in one place.
+              </p>
+
+              <ul id="planner-shopping" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-shopping-input"
+                  class="min-w-0 flex-1 rounded-xl border border-amber-200 p-3"
+                  placeholder="Add an item...">
+
+                <button onclick="addPlannerTask('shopping')"
+                  class="rounded-xl bg-amber-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+            <section id="planner-card-glowup"
+              class="rounded-2xl bg-purple-50 border border-purple-100 p-5">
+
+              <h3 class="text-xl font-serif text-purple-800 mb-2">
+                ✨ Glow-Up Goals
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Small steps toward your best self.
+              </p>
+
+              <ul id="planner-glowup" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-glowup-input"
+                  class="min-w-0 flex-1 rounded-xl border border-purple-200 p-3"
+                  placeholder="Add a goal...">
+
+                <button onclick="addPlannerTask('glowup')"
+                  class="rounded-xl bg-purple-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+          </div>
+
+          <p class="mt-6 rounded-2xl bg-stone-50 border border-stone-100 p-4 text-sm text-stone-500">
+            Your lists save automatically in this browser on this device.
+          </p>
+
+          <button onclick="showPage('home')"
+            class="mt-6 w-full border border-stone-200 rounded-full py-3">
+            Back to Home
+          </button>
+        </div>
+      `,
+      
       wellness: `
         <div class="bg-white rounded-3xl mirror-frame p-10">
           <h2 class="text-4xl font-serif text-center mb-8">Wellness Coach</h2>
