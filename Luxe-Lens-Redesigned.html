@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Lens • Smart Luxury </title>
+
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  
+  <style>
+    .gradient-text {
+      background: linear-gradient(to right, #d4af37, #e8a0b0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    /* Luxe Lens navigation */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #786b62;
+  background: #faf7f3;
+  border: 1px solid #eee3d8;
+  transition: all .25s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  color: #a66d79;
+  background: white;
+  border-color: #dfb9bd;
+  transform: translateY(-2px);
+}
+
+.nav-btn.active {
+  color: white;
+  background: linear-gradient(110deg, #c9a34a, #d98f9d);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(190,145,120,.22);
+}
+
+.nav-divider {
+  width: 1px;
+  height: 28px;
+  background: #eadccf;
+  align-self: center;
+  margin: 0 5px;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 1rem;
+  }
+
+  .nav-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .nav-divider {
+    display: none;
+  }
+}
+  </style>
+
+  <style id="luxe-lens-redesign">
+    body { background: linear-gradient(135deg,#fbf8f3 0%,#f8f1ed 52%,#f4f3ef 100%) !important; color:#51483f; }
+    .gradient-text { background:linear-gradient(110deg,#b99652,#c98791); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .nav-btn { background:rgba(255,255,255,.82); border:1px solid #e9dfd4; color:#75685e; box-shadow:0 2px 8px rgba(90,70,50,.035); }
+    .nav-btn:hover { background:#fff; color:#a66f78; border-color:#d9b9b5; }
+    .nav-btn.active { background:linear-gradient(110deg,#b99a5b,#cb9298); color:#fff; }
+    #content { min-height:42vh; }
+    .luxe-shell { max-width:1120px; margin:0 auto; padding:8px 4px 26px; }
+    .luxe-intro { margin:10px auto 30px; }
+    .luxe-eyebrow { color:#aa8d66; font-size:10px; letter-spacing:.22em; font-weight:700; }
+    .luxe-wordmark { margin:7px 0; font-family:Georgia,serif; font-size:clamp(42px,7vw,64px); line-height:1.1; background:linear-gradient(110deg,#b99652,#c98791); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .luxe-subtitle { color:#8c8178; font-size:16px; }
+    .luxe-welcome { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:clamp(26px,5vw,48px); border:1px solid #eadfd4; border-radius:28px; background:linear-gradient(115deg,rgba(255,255,255,.96),rgba(250,242,237,.96)); box-shadow:0 16px 40px rgba(91,70,52,.07); }
+    .luxe-welcome-copy { max-width:680px; }
+    .luxe-welcome h3 { margin:10px 0 12px; color:#51483f; font:clamp(28px,4vw,40px)/1.15 Georgia,serif; }
+    .luxe-welcome-copy > p:not(.luxe-eyebrow) { max-width:620px; color:#776d65; line-height:1.8; }
+    .luxe-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+    .luxe-primary,.luxe-secondary { border-radius:999px; padding:12px 19px; font-size:13px; font-weight:650; transition:.2s ease; }
+    .luxe-primary { background:linear-gradient(110deg,#b99a5b,#c98f98); color:white; box-shadow:0 7px 16px rgba(180,139,103,.2); }
+    .luxe-secondary { border:1px solid #e3d6ca; color:#75675d; background:#fff; }
+    .luxe-primary:hover,.luxe-secondary:hover { transform:translateY(-2px); }
+    .luxe-welcome-mark { flex:0 0 142px; width:142px; height:142px; border:1px solid #e8d8c8; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#b49665; background:radial-gradient(circle,#fff 0%,#f7eee8 72%); }
+    .luxe-welcome-mark span { font-size:50px; line-height:1; }
+    .luxe-welcome-mark small { margin-top:7px; text-align:center; letter-spacing:.2em; font-size:8px; line-height:1.6; }
+    .luxe-collection-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:36px 2px 16px; }
+    .luxe-collection-heading h3 { margin-top:5px; color:#51483f; font:30px Georgia,serif; }
+    .luxe-collection-heading > span { color:#a0968e; font-size:12px; }
+    .luxe-feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .luxe-feature { min-height:112px; display:flex; align-items:center; gap:16px; padding:21px; text-align:left; border:1px solid #e9e1d8; border-radius:20px; background:#fff; box-shadow:0 7px 22px rgba(80,65,50,.045); transition:transform .2s ease,box-shadow .2s ease; }
+    .luxe-feature:hover { transform:translateY(-3px); box-shadow:0 12px 26px rgba(80,65,50,.09); }
+    .luxe-feature-icon { flex:0 0 48px; width:48px; height:48px; display:grid; place-items:center; border-radius:15px; font-size:25px; }
+    .luxe-feature > span:nth-child(2) { display:flex; flex:1; flex-direction:column; gap:5px; }
+    .luxe-feature strong { color:#554b43; font:20px Georgia,serif; }
+    .luxe-feature small { color:#8a8078; font-size:12px; line-height:1.5; }
+    .luxe-feature > b { color:#b4a394; font-size:17px; font-weight:400; }
+    .luxe-rose .luxe-feature-icon { background:#f8e9e8; color:#bd8588; }
+    .luxe-lilac .luxe-feature-icon { background:#f0ebf5; color:#9885aa; }
+    .luxe-gold .luxe-feature-icon { background:#f7f0df; color:#b39452; }
+    .luxe-sage .luxe-feature-icon { background:#eaf1e9; color:#82977d; }
+    .luxe-blue .luxe-feature-icon { background:#eaf0f3; color:#7f9aa6; }
+    .luxe-sand .luxe-feature-icon { background:#f3ece4; color:#a88e73; }
+    .luxe-bottom-links { display:flex; justify-content:center; gap:13px; margin-top:25px; color:#b9aaa0; font-size:12px; }
+    .luxe-bottom-links button { color:#88796e; text-decoration:underline; text-underline-offset:3px; }
+    .luxe-signoff { margin-top:18px; text-align:center; color:#a99b91; font:italic 14px Georgia,serif; }
+    .luxe-site-footer { max-width:1120px; margin:34px auto 12px; padding:18px 12px; display:flex; justify-content:space-between; gap:12px; border-top:1px solid #e9dfd5; color:#9b8d82; font-size:12px; }
+    .luxe-site-footer a { color:#a4777b; text-decoration:underline; text-underline-offset:3px; }
+    @media(max-width:640px) { body { padding:1rem !important; } .luxe-welcome { align-items:flex-start; } .luxe-welcome-mark { flex-basis:82px; width:82px; height:82px; } .luxe-welcome-mark span { font-size:32px; } .luxe-welcome-mark small { font-size:6px; } .luxe-feature-grid { grid-template-columns:1fr; } .luxe-collection-heading { align-items:flex-start; flex-direction:column; } .luxe-site-footer { flex-direction:column; text-align:center; } }
+  </style>
+
+</head>
+<body class="min-h-screen bg-gradient-to-br from-amber-50 via-rose-50 to-purple-50 p-8">
+  
+  <!-- Header -->
+  <div class="max-w-7xl mx-auto mb-8">
+    <div class="text-center mb-4">
+      <div class="inline-flex items-center gap-3 mb-2">
+        <svg class="w-12 h-12 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+        </svg>
+        <h1 class="text-5xl font-serif gradient-text">Luxe Lens</h1>
+       <p class="text-stone-500 text-sm tracking-widest -mt-1">SMART LUXURY LIFESTYLE</p>
+        <svg class="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+        </svg>
+      </div>
+  </div>
+</div>  
+  
+    <!-- Navigation Tree -->
+<!-- Luxe Life Navigation -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 mb-10 sticky top-3 z-40">
+  <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-lg border border-amber-100 p-3">
+    <div class="flex flex-wrap justify-center gap-2" id="navigation">
+
+      <button data-page="home" onclick="showPage('home')" class="nav-btn">⌂ Home</button>
+      <button data-page="login" onclick="showPage('login')" class="nav-btn">♡ Login</button>
+      <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
+      <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">✧ Virtual Try-On</button>
+      <button data-page="moodtracker" onclick="showPage('moodtracker')" class="nav-btn">☼ Mood Tracker</button>
+      <button data-page="luxerecs" onclick="showPage('luxerecs')" class="nav-btn">♢ Luxe Top Picks</button>
+      <button data-page="wellness" onclick="showPage('wellness')" class="nav-btn">❀ Wellness Coach</button>
+
+      <span class="nav-divider"></span>
+
+      <button data-page="calendar" onclick="showPage('calendar')" class="nav-btn">▦ Calendar</button>
+      <button data-page="planner" onclick="showPage('planner')" class="nav-btn">☷ My Planner</button>
+      <button data-page="planner" data-section="homework" onclick="showPlannerSection('homework')" class="nav-btn">📚 Homework</button>
+      <button data-page="planner" data-section="shopping" onclick="showPlannerSection('shopping')" class="nav-btn">🛍 Shopping List</button>
+      <button data-page="planner" data-section="glowup" onclick="showPlannerSection('glowup')" class="nav-btn">✨ Glow-Up Goals</button>
+
+    </div>
+  </div>
+</div>
+
+  <!-- Lo-Fi Wireframe Content -->
+  <div class="max-w-6xl mx-auto" id="content">
+    
+    <!-- Pages will be loaded here -->
+  </div>
+
+     
+  <footer class="luxe-site-footer">
+    <span>♡ Katelyn's Luxe Life</span>
+    <a href="index.html">Return to the Luxe Life homepage</a>
+  </footer>
+
+  <script>
+    // Page Templates
+    const pages = {
+      home: `
+        <main class="luxe-shell">
+          <section class="luxe-intro text-center">
+            <p class="luxe-eyebrow">KATELYN'S LUXE LIFE PRESENTS</p>
+            <h2 class="luxe-wordmark">Luxe Lens</h2>
+            <p class="luxe-subtitle">A thoughtful little space for your everyday glow.</p>
+          </section>
+
+          <section class="luxe-welcome">
+            <div class="luxe-welcome-copy">
+              <p class="luxe-eyebrow">YOUR PERSONAL LIFESTYLE STUDIO</p>
+              <h3>A more beautiful way to organize life.</h3>
+              <p>Explore your style, make room for wellness, discover new favorites, and keep your plans in one lovely place.</p>
+              <div class="luxe-actions">
+                <button onclick="showPage('planner')" class="luxe-primary">Open My Planner <span aria-hidden="true">→</span></button>
+                <button onclick="showPage('profile')" class="luxe-secondary">View My Profile</button>
+              </div>
+            </div>
+            <div class="luxe-welcome-mark" aria-hidden="true"><span>✧</span><small>LIVE<br>BEAUTIFULLY</small></div>
+          </section>
+
+          <section class="luxe-collection-heading">
+            <div><p class="luxe-eyebrow">EXPLORE YOUR SPACE</p><h3>The Luxe Collection</h3></div>
+            <span>Your tools, all in one place ♡</span>
+          </section>
+
+          <section class="luxe-feature-grid">
+            <button onclick="showPage('virtualtryon')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">✧</span><span><strong>Virtual Try-On</strong><small>Explore makeup, outfits & accessories</small></span><b>↗</b></button>
+            <button onclick="showPage('moodtracker')" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Mood Tracker</strong><small>Pause, reflect & check in with yourself</small></span><b>↗</b></button>
+            <button onclick="showPage('luxerecs')" class="luxe-feature luxe-gold"><span class="luxe-feature-icon">♢</span><span><strong>Luxe Picks</strong><small>Discover thoughtful finds & favorites</small></span><b>↗</b></button>
+            <button onclick="showPage('wellness')" class="luxe-feature luxe-sage"><span class="luxe-feature-icon">❀</span><span><strong>Wellness Coach</strong><small>Build gentle, feel-good daily rituals</small></span><b>↗</b></button>
+            <button onclick="showPage('calendar')" class="luxe-feature luxe-blue"><span class="luxe-feature-icon">▦</span><span><strong>My Calendar</strong><small>See what is coming up</small></span><b>↗</b></button>
+            <button onclick="showPage('planner')" class="luxe-feature luxe-sand"><span class="luxe-feature-icon">☷</span><span><strong>My Planner</strong><small>Organize tasks, goals & lists</small></span><b>↗</b></button>
+          </section>
+
+          <section class="luxe-bottom-links">
+            <button onclick="showPage('profile')">Your Profile</button><span>•</span><button onclick="showPage('login')">Switch User</button>
+          </section>
+          <p class="luxe-signoff">Make everyday life feel a little more lovely. ♡</p>
+        </main>
+      `,
+
+      login: `
+       <div class="max-w-md mx-auto bg-white rounded-3xl mirror-frame p-12">
+          <div class="text-center mb-10">
+            <h2 class="text-4xl font-serif text-stone-800">Welcome back</h2>
+            <p class="text-stone-500 mt-2">Sign in to your personal Luxe life Acount</p>
+          </div>
+          
+
+          <div class="space-y-4 mb-6">
+            <div class="border-3 border-gray-300 rounded-xl p-4 bg-gray-50">
+              <p class="text-sm text-gray-500 mb-1">Email Address</p>
+              <div class="h-8 bg-white border-2 border-gray-300 rounded"></div>
+            </div>
+            <div class="border-3 border-gray-300 rounded-xl p-4 bg-gray-50">
+              <p class="text-sm text-gray-500 mb-1">Password</p>
+              <div class="h-8 bg-white border-2 border-gray-300 rounded"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+              <button onclick="showPage('home')" class="border border-stone-300 py-6 rounded-2xl font-semibold hover:bg-stone-50 transition flex flex-col items-center gap-2">
+                <i class="fa-solid fa-face-smile text-3xl text-rose-500"></i>
+                <span>Face ID</span>
+              </button>
+              <button onclick="showPage('home')" class="border border-stone-300 py-6 rounded-2xl font-semibold hover:bg-stone-50 transition flex flex-col items-center gap-2">
+                <i class="fa-solid fa-microphone text-3xl text-purple-500"></i>
+                <span>Voice Login</span>
+              </button>
+            </div>
+
+          <div class="text-center mt-6">
+            <a href="#" class="text-sm text-gray-500 underline">Forgot Password?</a>
+            <p class="text-sm text-gray-500 mt-2">New to Luxe Lens? <a href="#" class="text-rose-600 font-semibold">Create your Account</a></p>
+          </div>
+        </div>
+      `,
+
+      profile: `
+      <div class="bg-white rounded-3xl mirror-frame p-10 max-w-4xl mx-auto">        <div class="bg-white rounded-3xl p-8 shadow-xl border-4 border-purple-200">
+          <div class="flex flex-col md:flex-row items-start gap-6 mb-8">
+            <div class="w-32 h-32 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full border-4 border-purple-300"></div>
+            <div class="flex-1">
+              <h2 class="text-4xl font-serif">Sophia Laurent</h2>
+              <p class="text-stone-500">@sophialuxe • Miami, FL</p>
+              <p class="tracking-widest text-xs text-gray-400 mt-2 uppercase">Member Since 2026 | Diamond Tier</p>              
+              <div class="flex gap-3">
+              <p class="tracking-widest text-xs text-gray-400 mt-2 uppercase">Style DNA | Minimalist</p>
+              </div>
+          <div class="flex gap-6 mt-6">
+              <div><span class="text-3xl font-semibold text-rose-500">47</span><br><span class="text-xs tracking-widest text-stone-400">TRY-ONS</span></div>
+              <div><span class="text-3xl font-semibold text-purple-500">29</span><br><span class="text-xs tracking-widest text-stone-400">SAVED LOOKS</span></div>
+              <div><span class="text-3xl font-semibold text-emerald-500">92%</span><br><span class="text-xs tracking-widest text-stone-400">WELLNESS</span></div>
+            </div>
+                <button class="px-6 py-2 border-2 border-gray-400 rounded-full font-bold hover:bg-gray-100">EDIT PROFILE</button>
+                <button class="px-6 py-2 border-2 border-gray-400 rounded-full font-bold hover:bg-gray-100">PREFERENCES</button>
+                
+             
+          </div>
+
+          <div class="mt-12 space-y-4 text-left">
+           
+            
+            </div>
+          <div class="space-y-4">
+            <div class="border-2 border-gray-300 rounded-xl p-6 hover:bg-gray-50 cursor-pointer">
+              <h3 class="font-bold text-lg mb-2">STYLE PREFERENCES</h3>
+              <p class="text-sm text-gray-600">Manage your fashion & beauty preferences</p>
+            </div>
+            <div class="border-2 border-gray-300 rounded-xl p-6 hover:bg-gray-50 cursor-pointer">
+              <h3 class="font-bold text-lg mb-2">SKINCARE PROFILE</h3>
+              <p class="text-sm text-gray-600">Track your skin type & routines</p>
+            </div>
+            <div class="border-2 border-gray-300 rounded-xl p-6 hover:bg-gray-50 cursor-pointer">
+              <h3 class="font-bold text-lg mb-2">SHOPPING HISTORY</h3>
+              <p class="text-sm text-gray-600">View recommended purchases</p>
+            </div>
+          </div>
+        </div>
+          <button onclick="showPage('home')" class="w-full mt-6 border-2 border-gray-400 rounded-full py-3 font-bold hover:bg-gray-100">BACK TO HOME</button>
+        </div>
+      `,
+
+      virtualtryon: `
+        <div class="bg-white rounded-3xl mirror-frame p-10">
+          <h2 class="text-4xl font-serif text-center mb-8">Virtual Try-On</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 aspect-[4/5] bg-gradient-to-br from-stone-900 to-black rounded-3xl flex items-center justify-center mirror-frame relative overflow-hidden">
+              <div class="text-center text-white">
+                <div class="w-40 h-40 mx-auto bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center mb-6 border border-white/30">
+                  <i class="fa-solid fa-camera text-6xl text-white/60"></i>
+                </div>
+                <p class="text-2xl font-medium">Live AR Mirror</p>
+                <p class="text-white/60 text-sm mt-1">Camera active • 4K • Real-time lighting</p>
+              </div>
+              <div class="absolute top-6 right-6 bg-black/70 text-white text-xs px-4 py-2 rounded-2xl flex items-center gap-2">
+                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                LIVE
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 cursor-pointer hover:bg-rose-100 transition">
+                <h4 class="font-semibold text-rose-700">Makeup Studio</h4>
+                <p class="text-xs text-stone-500 mt-1">Lipstick, Eyeshadow, Blush</p>
+              </div>
+              <div class="bg-purple-50 border border-purple-200 rounded-2xl p-6 cursor-pointer hover:bg-purple-100 transition">
+                <h4 class="font-semibold text-purple-700">Wardrobe</h4>
+                <p class="text-xs text-stone-500 mt-1">Outfits, Dresses, tops, sets</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 cursor-pointer hover:bg-amber-100 transition">
+                <h4 class="font-semibold text-amber-700">Jewelry &amp; Accessories</h4>
+                <p class="text-xs text-stone-500 mt-1">Jewelry, Hair, Bags, glasses</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 border-2 border-gray-300 rounded-xl p-4 bg-gray-50">
+            <p class="text-sm font-bold mb-3">PRODUCT CAROUSEL</p>
+            <div class="flex gap-3 overflow-x-auto">
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 mt-6">
+            <button class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white rounded-full py-4 font-bold">SAVE LOOK</button>
+            <button class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">SHARE</button>
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `,
+
+      moodtracker: `
+        <div class="bg-white rounded-3xl mirror-frame p-10 max-w-2xl mx-auto">
+          <h2 class="text-4xl font-serif text-center mb-8">How are you feeling today?</h2>
+          
+          <div class="flex justify-center gap-6 mb-10" id="mood-buttons">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="grid grid-cols-2 gap-6 mb-10">
+            <div>
+              <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Energy</p>
+              <input type="range" min="1" max="10" value="8" class="w-full accent-rose-400">
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Stress</p>
+              <input type="range" min="1" max="10" value="3" class="w-full accent-amber-400">
+            </div>
+          </div>
+
+          <div class="mb-8">
+            <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Mood History • Last 30 days</p>
+            <div class="grid grid-cols-7 gap-2 text-center text-xs" id="calendar"></div>
+          </div>
+
+          <textarea id="reflection" class="w-full h-32 border border-stone-200 rounded-2xl p-6 resize-none focus:outline-none focus:border-purple-300" placeholder="Today's reflection..."></textarea>
+           
+
+        
+          <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 mb-6">
+            <h4 class="font-bold mb-2">TODAY'S REFLECTION</h4>
+            <div class="h-24 bg-white border-2 border-gray-300 rounded p-2">
+              <p class="text-xs text-gray-400">Write your thoughts here...</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <button class="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full py-4 font-bold">SAVE ENTRY</button>
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `,
+
+      luxerecs: `
+        <div class="bg-white rounded-3xl p-8 shadow-xl border-4 border-amber-200">
+         <h2 class="text-4xl font-serif text-center mb-8">Luxe Picks • Just for You</h2>
+         
+          <div class="space-y-4 mb-6">
+            <div class="border-2 border-rose-300 rounded-xl p-4 bg-rose-50">
+              <h3 class="font-bold mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                TODAY'S OUTFIT SUGGESTION
+              </h3>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">      
+                <img src="https://m.media-amazon.com/images/I/71C3ZoUTQJL._AC_SY879_.jpg" alt="Pink Mini Fridge">
+      <h3>PRETTYGARDEN Summer Cocktail Dresses for Women</h3>
+      <div class="price">$$41.99 </div>
+      <a href="https://amzn.to/4lzMvFv" class="btn" target="_blank">Add to Cart ♡</a>
+</div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">
+                <img src="https://m.media-amazon.com/images/I/61naM+hK+8L._AC_SY879_.jpg" alt="Pink Mini Fridge">
+      <h3>Women's 2026 Summer Hawaiian Dresses Ruffle Sundress </h3>
+      <div class="price">$$35.99 </div>
+      <a href="https://amzn.to/4cSDkxU" class="btn" target="_blank">Add to Cart ♡</a>               
+      </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">
+                <img src="https://m.media-amazon.com/images/I/71fk0pl0RHL._AC_SY879_.jpg" alt="Pink Mini Fridge">
+      <h3>LYANER Women's Ruched V Neck Sleeveless Ruffle A Line Tie Knot Front Sexy Mini Dress</h3>
+      <div class="price">$$43.99 </div>
+      <a href="https://amzn.to/4uBjOMz" class="btn" target="_blank">Add to Cart ♡</a>                </div>
+              </div>
+            </div>
+
+            <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50">
+              <h3 class="font-bold mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                SKINCARE ROUTINE
+              </h3>
+              <div class="grid grid-cols-4 gap-2">
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
+                <img src="https://m.media-amazon.com/images/I/71A5GIBHiYL._SX679_.jpg" alt="Tallow Balm">
+      <h3>Hearth & Homestead Tallow Balm</h3>
+      <div class="price">$29.99</div>
+      <a href="https://a.co/d/g46jP2l?tag=katesluxelife-20" class="btn" target="_blank">Add to Cart ♡</a>
+                </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
+                <img src="https://m.media-amazon.com/images/I/71VPKcb3GmL._SL1500_.jpg" alt="Aspen Kay Naturals Turmeric Soap for Face & Body">
+      <h3>Aspen Kay Naturals Turmeric Soap for Face & Body</h3>
+      <div class="price">$9.99</div>
+      <a href="https://amzn.to/4rkxgSg" class="btn" target="_blank">Add to Cart ♡</a>
+      </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
+                 <img src="https://m.media-amazon.com/images/I/31SDmhQVOlL._SY300_SX300_QL70_FMwebp_.jpg" alt="Andalou Naturals, Willow Bark Pure">
+      <h3>Andalou Naturals Toner Ounces, Willow Bark Pure Pore, 6 Fl Oz</h3>
+      <div class="price">$11.79</div>
+      <a href="https://amzn.to/4s0mXDV" class="btn" target="_blank">Add to Cart ♡</a>
+      </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400"></div>
+<img src="https://m.media-amazon.com/images/I/51JvQWI+5zL._SY300_SX300_QL70_FMwebp_.jpg" alt="Lavanila Vanilla Eucalyptus Aluminum Free Deodorant">
+      <h3>Lavanila Vanilla Eucalyptus Aluminum Free Deodorant</h3>
+      <div class="price">$23.97</div> <!-- Update if price shows up -->
+      <a href="https://amzn.to/4s3JWOG" class="btn" target="_blank">Add to Cart ♡</a>       
+      </div>
+            </div>
+
+            <div class="border-2 border-amber-300 rounded-xl p-4 bg-amber-50">
+              <h3 class="font-bold mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                TRENDING LUXE PICKS
+              </h3>
+              <div class="space-y-2">
+                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
+                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
+                  <div class="flex-1">
+                    <p class="font-semibold text-sm">Designer Bag Collection</p>
+                    <p class="text-xs text-gray-500">$$$</p>
+                  </div>
+                </div>
+                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
+                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
+                  <div class="flex-1">
+                    <p class="font-semibold text-sm">Luxury Fragrance Set</p>
+                    <p class="text-xs text-gray-500">$$$</p>
+                  </div>
+                </div>
+                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
+                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
+                  <div class="flex-1">
+                    <p class="font-semibold text-sm">Silk Pillowcase Set</p>
+                    <p class="text-xs text-gray-500">$$$</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `,
+      calendar: `
+        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
+          <div class="text-center mb-8">
+            <p class="text-xs tracking-widest text-amber-600 font-semibold">
+              YOUR LIFE, BEAUTIFULLY ORGANIZED
+            </p>
+            <h2 class="text-4xl font-serif gradient-text mt-2">
+              Luxe Life Calendar
+            </h2>
+            <p class="text-stone-500 mt-2">
+              Classes, appointments, plans and special moments.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <p id="calendar-access" class="text-sm text-stone-500">
+              Viewing calendar • Admin access is required to manage events.
+            </p>
+
+            <div class="flex gap-2">
+              <button onclick="showCalendarLogin()"
+                class="px-4 py-2 rounded-full border border-rose-200 text-rose-700">
+                Admin Login
+              </button>
+
+              <button id="calendar-add" onclick="openCalendarEvent()"
+                class="hidden px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white">
+                + Add Event
+              </button>
+            </div>
+          </div>
+
+          <div id="luxe-calendar"
+            class="bg-white rounded-2xl p-3 border border-stone-100">
+          </div>
+
+          <p class="text-xs text-stone-400 mt-4">
+            Calendar events are saved in this browser on this device.
+          </p>
+
+          <div id="calendar-login-panel"
+            class="hidden mt-5 rounded-2xl bg-rose-50 border border-rose-100 p-5">
+
+            <h3 class="font-semibold mb-2">Calendar Admin Access</h3>
+            <p class="text-sm text-stone-500 mb-3">
+              Enter the calendar admin code to manage events.
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <input id="calendar-code" type="password"
+                placeholder="Admin code"
+                class="flex-1 min-w-0 rounded-xl border border-rose-200 p-3">
+
+              <button onclick="unlockLuxeCalendar()"
+                class="rounded-xl bg-rose-500 text-white px-5 py-3">
+                Unlock
+              </button>
+
+              <button onclick="hideCalendarLogin()"
+                class="rounded-xl border border-stone-200 px-4 py-3">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div id="calendar-event-panel"
+            class="hidden mt-5 rounded-2xl bg-amber-50 border border-amber-100 p-5">
+
+            <h3 id="calendar-event-heading" class="font-semibold mb-3">
+              Add an event
+            </h3>
+
+            <form onsubmit="saveLuxeCalendarEvent(event)"
+              class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+              <input id="luxe-event-title" required
+                placeholder="Event title"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-date" type="date" required
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-time" type="time"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-location"
+                placeholder="Location"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <textarea id="luxe-event-desc"
+                placeholder="Notes or details"
+                class="md:col-span-2 rounded-xl border border-amber-200 p-3"></textarea>
+
+              <div class="md:col-span-2 flex flex-wrap gap-2">
+                <button type="submit"
+                  class="rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white px-6 py-3">
+                  Save Event
+                </button>
+
+                <button type="button" id="calendar-delete"
+                  onclick="deleteLuxeCalendarEvent()"
+                  class="hidden rounded-full bg-rose-100 text-rose-700 px-6 py-3">
+                  Delete Event
+                </button>
+
+                <button type="button" onclick="closeCalendarEvent()"
+                  class="rounded-full border border-stone-300 px-6 py-3">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <button onclick="showPage('home')"
+            class="mt-7 w-full border border-stone-200 rounded-full py-3">
+            Back to Home
+          </button>
+        </div>
+      `,
+
+      planner: `
+        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
+
+          <div class="text-center mb-8">
+            <p class="text-xs tracking-widest text-amber-600 font-semibold">
+              YOUR PERSONAL COMMAND CENTER
+            </p>
+            <h2 class="text-4xl font-serif gradient-text mt-2">
+              My Luxe Planner
+            </h2>
+            <p class="text-stone-500 mt-2">
+              A little structure, a lot more breathing room.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            <section id="planner-card-homework"
+              class="rounded-2xl bg-rose-50 border border-rose-100 p-5">
+
+              <h3 class="text-xl font-serif text-rose-800 mb-2">
+                📚 Homework Priorities
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Assignments, projects and deadlines.
+              </p>
+
+              <ul id="planner-homework" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-homework-input"
+                  class="min-w-0 flex-1 rounded-xl border border-rose-200 p-3"
+                  placeholder="Add homework...">
+
+                <button onclick="addPlannerTask('homework')"
+                  class="rounded-xl bg-rose-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+            <section id="planner-card-shopping"
+              class="rounded-2xl bg-amber-50 border border-amber-100 p-5">
+
+              <h3 class="text-xl font-serif text-amber-800 mb-2">
+                🛍 Shopping List
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Keep your essentials in one place.
+              </p>
+
+              <ul id="planner-shopping" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-shopping-input"
+                  class="min-w-0 flex-1 rounded-xl border border-amber-200 p-3"
+                  placeholder="Add an item...">
+
+                <button onclick="addPlannerTask('shopping')"
+                  class="rounded-xl bg-amber-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+            <section id="planner-card-glowup"
+              class="rounded-2xl bg-purple-50 border border-purple-100 p-5">
+
+              <h3 class="text-xl font-serif text-purple-800 mb-2">
+                ✨ Glow-Up Goals
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Small steps toward your best self.
+              </p>
+
+              <ul id="planner-glowup" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-glowup-input"
+                  class="min-w-0 flex-1 rounded-xl border border-purple-200 p-3"
+                  placeholder="Add a goal...">
+
+                <button onclick="addPlannerTask('glowup')"
+                  class="rounded-xl bg-purple-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+          </div>
+
+          <p class="mt-6 rounded-2xl bg-stone-50 border border-stone-100 p-4 text-sm text-stone-500">
+            Your lists save automatically in this browser on this device.
+          </p>
+
+          <button onclick="showPage('home')"
+            class="mt-6 w-full border border-stone-200 rounded-full py-3">
+            Back to Home
+          </button>
+        </div>
+      `,
+      
+      wellness: `
+        <div class="bg-white rounded-3xl mirror-frame p-10">
+          <h2 class="text-4xl font-serif text-center mb-8">Wellness Coach</h2>
+          
+          <div class="border-4 border-green-400 rounded-2xl p-6 bg-green-50 mb-6">
+            <h3 class="font-bold text-xl mb-4 text-center">POSTURE ANALYSIS</h3>
+            <div class="aspect-video bg-gradient-to-br from-green-100 to-blue-100 rounded-xl flex items-center justify-center border-2 border-green-300">
+              <div class="text-center">
+            <p class="text-5xl mb-2">🧍‍♀️</p>
+              <p class="font-medium">Excellent posture detected</p>
+              <p class="text-emerald-300 text-sm">+12% improvement this week</p>                
+              </div>
+            </div>
+            
+            <div class="mt-4 p-3 bg-white rounded-lg border-2 border-green-300">
+              <p class="text-sm font-bold text-green-700">✓ Good posture detected</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 text-center mb-10">
+            <div class="bg-emerald-50 rounded-2xl py-6">8/8 glasses</div>
+            <div class="bg-purple-50 rounded-2xl py-6">7h 42m sleep</div>
+            <div class="bg-rose-50 rounded-2xl py-6">22 min self-care</div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="border-2 border-blue-300 rounded-xl p-4 bg-blue-50 text-center">
+              <div class="text-2xl font-bold text-blue-600 mb-1">8/8</div>
+              <p class="text-xs text-gray-600">Glasses of Water</p>
+            </div>
+            <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 text-center">
+              <div class="text-2xl font-bold text-purple-600 mb-1">7.5h</div>
+              <p class="text-xs text-gray-600">Sleep Last Night</p>
+            </div>
+            <div class="border-2 border-rose-300 rounded-xl p-4 bg-rose-50 text-center">
+              <div class="text-2xl font-bold text-rose-600 mb-1">15min</div>
+              <p class="text-xs text-gray-600">Self-Care Time</p>
+            </div>
+          </div>
+
+          <div class="border-2 border-gray-300 rounded-xl p-6 bg-gray-50 mb-6">
+            <h3 class="font-bold mb-4">TODAY'S WELLNESS GOALS</h3>
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 bg-green-500 border-green-600"></div>
+                <p class="flex-1 line-through text-gray-400">Morning skincare routine</p>
+              </div>
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 bg-green-500 border-green-600"></div>
+                <p class="flex-1 line-through text-gray-400">10-minute meditation</p>
+              </div>
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 border-gray-400"></div>
+                <p class="flex-1 font-semibold">Stretch break</p>
+              </div>
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 border-gray-400"></div>
+                <p class="flex-1 font-semibold">Evening self-care</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 mb-6">
+            <h4 class="font-bold mb-3">GUIDED ACTIVITIES</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button class="border-2 border-purple-400 rounded-lg py-3 font-semibold hover:bg-purple-100">🧘 Meditation</button>
+              <button class="border-2 border-purple-400 rounded-lg py-3 font-semibold hover:bg-purple-100">💆 Face Massage</button>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <button class="flex-1 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-full py-4 font-bold">START SESSION</button>
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `
+    };
+
+    
+let currentPage = 'home';
+let currentPlannerSection = null;
+let luxeCalendar = null;
+let isCalendarAdmin = false;
+let editingCalendarEventId = null;
+
+const CALENDAR_STORAGE_KEY = 'campusQueensEvents';
+const PLANNER_STORAGE_KEY = 'luxePlannerLists';
+const CALENDAR_ADMIN_CODE = 'queens2025';
+
+// ------------------------------------
+// MAIN PAGE NAVIGATION
+// ------------------------------------
+
+function showPage(pageName) {
+  if (!pages[pageName]) {
+    console.error('Page not found:', pageName);
+    return;
+  }
+
+  currentPage = pageName;
+
+  if (pageName !== 'planner') {
+    currentPlannerSection = null;
+  }
+
+  document.getElementById('content').innerHTML = pages[pageName];
+
+  updateNavButtons();
+
+  if (pageName === 'calendar') {
+    initializeLuxeCalendar();
+  }
+
+  if (pageName === 'planner') {
+    renderPlanner();
+
+    if (currentPlannerSection) {
+      setTimeout(() => {
+        document.getElementById(
+          'planner-card-' + currentPlannerSection
+        )?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+      }, 100);
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateNavButtons() {
+  document.querySelectorAll('.nav-btn').forEach(button => {
+    const page = button.dataset.page;
+    const section = button.dataset.section;
+
+    let isActive = false;
+
+    if (page === currentPage) {
+      if (section) {
+        isActive = currentPlannerSection === section;
+      } else {
+        isActive = !currentPlannerSection;
+      }
+    }
+
+    button.classList.toggle('active', isActive);
+  });
+}
+
+function showPlannerSection(section) {
+  currentPlannerSection = section;
+  showPage('planner');
+}
+
+// ------------------------------------
+// CALENDAR
+// ------------------------------------
+
+function getCalendarEvents() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(CALENDAR_STORAGE_KEY) || '[]'
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveCalendarEvents(events) {
+  localStorage.setItem(
+    CALENDAR_STORAGE_KEY,
+    JSON.stringify(events)
+  );
+}
+
+function initializeLuxeCalendar() {
+  const calendarElement = document.getElementById('luxe-calendar');
+
+  if (!calendarElement || !window.FullCalendar) {
+    if (calendarElement) {
+      calendarElement.innerHTML =
+        '<p class="text-rose-600 p-4">Calendar could not load. Please refresh the page.</p>';
+    }
+    return;
+  }
+
+  const events = getCalendarEvents();
+
+  luxeCalendar = new FullCalendar.Calendar(calendarElement, {
+    initialView: 'dayGridMonth',
+    height: 'auto',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,listMonth'
+    },
+    selectable: true,
+    editable: isCalendarAdmin,
+    events: events.map(item => ({
+      id: item.id,
+      title: item.title,
+      start: item.time
+        ? item.date + 'T' + item.time
+        : item.date,
+      extendedProps: {
+        location: item.location || '',
+        description: item.description || '',
+        time: item.time || ''
+      }
+    })),
+
+    dateClick: function(info) {
+      if (isCalendarAdmin) {
+        openCalendarEvent(info.dateStr);
+      }
+    },
+
+    eventClick: function(info) {
+      if (!isCalendarAdmin) {
+        alert('Please log in as calendar admin to edit events.');
+        return;
+      }
+
+      openCalendarEvent(null, info.event);
+    },
+
+    eventDrop: function(info) {
+      if (!isCalendarAdmin) {
+        info.revert();
+        return;
+      }
+
+      const events = getCalendarEvents();
+      const updated = events.map(item => {
+        if (item.id === info.event.id) {
+          const dateTime = info.event.startStr.split('T');
+
+          item.date = dateTime[0];
+          item.time = dateTime[1]
+            ? dateTime[1].slice(0, 5)
+            : '';
+        }
+
+        return item;
+      });
+
+      saveCalendarEvents(updated);
+    }
+  });
+
+  luxeCalendar.render();
+  updateCalendarAccess();
+}
+
+function updateCalendarAccess() {
+  const accessText = document.getElementById('calendar-access');
+  const addButton = document.getElementById('calendar-add');
+
+  if (accessText) {
+    accessText.textContent = isCalendarAdmin
+      ? 'Admin mode active • You can add, edit and delete events.'
+      : 'Viewing calendar • Admin access is required to manage events.';
+  }
+
+  if (addButton) {
+    addButton.classList.toggle('hidden', !isCalendarAdmin);
+  }
+
+  if (luxeCalendar) {
+    luxeCalendar.setOption('editable', isCalendarAdmin);
+  }
+}
+
+function showCalendarLogin() {
+  document.getElementById('calendar-login-panel')
+    ?.classList.remove('hidden');
+}
+
+function hideCalendarLogin() {
+  document.getElementById('calendar-login-panel')
+    ?.classList.add('hidden');
+}
+
+function unlockLuxeCalendar() {
+  const code = document.getElementById('calendar-code')?.value;
+
+  if (code === CALENDAR_ADMIN_CODE) {
+    isCalendarAdmin = true;
+    hideCalendarLogin();
+    updateCalendarAccess();
+    alert('Calendar admin access granted!');
+  } else {
+    alert('That admin code is incorrect. Please try again.');
+  }
+}
+
+function openCalendarEvent(date = null, event = null) {
+  if (!isCalendarAdmin) {
+    alert('Please log in as calendar admin first.');
+    return;
+  }
+
+  const panel = document.getElementById('calendar-event-panel');
+  const heading = document.getElementById('calendar-event-heading');
+  const deleteButton = document.getElementById('calendar-delete');
+
+  if (!panel) return;
+
+  editingCalendarEventId = event ? event.id : null;
+
+  heading.textContent = event ? 'Edit event' : 'Add an event';
+
+  document.getElementById('luxe-event-title').value =
+    event ? event.title : '';
+
+  document.getElementById('luxe-event-date').value =
+    event ? event.startStr.split('T')[0] :
+    date || new Date().toISOString().slice(0, 10);
+
+  document.getElementById('luxe-event-time').value =
+    event ? event.extendedProps.time || '' : '';
+
+  document.getElementById('luxe-event-location').value =
+    event ? event.extendedProps.location || '' : '';
+
+  document.getElementById('luxe-event-desc').value =
+    event ? event.extendedProps.description || '' : '';
+
+  deleteButton.classList.toggle('hidden', !event);
+  panel.classList.remove('hidden');
+
+  panel.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
+
+function closeCalendarEvent() {
+  document.getElementById('calendar-event-panel')
+    ?.classList.add('hidden');
+
+  editingCalendarEventId = null;
+}
+
+function saveLuxeCalendarEvent(event) {
+  event.preventDefault();
+
+  if (!isCalendarAdmin) {
+    alert('Admin access is required.');
+    return;
+  }
+
+  const events = getCalendarEvents();
+
+  const eventData = {
+    id: editingCalendarEventId || String(Date.now()),
+    title: document.getElementById('luxe-event-title').value.trim(),
+    date: document.getElementById('luxe-event-date').value,
+    time: document.getElementById('luxe-event-time').value,
+    location: document.getElementById('luxe-event-location').value.trim(),
+    description: document.getElementById('luxe-event-desc').value.trim()
+  };
+
+  if (!eventData.title || !eventData.date) {
+    alert('Please enter an event title and date.');
+    return;
+  }
+
+  const existingIndex = events.findIndex(
+    item => item.id === editingCalendarEventId
+  );
+
+  if (existingIndex >= 0) {
+    events[existingIndex] = eventData;
+  } else {
+    events.push(eventData);
+  }
+
+  saveCalendarEvents(events);
+  closeCalendarEvent();
+
+  if (luxeCalendar) {
+    luxeCalendar.destroy();
+  }
+
+  initializeLuxeCalendar();
+}
+
+function deleteLuxeCalendarEvent() {
+  if (!isCalendarAdmin || !editingCalendarEventId) return;
+
+  if (!confirm('Are you sure you want to delete this event?')) {
+    return;
+  }
+
+  const events = getCalendarEvents().filter(
+    item => item.id !== editingCalendarEventId
+  );
+
+  saveCalendarEvents(events);
+  closeCalendarEvent();
+
+  if (luxeCalendar) {
+    luxeCalendar.destroy();
+  }
+
+  initializeLuxeCalendar();
+}
+
+// ------------------------------------
+// MY LUXE PLANNER
+// ------------------------------------
+
+function getPlannerData() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(PLANNER_STORAGE_KEY) ||
+      '{"homework":[],"shopping":[],"glowup":[]}'
+    );
+  } catch {
+    return {
+      homework: [],
+      shopping: [],
+      glowup: []
+    };
+  }
+}
+
+function savePlannerData(data) {
+  localStorage.setItem(
+    PLANNER_STORAGE_KEY,
+    JSON.stringify(data)
+  );
+}
+
+function escapePlannerText(text) {
+  return String(text).replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
+function renderPlanner() {
+  const data = getPlannerData();
+
+  ['homework', 'shopping', 'glowup'].forEach(section => {
+    const list = document.getElementById('planner-' + section);
+
+    if (!list) return;
+
+    list.innerHTML = '';
+
+    data[section] = data[section] || [];
+
+    if (data[section].length === 0) {
+      list.innerHTML =
+        '<li class="text-sm text-stone-400 italic">Nothing here yet. Add your first item!</li>';
+      return;
+    }
+
+    data[section].forEach(item => {
+      const li = document.createElement('li');
+
+      li.className =
+        'flex items-center gap-2 bg-white rounded-xl p-3 border border-stone-100';
+
+      li.innerHTML = `
+        <input
+          type="checkbox"
+          ${item.done ? 'checked' : ''}
+          onchange="togglePlannerTask('${section}', '${item.id}')"
+          class="accent-rose-500 w-4 h-4">
+
+        <span class="flex-1 text-sm ${item.done ? 'line-through text-stone-400' : 'text-stone-700'}">
+          ${escapePlannerText(item.text)}
+        </span>
+
+        <button
+          onclick="deletePlannerTask('${section}', '${item.id}')"
+          class="text-stone-400 hover:text-rose-600 px-2"
+          aria-label="Delete task">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      `;
+
+      list.appendChild(li);
+    });
+  });
+
+  savePlannerData(data);
+}
+
+function addPlannerTask(section) {
+  const input = document.getElementById(
+    'planner-' + section + '-input'
+  );
+
+  if (!input) return;
+
+  const text = input.value.trim();
+
+  if (!text) {
+    alert('Please enter an item first.');
+    return;
+  }
+
+  const data = getPlannerData();
+
+  data[section] = data[section] || [];
+
+  data[section].push({
+    id: String(Date.now()) + Math.random().toString(16).slice(2),
+    text: text,
+    done: false
+  });
+
+  savePlannerData(data);
+  input.value = '';
+
+  renderPlanner();
+}
+
+function togglePlannerTask(section, id) {
+  const data = getPlannerData();
+
+  data[section] = data[section] || [];
+
+  data[section] = data[section].map(item => {
+    if (item.id === id) {
+      item.done = !item.done;
+    }
+
+    return item;
+  });
+
+  savePlannerData(data);
+  renderPlanner();
+}
+
+function deletePlannerTask(section, id) {
+  const data = getPlannerData();
+
+  data[section] = (data[section] || []).filter(
+    item => item.id !== id
+  );
+
+  savePlannerData(data);
+  renderPlanner();
+}
+
+// ------------------------------------
+// START THE WEBSITE
+// ------------------------------------
+
+showPage('home');
+
+  </script>
+</body>
+</html>
