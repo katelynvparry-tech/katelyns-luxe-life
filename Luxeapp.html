@@ -821,29 +821,491 @@
       `
     };
 
-    let currentPage = 'home';
+    
+let currentPage = 'home';
+let currentPlannerSection = null;
+let luxeCalendar = null;
+let isCalendarAdmin = false;
+let editingCalendarEventId = null;
 
-    function showPage(pageName) {
-      currentPage = pageName;
-      document.getElementById('content').innerHTML = pages[pageName];
-      updateNavButtons();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+const CALENDAR_STORAGE_KEY = 'campusQueensEvents';
+const PLANNER_STORAGE_KEY = 'luxePlannerLists';
+const CALENDAR_ADMIN_CODE = 'queens2025';
+
+// ------------------------------------
+// MAIN PAGE NAVIGATION
+// ------------------------------------
+
+function showPage(pageName) {
+  if (!pages[pageName]) {
+    console.error('Page not found:', pageName);
+    return;
+  }
+
+  currentPage = pageName;
+
+  if (pageName !== 'planner') {
+    currentPlannerSection = null;
+  }
+
+  document.getElementById('content').innerHTML = pages[pageName];
+
+  updateNavButtons();
+
+  if (pageName === 'calendar') {
+    initializeLuxeCalendar();
+  }
+
+  if (pageName === 'planner') {
+    renderPlanner();
+
+    if (currentPlannerSection) {
+      setTimeout(() => {
+        document.getElementById(
+          'planner-card-' + currentPlannerSection
+        )?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+      }, 100);
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateNavButtons() {
+  document.querySelectorAll('.nav-btn').forEach(button => {
+    const page = button.dataset.page;
+    const section = button.dataset.section;
+
+    let isActive = false;
+
+    if (page === currentPage) {
+      if (section) {
+        isActive = currentPlannerSection === section;
+      } else {
+        isActive = !currentPlannerSection;
+      }
     }
 
-    function updateNavButtons() {
-      const buttons = document.querySelectorAll('.nav-btn');
-      buttons.forEach((btn, index) => {
-        const pageNames = ['home', 'login', 'profile', 'virtualtryon', 'moodtracker', 'luxerecs', 'wellness'];
-        if (pageNames[index] === currentPage) {
-          btn.className = 'nav-btn px-6 py-3 rounded-full font-semibold transition-all bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-lg';
-        } else {
-          btn.className = 'nav-btn px-6 py-3 rounded-full font-semibold transition-all bg-gray-100 text-gray-700 hover:bg-gray-200';
+    button.classList.toggle('active', isActive);
+  });
+}
+
+function showPlannerSection(section) {
+  currentPlannerSection = section;
+  showPage('planner');
+}
+
+// ------------------------------------
+// CALENDAR
+// ------------------------------------
+
+function getCalendarEvents() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(CALENDAR_STORAGE_KEY) || '[]'
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveCalendarEvents(events) {
+  localStorage.setItem(
+    CALENDAR_STORAGE_KEY,
+    JSON.stringify(events)
+  );
+}
+
+function initializeLuxeCalendar() {
+  const calendarElement = document.getElementById('luxe-calendar');
+
+  if (!calendarElement || !window.FullCalendar) {
+    if (calendarElement) {
+      calendarElement.innerHTML =
+        '<p class="text-rose-600 p-4">Calendar could not load. Please refresh the page.</p>';
+    }
+    return;
+  }
+
+  const events = getCalendarEvents();
+
+  luxeCalendar = new FullCalendar.Calendar(calendarElement, {
+    initialView: 'dayGridMonth',
+    height: 'auto',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,listMonth'
+    },
+    selectable: true,
+    editable: isCalendarAdmin,
+    events: events.map(item => ({
+      id: item.id,
+      title: item.title,
+      start: item.time
+        ? item.date + 'T' + item.time
+        : item.date,
+      extendedProps: {
+        location: item.location || '',
+        description: item.description || '',
+        time: item.time || ''
+      }
+    })),
+
+    dateClick: function(info) {
+      if (isCalendarAdmin) {
+        openCalendarEvent(info.dateStr);
+      }
+    },
+
+    eventClick: function(info) {
+      if (!isCalendarAdmin) {
+        alert('Please log in as calendar admin to edit events.');
+        return;
+      }
+
+      openCalendarEvent(null, info.event);
+    },
+
+    eventDrop: function(info) {
+      if (!isCalendarAdmin) {
+        info.revert();
+        return;
+      }
+
+      const events = getCalendarEvents();
+      const updated = events.map(item => {
+        if (item.id === info.event.id) {
+          const dateTime = info.event.startStr.split('T');
+
+          item.date = dateTime[0];
+          item.time = dateTime[1]
+            ? dateTime[1].slice(0, 5)
+            : '';
         }
+
+        return item;
       });
+
+      saveCalendarEvents(updated);
+    }
+  });
+
+  luxeCalendar.render();
+  updateCalendarAccess();
+}
+
+function updateCalendarAccess() {
+  const accessText = document.getElementById('calendar-access');
+  const addButton = document.getElementById('calendar-add');
+
+  if (accessText) {
+    accessText.textContent = isCalendarAdmin
+      ? 'Admin mode active • You can add, edit and delete events.'
+      : 'Viewing calendar • Admin access is required to manage events.';
+  }
+
+  if (addButton) {
+    addButton.classList.toggle('hidden', !isCalendarAdmin);
+  }
+
+  if (luxeCalendar) {
+    luxeCalendar.setOption('editable', isCalendarAdmin);
+  }
+}
+
+function showCalendarLogin() {
+  document.getElementById('calendar-login-panel')
+    ?.classList.remove('hidden');
+}
+
+function hideCalendarLogin() {
+  document.getElementById('calendar-login-panel')
+    ?.classList.add('hidden');
+}
+
+function unlockLuxeCalendar() {
+  const code = document.getElementById('calendar-code')?.value;
+
+  if (code === CALENDAR_ADMIN_CODE) {
+    isCalendarAdmin = true;
+    hideCalendarLogin();
+    updateCalendarAccess();
+    alert('Calendar admin access granted!');
+  } else {
+    alert('That admin code is incorrect. Please try again.');
+  }
+}
+
+function openCalendarEvent(date = null, event = null) {
+  if (!isCalendarAdmin) {
+    alert('Please log in as calendar admin first.');
+    return;
+  }
+
+  const panel = document.getElementById('calendar-event-panel');
+  const heading = document.getElementById('calendar-event-heading');
+  const deleteButton = document.getElementById('calendar-delete');
+
+  if (!panel) return;
+
+  editingCalendarEventId = event ? event.id : null;
+
+  heading.textContent = event ? 'Edit event' : 'Add an event';
+
+  document.getElementById('luxe-event-title').value =
+    event ? event.title : '';
+
+  document.getElementById('luxe-event-date').value =
+    event ? event.startStr.split('T')[0] :
+    date || new Date().toISOString().slice(0, 10);
+
+  document.getElementById('luxe-event-time').value =
+    event ? event.extendedProps.time || '' : '';
+
+  document.getElementById('luxe-event-location').value =
+    event ? event.extendedProps.location || '' : '';
+
+  document.getElementById('luxe-event-desc').value =
+    event ? event.extendedProps.description || '' : '';
+
+  deleteButton.classList.toggle('hidden', !event);
+  panel.classList.remove('hidden');
+
+  panel.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
+
+function closeCalendarEvent() {
+  document.getElementById('calendar-event-panel')
+    ?.classList.add('hidden');
+
+  editingCalendarEventId = null;
+}
+
+function saveLuxeCalendarEvent(event) {
+  event.preventDefault();
+
+  if (!isCalendarAdmin) {
+    alert('Admin access is required.');
+    return;
+  }
+
+  const events = getCalendarEvents();
+
+  const eventData = {
+    id: editingCalendarEventId || String(Date.now()),
+    title: document.getElementById('luxe-event-title').value.trim(),
+    date: document.getElementById('luxe-event-date').value,
+    time: document.getElementById('luxe-event-time').value,
+    location: document.getElementById('luxe-event-location').value.trim(),
+    description: document.getElementById('luxe-event-desc').value.trim()
+  };
+
+  if (!eventData.title || !eventData.date) {
+    alert('Please enter an event title and date.');
+    return;
+  }
+
+  const existingIndex = events.findIndex(
+    item => item.id === editingCalendarEventId
+  );
+
+  if (existingIndex >= 0) {
+    events[existingIndex] = eventData;
+  } else {
+    events.push(eventData);
+  }
+
+  saveCalendarEvents(events);
+  closeCalendarEvent();
+
+  if (luxeCalendar) {
+    luxeCalendar.destroy();
+  }
+
+  initializeLuxeCalendar();
+}
+
+function deleteLuxeCalendarEvent() {
+  if (!isCalendarAdmin || !editingCalendarEventId) return;
+
+  if (!confirm('Are you sure you want to delete this event?')) {
+    return;
+  }
+
+  const events = getCalendarEvents().filter(
+    item => item.id !== editingCalendarEventId
+  );
+
+  saveCalendarEvents(events);
+  closeCalendarEvent();
+
+  if (luxeCalendar) {
+    luxeCalendar.destroy();
+  }
+
+  initializeLuxeCalendar();
+}
+
+// ------------------------------------
+// MY LUXE PLANNER
+// ------------------------------------
+
+function getPlannerData() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(PLANNER_STORAGE_KEY) ||
+      '{"homework":[],"shopping":[],"glowup":[]}'
+    );
+  } catch {
+    return {
+      homework: [],
+      shopping: [],
+      glowup: []
+    };
+  }
+}
+
+function savePlannerData(data) {
+  localStorage.setItem(
+    PLANNER_STORAGE_KEY,
+    JSON.stringify(data)
+  );
+}
+
+function escapePlannerText(text) {
+  return String(text).replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
+function renderPlanner() {
+  const data = getPlannerData();
+
+  ['homework', 'shopping', 'glowup'].forEach(section => {
+    const list = document.getElementById('planner-' + section);
+
+    if (!list) return;
+
+    list.innerHTML = '';
+
+    data[section] = data[section] || [];
+
+    if (data[section].length === 0) {
+      list.innerHTML =
+        '<li class="text-sm text-stone-400 italic">Nothing here yet. Add your first item!</li>';
+      return;
     }
 
-    // Initialize
-    showPage('home');
+    data[section].forEach(item => {
+      const li = document.createElement('li');
+
+      li.className =
+        'flex items-center gap-2 bg-white rounded-xl p-3 border border-stone-100';
+
+      li.innerHTML = `
+        <input
+          type="checkbox"
+          ${item.done ? 'checked' : ''}
+          onchange="togglePlannerTask('${section}', '${item.id}')"
+          class="accent-rose-500 w-4 h-4">
+
+        <span class="flex-1 text-sm ${item.done ? 'line-through text-stone-400' : 'text-stone-700'}">
+          ${escapePlannerText(item.text)}
+        </span>
+
+        <button
+          onclick="deletePlannerTask('${section}', '${item.id}')"
+          class="text-stone-400 hover:text-rose-600 px-2"
+          aria-label="Delete task">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      `;
+
+      list.appendChild(li);
+    });
+  });
+
+  savePlannerData(data);
+}
+
+function addPlannerTask(section) {
+  const input = document.getElementById(
+    'planner-' + section + '-input'
+  );
+
+  if (!input) return;
+
+  const text = input.value.trim();
+
+  if (!text) {
+    alert('Please enter an item first.');
+    return;
+  }
+
+  const data = getPlannerData();
+
+  data[section] = data[section] || [];
+
+  data[section].push({
+    id: String(Date.now()) + Math.random().toString(16).slice(2),
+    text: text,
+    done: false
+  });
+
+  savePlannerData(data);
+  input.value = '';
+
+  renderPlanner();
+}
+
+function togglePlannerTask(section, id) {
+  const data = getPlannerData();
+
+  data[section] = data[section] || [];
+
+  data[section] = data[section].map(item => {
+    if (item.id === id) {
+      item.done = !item.done;
+    }
+
+    return item;
+  });
+
+  savePlannerData(data);
+  renderPlanner();
+}
+
+function deletePlannerTask(section, id) {
+  const data = getPlannerData();
+
+  data[section] = (data[section] || []).filter(
+    item => item.id !== id
+  );
+
+  savePlannerData(data);
+  renderPlanner();
+}
+
+// ------------------------------------
+// START THE WEBSITE
+// ------------------------------------
+
+showPage('home');
+   </div>
+  </div>
+  </div>
+
   </script>
 </body>
 </html>
