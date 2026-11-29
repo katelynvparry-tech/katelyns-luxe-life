@@ -8,6 +8,7 @@
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   
   <style>
@@ -17,6 +18,59 @@
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
+    /* Luxe Lens navigation */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #786b62;
+  background: #faf7f3;
+  border: 1px solid #eee3d8;
+  transition: all .25s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  color: #a66d79;
+  background: white;
+  border-color: #dfb9bd;
+  transform: translateY(-2px);
+}
+
+.nav-btn.active {
+  color: white;
+  background: linear-gradient(110deg, #c9a34a, #d98f9d);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(190,145,120,.22);
+}
+
+.nav-divider {
+  width: 1px;
+  height: 28px;
+  background: #eadccf;
+  align-self: center;
+  margin: 0 5px;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 1rem;
+  }
+
+  .nav-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .nav-divider {
+    display: none;
+  }
+}
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-amber-50 via-rose-50 to-purple-50 p-8">
@@ -29,8 +83,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
         </svg>
         <h1 class="text-5xl font-serif gradient-text">Luxe Lens</h1>
-        <h1 class="text-5xl font-serif gradient-text tracking-tight">Luxe Lens</h1>
-        <p class="text-stone-500 text-sm tracking-widest -mt-1">SMART LUXURY LIFESTYLE</p>
+       <p class="text-stone-500 text-sm tracking-widest -mt-1">SMART LUXURY LIFESTYLE</p>
         <svg class="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
         </svg>
