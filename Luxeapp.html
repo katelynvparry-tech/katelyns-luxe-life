@@ -39,19 +39,30 @@
 </div>  
   
     <!-- Navigation Tree -->
-<div class="max-w-7xl mx-auto px-6 mb-10">
-    <div class="bg-white/70 backdrop-blur-xl rounded-3xl shadow-xl p-2 flex flex-wrap gap-2">      
-      <div class="flex flex-wrap justify-center gap-3" id="navigation">
-        <button onclick="showPage('home')" class="nav-btn px-6 py-3 rounded-full font-semibold transition-all">Home</button>
-        <button onclick="showPage('login')" class="nav-btn px-6 py-3 rounded-full font-semibold transition-all">Login</button>
-        <button onclick="showPage('profile')" class="nav-btn px-6 py-3 rounded-full font-semibold transition-all">Profile</button>
-        <button onclick="showPage('virtualtryon')" class="nav-btn px-6 py-3 rounded-full font-semibold transition-all">Virtual Try-On</button>
-        <button onclick="showPage('moodtracker')" class="nav-btn px-6 py-3 rounded-full font-semibold transition-all">Mood Tracker</button>
-        <button onclick="showPage('luxerecs')" class="nav-btn px-6 py-3 rounded-full font-semibold transition-all">Luxe Top Picks </button>
-        <button onclick="showPage('wellness')" class="nav-btn px-6 py-3 rounded-full font-semibold transition-all">Wellness Coach</button>
-      </div>
+<!-- Luxe Life Navigation -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 mb-10 sticky top-3 z-40">
+  <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-lg border border-amber-100 p-3">
+    <div class="flex flex-wrap justify-center gap-2" id="navigation">
+
+      <button data-page="home" onclick="showPage('home')" class="nav-btn">⌂ Home</button>
+      <button data-page="login" onclick="showPage('login')" class="nav-btn">♡ Login</button>
+      <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
+      <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">✧ Virtual Try-On</button>
+      <button data-page="moodtracker" onclick="showPage('moodtracker')" class="nav-btn">☼ Mood Tracker</button>
+      <button data-page="luxerecs" onclick="showPage('luxerecs')" class="nav-btn">♢ Luxe Top Picks</button>
+      <button data-page="wellness" onclick="showPage('wellness')" class="nav-btn">❀ Wellness Coach</button>
+
+      <span class="nav-divider"></span>
+
+      <button data-page="calendar" onclick="showPage('calendar')" class="nav-btn">▦ Calendar</button>
+      <button data-page="planner" onclick="showPage('planner')" class="nav-btn">☷ My Planner</button>
+      <button data-page="planner" data-section="homework" onclick="showPlannerSection('homework')" class="nav-btn">📚 Homework</button>
+      <button data-page="planner" data-section="shopping" onclick="showPlannerSection('shopping')" class="nav-btn">🛍 Shopping List</button>
+      <button data-page="planner" data-section="glowup" onclick="showPlannerSection('glowup')" class="nav-btn">✨ Glow-Up Goals</button>
+
     </div>
   </div>
+</div>
 
   <!-- Lo-Fi Wireframe Content -->
   <div class="max-w-6xl mx-auto" id="content">
