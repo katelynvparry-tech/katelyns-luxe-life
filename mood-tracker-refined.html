@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fbf8f3">
+  <title>Your Mood Journal | Katelyn's Luxe Life</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;padding:28px 18px 40px;background:linear-gradient(135deg,#fbf8f3 0%,#f8f1ed 52%,#f4f3ef 100%);color:#51483f;font-family:Arial, sans-serif}
+    .site-top{max-width:900px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#9b866e;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+    .site-top a{color:#8b756b;text-decoration:none;border:1px solid #e7dcd1;background:#fff;border-radius:999px;padding:10px 15px;letter-spacing:0;text-transform:none;font-weight:600}
+    .site-top a:hover{border-color:#c99791;color:#a66f78}
+    .luxe-eyebrow{color:#aa8d66;font-size:10px;letter-spacing:.22em;font-weight:700}
+    /* Mood Journal */
+    .mood-page{max-width:900px;margin:0 auto;padding:12px 4px 36px}
+    .mood-heading{text-align:center;margin:12px auto 26px}
+    .mood-title{font:clamp(36px,6vw,50px)/1.1 Georgia,serif;color:#65564e;margin:9px 0}
+    .mood-subtitle{color:#8b7e75;max-width:560px;margin:0 auto;line-height:1.7}
+    .mood-card,.mood-history-card{background:rgba(255,255,255,.92);border:1px solid #eadfd5;border-radius:26px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 32px rgba(91,70,52,.055)}
+    .mood-question{text-align:center;font:25px Georgia,serif;color:#62554d;margin:0 0 22px}
+    .mood-choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:30px}
+    .mood-choice{border:1px solid #eee3dc;border-radius:18px;background:#fcfaf8;padding:14px 5px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;transition:.2s;cursor:pointer;color:#75685f}
+    .mood-choice span{font-size:29px}.mood-choice small{font-size:11px;font-weight:650}
+    .mood-choice:hover{transform:translateY(-2px);border-color:#d9b8b5;background:#fff}
+    .mood-choice.selected{background:#f8eeeb;border:2px solid #c99791;box-shadow:0 5px 14px rgba(185,145,135,.13)}
+    .mood-sliders{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:20px 0;border-top:1px solid #f0e8e1;border-bottom:1px solid #f0e8e1;margin-bottom:22px}
+    .mood-range span{display:flex;justify-content:space-between;color:#75685f;font-size:13px;margin-bottom:10px}.mood-range strong{color:#b17e7e}
+    .mood-range input{width:100%;accent-color:#c58d91;cursor:pointer}
+    .mood-reflection-label{display:block;font-size:13px;font-weight:700;color:#75685f;margin-bottom:9px}
+    .mood-reflection{width:100%;min-height:116px;border:1px solid #eadfd5;border-radius:16px;padding:15px;resize:vertical;color:#5e534c;background:#fffdfa;outline:none;line-height:1.6}
+    .mood-reflection:focus{border-color:#c99791;box-shadow:0 0 0 3px rgba(201,151,145,.12)}
+    .mood-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    .mood-save,.mood-back{border-radius:999px;padding:12px 19px;font-size:13px;font-weight:700;cursor:pointer}
+    .mood-save{background:linear-gradient(110deg,#b99a5b,#c98f98);color:white;box-shadow:0 6px 15px rgba(180,139,103,.18)}
+    .mood-back{border:1px solid #e6d9ce;background:white;color:#75685f}
+    .mood-status{min-height:18px;margin:10px 0 0;color:#8c806f;font-size:12px}
+    .mood-history-card{margin-top:18px}
+    .mood-extra-card{margin-top:18px;background:rgba(255,255,255,.92);border:1px solid #eadfd5;border-radius:26px;padding:clamp(20px,4vw,30px);box-shadow:0 12px 32px rgba(91,70,52,.045)}
+    .mood-extra-card h3{font:24px Georgia,serif;color:#65564e;margin:8px 0 16px}
+    .self-care-tip,.boost-result{background:#fbf5f1;border:1px solid #f0e5dd;border-radius:16px;padding:16px;color:#76685f;line-height:1.65;font-size:14px}
+    .boost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .boost-button{border:1px solid #eadfd5;background:#fffdfa;border-radius:15px;padding:14px 12px;text-align:left;color:#75685f;font-size:20px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.2s}
+    .boost-button span{font-size:12px;font-weight:700;line-height:1.4}
+    .boost-button:hover{border-color:#c99791;background:#fbf1ef;transform:translateY(-2px)}
+    .boost-result{margin-top:12px;min-height:54px}
+    .mood-chart{height:180px;display:flex;align-items:end;gap:10px;padding:16px 8px 4px;border-bottom:1px solid #eadfd5}
+    .chart-column{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px}
+    .chart-bar{width:min(100%,42px);min-height:10px;border-radius:10px 10px 4px 4px;display:flex;align-items:start;justify-content:center;padding-top:5px;color:#fff;font-size:16px}
+    .chart-date{font-size:10px;color:#9a8d83}.mood-chart-note{font-size:11px;color:#a09287;text-align:center;margin:10px 0 4px}.mood-history-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.mood-history-head h3{font:25px Georgia,serif;color:#65564e;margin-top:5px}.mood-history-note,.mood-footnote{font-size:11px;color:#a09287}
+    .mood-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+    .mood-day{min-height:58px;border:1px solid #f0e8e1;border-radius:12px;background:#fcfaf8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8b7e75;font-size:10px}
+    .mood-day .day-emoji{font-size:19px}.mood-day.today{border-color:#c99791;background:#fbf1ef}
+    .recent-heading{font:22px Georgia,serif;color:#65564e;margin:24px 0 8px}.mood-history-list{margin-top:10px;display:grid;gap:8px}
+    .mood-history-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid #f0e8e1;border-radius:14px;background:#fffdfa}
+    .mood-history-item .history-emoji{font-size:23px}.mood-history-item strong{display:block;font-size:12px;color:#665950}.mood-history-item small{color:#9a8d83;font-size:11px}
+    .mood-empty{text-align:center;padding:18px;color:#a09287;font-size:12px}
+    .mood-footnote{text-align:center;margin:13px 8px 0;line-height:1.6}
+    @media(max-width:620px){.boost-grid{grid-template-columns:1fr}.mood-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.mood-sliders{grid-template-columns:1fr;gap:16px}.mood-history-head{align-items:start;flex-direction:column}.mood-day{min-height:49px}}
+    .mood-save,.mood-back{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(185,154,91,.35);outline-offset:3px}
+    @media(max-width:520px){body{padding:16px 12px 28px}.site-top{align-items:flex-start;flex-direction:column}.mood-actions>*{width:100%}}
+
+    /* Refined page layout */
+    body{padding:34px 22px 58px;background:radial-gradient(ellipse at 12% 0%,rgba(235,213,207,.38),transparent 34%),linear-gradient(145deg,#faf8f4 0%,#f6f1ec 55%,#f4f3ef 100%);font-family:Inter,"Aptos",Arial,sans-serif;color:#554b45}
+    .site-top{max-width:1040px;margin:0 auto 34px;padding:0 2px 15px;border-bottom:1px solid rgba(208,190,174,.45);font-size:11px;letter-spacing:.16em}
+    .site-top a{padding:10px 16px;background:rgba(255,255,255,.78);box-shadow:0 3px 12px rgba(90,70,50,.035);transition:.2s}
+    .mood-page{max-width:1040px;margin:0 auto;padding:0 2px 34px}
+    .mood-heading{text-align:left;margin:0 auto 25px;padding:10px 2px 5px}
+    .mood-heading .luxe-eyebrow{font-size:10px;letter-spacing:.24em;color:#a88961}
+    .mood-title{font:clamp(38px,5.5vw,54px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#5e5048;margin:12px 0 11px}
+    .mood-subtitle{max-width:620px;margin:0;color:#8a7d74;font-size:14px;line-height:1.75}
+    .mood-card,.mood-history-card,.mood-extra-card{background:rgba(255,255,255,.9);border:1px solid rgba(226,213,201,.9);border-radius:23px;padding:clamp(22px,3.5vw,34px);box-shadow:0 14px 36px rgba(85,67,49,.055)}
+    .mood-card{position:relative;overflow:hidden}
+    .mood-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#d9c49a,#d9a9a9,#c8d7cb)}
+    .checkin-intro{text-align:center;margin:1px 0 24px}
+    .checkin-intro .luxe-eyebrow{margin:0 0 10px}
+    .mood-question{font:clamp(23px,3vw,28px) Georgia,serif;color:#5f5149;margin:0 0 8px}
+    .checkin-helper{font-size:12px;color:#9a8d84;margin:0}
+    .mood-choices{gap:11px;margin-bottom:25px}
+    .mood-choice{min-height:104px;border:1px solid #eee5de;border-radius:17px;background:#fdfbf9;padding:15px 8px 13px;gap:9px;box-shadow:0 2px 7px rgba(83,64,47,.018)}
+    .mood-choice span{font-size:30px}
+    .mood-choice small{font-size:12px;letter-spacing:.01em;color:#75685f}
+    .mood-choice.selected{background:#faf0ed;border:1px solid #c99791;box-shadow:0 0 0 3px rgba(201,151,145,.12)}
+    .mood-sliders{position:relative;grid-template-columns:1fr 1fr;gap:22px;padding:27px 0 23px;margin:0 0 23px}
+    .slider-heading{grid-column:1/-1;position:absolute;top:9px;left:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a18e7e;font-weight:700}
+    .mood-range{padding:8px 13px 10px;border:1px solid #f0e8e1;border-radius:14px;background:#fdfbf9}
+    .mood-range span{font-size:12px;margin-bottom:12px}
+    .mood-range strong{font-variant-numeric:tabular-nums;font-size:12px}
+    .mood-reflection-label{font-size:12px;letter-spacing:.02em;margin-bottom:9px}
+    .mood-reflection{min-height:100px;background:#fdfbf9;border-radius:14px;font:13px/1.7 Inter,"Aptos",Arial,sans-serif}
+    .mood-actions{align-items:center;justify-content:center;gap:12px;margin-top:22px}
+    .mood-save,.mood-back{min-height:45px;padding:13px 22px;font-size:12px;letter-spacing:.02em;transition:.2s}
+    .mood-save{background:linear-gradient(110deg,#ad925e,#c38e91);box-shadow:0 7px 17px rgba(160,126,94,.17)}
+    .mood-save:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(160,126,94,.22)}
+    .mood-back{border:1px solid #e8ddd4;background:#fffdfa}
+    .mood-status{text-align:center;font-size:12px;margin:13px 0 0}
+    .support-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;align-items:stretch}
+    .mood-extra-card{margin:0;padding:24px 25px}
+    .mood-extra-card h3{font:23px Georgia,serif;margin:7px 0 15px;color:#5e5048}
+    .self-care-tip,.boost-result{background:#faf6f2;border:1px solid #eee4dc;border-radius:14px;padding:15px 16px;font-size:13px;line-height:1.75}
+    .boost-grid{grid-template-columns:1fr 1fr;gap:9px}
+    .boost-button{min-height:65px;padding:11px;border-radius:13px;background:#fdfbf9;gap:9px}
+    .boost-button span{font-size:11px;font-weight:650;color:#71645c}
+    .boost-button:hover{transform:translateY(-1px)}
+    .boost-result{min-height:76px;margin-top:10px;font-size:12px}
+    .mood-history-card{margin-top:18px}
+    .mood-history-head{align-items:center;margin-bottom:22px}
+    .mood-history-head h3{font:27px Georgia,serif;color:#5e5048;margin:7px 0 0}
+    .mood-history-note{font-size:11px;letter-spacing:.02em}
+    .mood-chart{height:174px;gap:14px;padding:15px 12px 5px;border-bottom:1px solid #eae1d9}
+    .chart-bar{width:min(100%,38px);border-radius:9px 9px 4px 4px;box-shadow:0 3px 8px rgba(80,60,40,.06)}
+    .chart-date{font-size:10px}
+    .mood-calendar{gap:6px;margin-top:18px}
+    .mood-day{min-height:54px;border-radius:11px;background:#fcfaf8;font-size:10px}
+    .mood-day.today{border-color:#c99791;background:#faf0ed;box-shadow:0 0 0 2px rgba(201,151,145,.08)}
+    .recent-heading-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:26px}
+    .recent-heading{font:23px Georgia,serif;margin:0 0 10px;color:#5e5048}
+    .mood-history-list{gap:9px;margin-top:9px}
+    .mood-history-item{padding:13px 15px;border-radius:13px;background:#fdfbf9}
+    .mood-history-item strong{font-size:12px}
+    .mood-history-item small{display:block;margin-top:4px;font-size:11px;line-height:1.5}
+    .mood-empty{padding:24px 12px}
+    .mood-footnote{max-width:680px;margin:20px auto 0;color:#9b8f86}
+    @media(max-width:720px){.support-grid{grid-template-columns:1fr}.mood-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:520px){body{padding:18px 13px 34px}.site-top{flex-direction:row;align-items:center;margin-bottom:24px}.site-top a{font-size:11px;padding:9px 11px}.mood-heading{margin-bottom:20px}.mood-title{font-size:40px}.mood-card,.mood-history-card,.mood-extra-card{padding:20px 17px}.mood-choices{gap:8px}.mood-choice{min-height:90px}.mood-sliders{grid-template-columns:1fr;gap:10px;padding-top:28px}.mood-actions{flex-direction:column}.mood-actions>*{width:100%}.mood-history-head{align-items:flex-start}.mood-history-head h3{font-size:24px}.mood-chart{gap:6px;padding-left:0;padding-right:0}.chart-date{font-size:9px}.mood-day{min-height:45px}.recent-heading-row{align-items:flex-start;flex-direction:column;gap:2px}}
+
+  </style>
+</head>
+<body>
+  <header class="site-top"><span>♡ Katelyn's Luxe Life</span><a href="Luxe-Lens-Redesigned.html">← Back to Luxe Lens</a></header>
+        <section class="mood-page">
+          <div class="mood-heading">
+            <p class="luxe-eyebrow">A MOMENT FOR YOU</p>
+            <h1 class="mood-title">Your Mood Tracker</h1>
+            <p class="mood-subtitle">Check in with yourself, notice your patterns, and find small ways to care for your mood.</p>
+          </div>
+          <div class="mood-card">
+            <div class="checkin-intro"><p class="luxe-eyebrow">DAILY CHECK-IN</p><p class="mood-question">How are you feeling right now?</p><p class="checkin-helper">Choose the mood that feels closest. There is no right or wrong answer.</p></div>
+            <div class="mood-choices" id="mood-buttons">
+              <button type="button" class="mood-choice" data-mood="Happy" onclick="selectMood('Happy','😊',this)"><span>😊</span><small>Happy</small></button>
+              <button type="button" class="mood-choice" data-mood="Calm" onclick="selectMood('Calm','😌',this)"><span>😌</span><small>Calm</small></button>
+              <button type="button" class="mood-choice" data-mood="Neutral" onclick="selectMood('Neutral','😐',this)"><span>😐</span><small>Neutral</small></button>
+              <button type="button" class="mood-choice" data-mood="Sad" onclick="selectMood('Sad','😢',this)"><span>😢</span><small>Sad</small></button>
+              <button type="button" class="mood-choice" data-mood="Angry" onclick="selectMood('Angry','😤',this)"><span>😤</span><small>Angry</small></button>
+              <button type="button" class="mood-choice" data-mood="Anxious" onclick="selectMood('Anxious','😰',this)"><span>😰</span><small>Anxious</small></button>
+            </div>
+            <div class="mood-sliders"><div class="slider-heading">A little more about today</div>
+              <label class="mood-range"><span>Energy <strong id="energy-value">5/10</strong></span><input id="mood-energy" type="range" min="1" max="10" value="5" oninput="document.getElementById('energy-value').textContent=this.value+'/10'"></label>
+              <label class="mood-range"><span>Stress <strong id="stress-value">3/10</strong></span><input id="mood-stress" type="range" min="1" max="10" value="3" oninput="document.getElementById('stress-value').textContent=this.value+'/10'"></label>
+            </div>
+            <label class="mood-reflection-label" for="reflection">A little reflection</label>
+            <textarea id="reflection" class="mood-reflection" placeholder="What’s on your mind today? What went well? What do you need?" maxlength="1200"></textarea>
+            <div class="mood-actions"><button class="mood-save" onclick="saveMoodEntry()">💾 Log This Mood</button><a class="mood-back" href="Luxe-Lens-Redesigned.html">Back to Luxe Lens</a></div>
+            <p id="mood-save-status" class="mood-status" aria-live="polite"></p>
+          </div>
+<div class="support-grid">
+          <section class="mood-extra-card">
+            <p class="luxe-eyebrow">A LITTLE SUPPORT</p><h3>Self-Care Tip for You</h3>
+            <div class="self-care-tip" id="self-care-tip">Choose a mood above to receive a gentle reminder for right now.</div>
+          </section>
+          <section class="mood-extra-card">
+            <p class="luxe-eyebrow">A QUICK RESET</p><h3>Quick Mood-Boost Activities</h3>
+            <div class="boost-grid">
+              <button type="button" class="boost-button" onclick="startMoodBoost('gratitude')">🙏 <span>3 Things I'm Grateful For</span></button>
+              <button type="button" class="boost-button" onclick="startMoodBoost('breathing')">🫁 <span>4-7-8 Breathing</span></button>
+              <button type="button" class="boost-button" onclick="startMoodBoost('compliment')">💝 <span>Give Yourself a Compliment</span></button>
+              <button type="button" class="boost-button" onclick="startMoodBoost('dance')">🕺 <span>30-Second Dance Party</span></button>
+            </div>
+            <div class="boost-result" id="boost-result" aria-live="polite">Pick one whenever you need a small lift. ♡</div>
+          </section>
+</div>
+          <div class="mood-history-card">
+            <div class="mood-history-head"><div><p class="luxe-eyebrow">LOOKING BACK</p><h3>Your Mood Over Time</h3></div><span class="mood-history-note">Every feeling belongs ♡</span></div>
+            <div class="mood-chart" id="mood-chart" aria-label="Mood chart over recent check-ins"></div>
+            <p class="mood-chart-note">Your most recent check-ins at a glance</p>
+            <div class="mood-calendar" id="calendar"></div>
+            <div class="recent-heading-row"><h3 class="recent-heading">Recent Entries</h3><span class="mood-history-note">Your latest check-ins</span></div>
+            <div class="mood-history-list" id="mood-history-list"></div>
+          </div>
+          <p class="mood-footnote">Your entries are saved in this browser on this device. They are private to this browser unless you choose to share your device.</p>
+        </section>
+  <script>
+const MOOD_STORAGE_KEY = 'luxeLensMoodEntries';
+let selectedMood = null;
+
+const moodOptions = {
+  Happy: '😊', Calm: '😌', Neutral: '😐', Sad: '😢', Angry: '😤', Anxious: '😰'
+};
+
+function localDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+function getMoodEntries() {
+  try { return JSON.parse(localStorage.getItem(MOOD_STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+
+function initializeMoodTracker() {
+  selectedMood = null;
+  const today = localDateKey(new Date());
+  const entry = getMoodEntries().find(item => item.date === today);
+  if (entry) {
+    const button = document.querySelector('#mood-buttons [data-mood="' + entry.mood + '"]');
+    if (button) selectMood(entry.mood, entry.emoji, button);
+    document.getElementById('mood-energy').value = entry.energy || 5;
+    document.getElementById('mood-stress').value = entry.stress || 3;
+    document.getElementById('energy-value').textContent = (entry.energy || 5) + '/10';
+    document.getElementById('stress-value').textContent = (entry.stress || 3) + '/10';
+    document.getElementById('reflection').value = entry.reflection || '';
+    document.getElementById('mood-save-status').textContent = 'Your check-in for today is ready to update.';
+  }
+  renderMoodHistory();
+}
+
+function selectMood(mood, emoji, button) {
+  selectedMood = { mood, emoji };
+  document.querySelectorAll('.mood-choice').forEach(item => item.classList.remove('selected'));
+  if (button) button.classList.add('selected');
+  updateSelfCareTip(mood);
+}
+
+function saveMoodEntry() {
+  if (!selectedMood) {
+    const status = document.getElementById('mood-save-status');
+    if (status) status.textContent = 'Choose the feeling that fits best before saving.';
+    return;
+  }
+  const today = localDateKey(new Date());
+  const entries = getMoodEntries().filter(item => item.date !== today);
+  entries.push({
+    date: today, mood: selectedMood.mood, emoji: selectedMood.emoji,
+    energy: Number(document.getElementById('mood-energy').value),
+    stress: Number(document.getElementById('mood-stress').value),
+    reflection: document.getElementById('reflection').value.trim()
+  });
+  entries.sort((a,b) => b.date.localeCompare(a.date));
+  localStorage.setItem(MOOD_STORAGE_KEY, JSON.stringify(entries));
+  document.getElementById('mood-save-status').textContent = 'Saved. Thank you for checking in with yourself ♡';
+  renderMoodHistory();
+}
+
+function renderMoodHistory() {
+  const calendar = document.getElementById('calendar');
+  const list = document.getElementById('mood-history-list');
+  const chart = document.getElementById('mood-chart');
+  if (!calendar || !list || !chart) return;
+  const entries = getMoodEntries();
+  const byDate = Object.fromEntries(entries.map(entry => [entry.date, entry]));
+  const today = new Date();
+  const cells = [];
+  for (let offset = 29; offset >= 0; offset--) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - offset);
+    const key = localDateKey(date);
+    const entry = byDate[key];
+    cells.push(`<div class="mood-day ${offset === 0 ? 'today' : ''}" title="${key}${entry ? ' · ' + entry.mood : ' · No check-in'}"><span class="day-emoji">${entry ? entry.emoji : '·'}</span><span>${date.getDate()}</span></div>`);
+  }
+  calendar.innerHTML = cells.join('');
+  const chartEntries = entries.slice().sort((a,b) => a.date.localeCompare(b.date)).slice(-7);
+  const moodColors = {Happy:'#e7b85d',Calm:'#91b7a3',Neutral:'#b9b1a8',Sad:'#91a9c9',Angry:'#d98d83',Anxious:'#b49acb'};
+  chart.innerHTML = chartEntries.length ? chartEntries.map(entry => {
+    const dateLabel = new Date(entry.date + 'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    return `<div class="chart-column" title="${entry.mood} · ${dateLabel}"><div class="chart-bar" style="height:${Math.max(24, Number(entry.energy || 5) * 10)}%;background:${moodColors[entry.mood] || '#c99791'}">${entry.emoji}</div><span class="chart-date">${dateLabel}</span></div>`;
+  }).join('') : '<p class="mood-empty">Log a few moods to see your pattern here. ♡</p>';
+  const recent = entries.slice().sort((a,b) => b.date.localeCompare(a.date)).slice(0,7);
+  list.innerHTML = recent.length ? recent.map(entry => `<div class="mood-history-item"><span class="history-emoji">${entry.emoji}</span><div><strong>${entry.mood} · ${new Date(entry.date + 'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</strong><small>Energy ${entry.energy}/10 · Stress ${entry.stress}/10${entry.reflection ? ' · Reflection saved' : ''}</small></div></div>`).join('') : '<p class="mood-empty">Your check-ins will appear here. Start with today. ♡</p>';
+}
+
+
+const selfCareTips = {
+  Happy: '😊 Feeling happy? Let yourself enjoy it. Write down what is making today feel good so you can remember it.',
+  Calm: '😌 Feeling calm? Protect a little of that peaceful space. Take a slow breath and enjoy the moment without rushing.',
+  Neutral: '😐 Feeling neutral? Perfectly okay. Try one small act of kindness or step outside for a little fresh air.',
+  Sad: '😢 Feeling sad? Be gentle with yourself. Reach out to someone you trust, or give yourself permission to rest.',
+  Angry: '😤 Feeling angry? Pause before reacting. Unclench your jaw, take a few slow breaths, and give yourself some space.',
+  Anxious: '😰 Feeling anxious? Bring your attention to the present. Name five things you can see and let your next breath be slow.'
+};
+function updateSelfCareTip(mood) {
+  const tip = document.getElementById('self-care-tip');
+  if (tip) tip.textContent = selfCareTips[mood] || 'Choose a mood to receive a gentle reminder.';
+}
+function startMoodBoost(activity) {
+  const result = document.getElementById('boost-result');
+  const prompts = {
+    gratitude: '🙏 Name three things you are grateful for today: one little thing, one person, and one thing about yourself.',
+    breathing: '🫁 Try this gently: breathe in for 4 seconds, hold for 7, then breathe out slowly for 8. Repeat only if comfortable; return to normal breathing whenever you need.',
+    compliment: '💝 Finish this sentence: “Something I appreciate about myself is…” It can be something small. You deserve the same kindness you give others.',
+    dance: '🕺 Put on a favorite song and move for 30 seconds. No choreography, no judgment—just have a little fun!'
+  };
+  if (result) result.textContent = prompts[activity] || 'Take a little moment for yourself. ♡';
+}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const energy = document.getElementById('mood-energy');
+      const stress = document.getElementById('mood-stress');
+      if (energy) energy.addEventListener('input', () => document.getElementById('energy-value').textContent = energy.value + '/10');
+      if (stress) stress.addEventListener('input', () => document.getElementById('stress-value').textContent = stress.value + '/10');
+      initializeMoodTracker();
+    });
+  </script>
+</body>
+</html>
