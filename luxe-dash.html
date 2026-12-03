@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Dash: MIS City Run</title>
+<style>
+:root{--ink:#493d3d}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fff8ef,#f9e9e9 55%,#f1eaf7);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;gap:12px;max-width:1100px;margin:auto}
+.brand{font-weight:900;letter-spacing:.04em;color:#9b6c45}
+.brand span{color:#c57f91}
+.pill{background:#fff9;border:1px solid #ead8c8;border-radius:99px;padding:8px 13px;font-size:13px;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:0 16px 24px}
+.topline{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:8px 0 12px;flex-wrap:wrap}
+h1{font-size:clamp(25px,4vw,38px);margin:0;line-height:1.1}
+.sub{margin:5px 0 0;color:#796a68;font-size:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid #efdfd5;border-radius:14px;padding:8px 12px;min-width:76px;text-align:center}
+.stat b{display:block;font-size:20px;color:#9e7040}
+.stat small{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#877875}
+.game-wrap{position:relative;background:#d9e8df;border:5px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 18px 45px #8b647522}
+canvas{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px;flex-wrap:wrap}
+.hud span{background:#fffdf0e6;border:1px solid #fff;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800}
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#382e365e;padding:14px;z-index:5;overflow:auto}
+.panel{background:#fffaf4;border:1px solid #f0dfd1;border-radius:22px;padding:22px;max-width:560px;width:100%;text-align:center;box-shadow:0 15px 45px #33202b33}
+.panel h2{margin:0 0 8px;font-size:25px}
+.panel p{line-height:1.5;color:#756764;margin:8px 0 14px;font-size:14px}
+button{border:0;border-radius:13px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#d8b15e,#e7a5b3);color:#493b35;box-shadow:0 5px 12px #9b6b4930;font-family:inherit}
+button.secondary{background:#f3e8e4;box-shadow:none}
+button:active{transform:translateY(1px)}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.charpick{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.char{flex:1;background:#fff;border:2px solid #ead9cc;border-radius:14px;padding:8px;cursor:pointer;font-size:13px}
+.char.sel{border-color:#d7ad58;background:#fff6e3}
+.char .face{width:42px;height:42px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.char small{display:block;color:#7a6b68;margin-top:3px;line-height:1.25;font-size:11px}
+.question{max-width:600px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.answers button{background:#fff;border:2px solid #ead9cc;box-shadow:none;text-align:left;color:#493b35}
+.answers button:hover:not(:disabled){background:#fff0f3}
+.answers button:disabled{cursor:default;opacity:1}
+.answers button.right{background:#d8f1e0;border-color:#6fbf8b}
+.answers button.wrong{background:#fde0e3;border-color:#d97a88}
+.feedback{font-weight:800;min-height:24px;margin-top:10px}
+.toolbar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.toolbar button{padding:8px 14px}
+.below{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:13px}
+.info{background:#fff9;border:1px solid #efdfd5;border-radius:18px;padding:14px 16px}
+.info h3{margin:0 0 7px;font-size:15px}
+.info p{margin:0;color:#786d68;font-size:13px;line-height:1.45}
+.chapter-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chapter{font-size:11px;border-radius:99px;padding:5px 9px;background:#f5e8e8;color:#74565b}
+.mobile-controls{display:none;gap:8px;justify-content:center;margin-top:10px}
+.mobile-controls button{width:23%;font-size:18px;padding:12px}
+@media(max-width:680px){
+header{padding:12px 14px}
+.below{grid-template-columns:1fr}
+.mobile-controls{display:flex}
+.stat{min-width:65px;padding:6px 8px}
+.stat b{font-size:17px}
+.charpick{flex-direction:column}
+.answers{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">KATELYN'S <span>LUXE LIFE</span> ♡</div>
+<div class="pill">LUXE EMPIRE ACADEMY · MIS FINAL</div>
+</header>
+
+<main>
+<div class="topline">
+<div>
+<h1>✨ Luxe Dash: MIS City Run</h1>
+<p class="sub">She's late for the big meeting. Run 6,000 m across six exam districts and make it on time!</p>
+</div>
+<div class="stats">
+<div class="stat"><b id="score">0</b><small>Score</small></div>
+<div class="stat"><b id="coins">0</b><small>Coins</small></div>
+<div class="stat"><b id="best">0</b><small>Best run</small></div>
+</div>
+</div>
+
+<div class="game-wrap">
+<canvas id="game" width="900" height="520" aria-label="Endless runner game"></canvas>
+
+<div class="hud">
+<span id="chapterHud">DISTRICT 1 · DATA DISTRICT</span>
+<span id="heartsHud">❤️❤️❤️</span>
+<span id="powerHud" style="display:none"></span>
+<span id="distanceHud">0 / 6000 m</span>
+</div>
+
+<div class="overlay" id="startOverlay">
+<div class="panel">
+<h2>OH NO, THE MEETING STARTS SOON! 🏃‍♀️</h2>
+<p>Pick your runner, dodge the city, grab coins and power-ups, and answer MIS questions on the way. Reach the meeting room with your hearts intact!</p>
+<div class="charpick" id="charPick"></div>
+<p style="margin:6px 0 12px"><b>← →</b> change lanes &nbsp; <b>↑ / Space</b> jump &nbsp; <b>↓</b> slide (or drop fast in the air) &nbsp; <b>P</b> pause<br>
+Jump <b>red barriers</b> and <b>crates</b>, slide under <b>purple DUCK signs</b>, and switch lanes around <b>delivery trucks</b>.<br>
+🛡️ Firewall absorbs one hit &nbsp; ☕ Coffee doubles points and coins</p>
+<button id="startBtn">START RUN</button>
+<div class="controls">
+<button class="secondary" id="resetBtn">Reset best score</button>
+</div>
+</div>
+</div>
+
+<div class="overlay" id="questionOverlay">
+<div class="panel question">
+<div class="pill" id="qChapter">MIS POWER-UP</div>
+<h2 style="margin-top:10px">Quick MIS challenge!</h2>
+<p id="qPrompt" style="font-size:16px;color:#493d3d"></p>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback"></div>
+<p style="font-size:12px;margin:8px 0 0">Tip: press 1 to 4 to answer. A correct answer gives +100 points and restores a heart.</p>
+</div>
+</div>
+
+<div class="overlay" id="pauseOverlay">
+<div class="panel">
+<h2>⏸ Paused</h2>
+<p>Take a breath. The meeting can wait a moment.</p>
+<button id="resumeBtn">RESUME</button>
+</div>
+</div>
+
+<div class="overlay" id="endOverlay">
+<div class="panel">
+<h2 id="endTitle"></h2>
+<p id="endText"></p>
+<p id="learningText"></p>
+<button id="againBtn">RUN AGAIN</button>
+<div class="controls"><button class="secondary" id="menuBtn">Change runner</button></div>
+</div>
+</div>
+</div>
+
+<div class="toolbar">
+<button class="secondary" id="pauseBtn">⏸ Pause</button>
+<button class="secondary" id="soundBtn">🔊 Sound on</button>
+</div>
+
+<div class="mobile-controls">
+<button class="secondary" id="leftBtn">◀</button>
+<button class="secondary" id="jumpBtn">⬆</button>
+<button class="secondary" id="slideBtn">⬇</button>
+<button class="secondary" id="rightBtn">▶</button>
+</div>
+
+<div class="below">
+<div class="info">
+<h3>🎮 How to play</h3>
+<p>Use the arrow keys or A/D to switch lanes, W/↑/Space to jump, and S/↓ to slide. On a phone, swipe on the game (left/right = lane, up = jump, down = slide) or use the buttons. You have 3 hearts. Every 350 m an MIS question appears: answer right for bonus points and a heart back. Reach 6,000 m to arrive at the meeting.</p>
+</div>
+<div class="info">
+<h3>📚 Your six exam districts</h3>
+<div class="chapter-row">
+<span class="chapter">Ch 3 · BI</span>
+<span class="chapter">Ch 7 · Collaboration</span>
+<span class="chapter">Ch 9 · Social Media</span>
+<span class="chapter">Ch 10 · Security</span>
+<span class="chapter">Ch 11 · IS Management</span>
+<span class="chapter">Ch 12 · SDLC</span>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('game'),ctx=cv.getContext('2d');
+
+/* ---------- constants ---------- */
+const W=900,H=520,CX=450,HORIZON=130,GROUND=450,LW=130,FOCAL=18;
+const GOAL=6000,DIST_LEN=1000,QUIZ_EVERY=350,GRAV=0.72,JUMP_V=14.5,SLIDE_F=34;
+const proj=d=>1/(1+d/FOCAL);
+const sy=s=>HORIZON+(GROUND-HORIZON)*s;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+
+const DISTRICTS=[
+{name:'DATA DISTRICT',short:'Ch 3 · BI',color:'#b8d8ca'},
+{name:'COLLABORATION PLAZA',short:'Ch 7 · Collaboration',color:'#e9c6cd'},
+{name:'SOCIAL MEDIA STREET',short:'Ch 9 · Social Media',color:'#c9c3e9'},
+{name:'CYBERSECURITY AVENUE',short:'Ch 10 · Security',color:'#b8cbdc'},
+{name:'IS MANAGEMENT MILE',short:'Ch 11 · IS Management',color:'#e8d5b3'},
+{name:'SYSTEMS DEVELOPMENT SKYWAY',short:'Ch 12 · SDLC',color:'#c6d9c9'}
+];
+
+const CHARS=[
+{id:'kat',name:'Katelyn',jacket:'#c77f91',hair:'#72544b',skin:'#f2c9b5',pants:'#795b63',perk:'Starts every run with a Firewall shield',shield:true},
+{id:'zoe',name:'Zoe',jacket:'#7f9fc7',hair:'#2f2a33',skin:'#d9a583',pants:'#4b5a78',perk:'Coins are worth 50% more',coin:1.5},
+{id:'maya',name:'Maya',jacket:'#7fbf9a',hair:'#b5651d',skin:'#f6d3bd',pants:'#5d7a68',perk:'Coffee boost lasts twice as long',coffee:2}
+];
+
+/* Each question: [text, correct answer, wrong, wrong, wrong] */
+const BANK=[
+[ // Ch 3 BI
+["Which BI facility holds organized data from multiple sources?","Data warehouse","Data lake","Data mart","Spreadsheet"],
+["A smaller, department-specific collection of data is a...","Data mart","Data warehouse","Data lake","Metadata file"],
+["A large collection of raw data is a...","Data lake","Data mart","Data warehouse","Subscription"],
+["The level of detail in data is called...","Granularity","Metadata","Regression","Subscription"],
+["Data about data is called...","Metadata","Granularity","Dirty data","Unstructured data"],
+["A report automatically emailed every morning is a...","Subscription","Data mart","Dirty data","Crowdsource"],
+["Inaccurate, missing, duplicate, or outdated data is called...","Dirty data","Metadata","Structured data","Granular data"],
+["Regression is an example of which kind of data mining?","Supervised data mining","Unsupervised data mining","Metadata analysis","Data publishing"],
+["In Big Data processing, splitting a job into pieces is the...","Map phase","Reduce phase","Publish phase","Mart phase"],
+["Which is NOT part of Acquire Data?","Printing reports","Obtaining data","Cleaning data","Organizing data"]
+],
+[ // Ch 7 Collaboration
+["Effective collaboration depends most on...","Iterations and feedback","Working alone","Avoiding criticism","Never revising a draft"],
+["The produce, criticize, revise cycle is called...","Iteration","Cooperation","Outsourcing","Conversion"],
+["Working toward a common goal using feedback and iterations is...","Collaboration","Cooperation","Crowdsourcing","Outsourcing"],
+["Sharing a goal but working separately is...","Cooperation","Collaboration","Iteration","Monitoring"],
+["Day-to-day decisions are called...","Operational decisions","Strategic decisions","Executive decisions","Regulatory decisions"],
+["Which project phase sets team rules?","Starting","Planning","Monitoring","Closing"],
+["Which phase defines activities, people, budget, and schedule?","Planning","Starting","Monitoring","Maintenance"],
+["Which phase tracks progress and milestones?","Monitoring","Starting","Planning","Conversion"],
+["The team's finished result is the...","Work product","Stakeholder","Milestone","Iteration"],
+["People involved in or affected by a project are...","Stakeholders","Providers","Programmers","Subscribers"]
+],
+[ // Ch 9 Social media
+["Letting users help design a product is called...","Crowdsourcing","Freemium","Outsourcing","Granularity"],
+["Liking a company's Facebook page creates...","Connection data","Metadata","Dirty data","A work product"],
+["Social media procedures tend to be...","Informal and evolving","Formal and fixed","Controlled only by IT","Written once and never changed"],
+["Social media providers are platforms that...","Store and retrieve social data","Write all user posts","Pay users to join","Replace the IS department"],
+["A real HR risk of social media is...","Errors judging employees from it","Too many applicants","Lower hiring costs","Perfectly accurate profiles"],
+["The main dilemma of social media is...","How to monetize something users expect free","How to charge more","How to stop users","How to delete reviews"],
+["A free basic app with paid premium features is...","Freemium","Ad-click","Crowdsourcing","Subscription"],
+["Revenue each time a user clicks an ad is...","Ad-click revenue","Freemium revenue","Subscription revenue","Warehouse revenue"],
+["SMIS combines which three things?","People, technology, and processes","Hardware, firewalls, and ads","Executives, ads, and money","Lakes, marts, and warehouses"],
+["Which is a RISK of social media for a business?","Bad reviews","Wider reach","More engagement","Customer feedback"]
+],
+[ // Ch 10 Security
+["A sophisticated, long-running attack is an...","APT","DoS attack","Brute force","Trojan"],
+["Malware disguised as a useful program is a...","Trojan","Firewall","Brute force attack","Usurpation"],
+["Trying many password combinations is called...","Brute force","Usurpation","Ransomware","Phishing"],
+["Replacing legitimate programs with unauthorized ones is...","Usurpation","Brute force","A DoS attack","Encryption"],
+["Which is a TECHNICAL safeguard?","Firewall","Procedure design","Employee training","Physical security"],
+["Which is a DATA safeguard?","Physical security","Firewall","Training procedures","Job descriptions"],
+["Which signals a secure shopping connection?","HTTPS","HTTP","FTP","SMTP"],
+["Malware that locks data and demands payment is...","Ransomware","A Trojan","A firewall","Metadata"],
+["A DoS attack works by...","Overwhelming a system with requests","Guessing passwords","Encrypting data for ransom","Hiding in a useful program"],
+["What is the order of incident response?","Report, contain, investigate, recover","Recover, report, contain, investigate","Investigate, report, recover, contain","Contain, recover, report, investigate"]
+],
+[ // Ch 11 IS management
+["Who is responsible for overall IS strategy?","CIO","CTO","CISO","Help desk"],
+["Who sets technical direction?","CTO","CIO","Systems analyst","Programmer"],
+["Who leads security for the organization?","CISO/CSO","CIO","Network administrator","Programmer"],
+["Who identifies business needs and requirements?","Systems analyst","Programmer","Network administrator","Help desk"],
+["Who writes software?","Programmer","Systems analyst","Database administrator","CIO"],
+["Who manages databases, access, and backups?","Database administrator","Network administrator","Programmer","CTO"],
+["Who maintains the company's networks?","Network administrator","Database administrator","Systems analyst","CIO"],
+["Making IS support business goals is called...","Strategic alignment","Conversion","Crowdsourcing","Usurpation"],
+["Managers and executives who prioritize IS projects form the...","Steering committee","Help desk","Work product","Provider"],
+["Which is a RISK of outsourcing?","Vendor dependence","Cost savings","Access to expertise","Flexibility"]
+],
+[ // Ch 12 IS development
+["A sequence of user actions used to test a system is a...","Test plan","Prototype","Conversion","Milestone"],
+["Running the old and new systems together is which conversion?","Parallel","Pilot","Direct","Plunge only"],
+["At which SDLC phase is it easiest and cheapest to change things?","Requirements analysis","Implementation","Maintenance","Conversion"],
+["Management states its need for a system in which phase?","System definition","Component design","Maintenance","Implementation"],
+["Rolling a new system out in one limited part is a...","Pilot conversion","Parallel conversion","Direct conversion","Prototype"],
+["What is the first task of the development team?","Plan the project","Write all the code","Train all users","Shut off the old system"],
+["Testing and conversion happen in which SDLC phase?","Implementation","System definition","Requirements analysis","Maintenance"],
+["Fixing, updating, and improving a system is...","Maintenance","System definition","Component design","Requirements analysis"],
+["Switching everyone to the new system at once is...","Direct conversion","Parallel conversion","Pilot conversion","A prototype"],
+["Which is one of the five IS components?","Procedures","Competitors","Advertising","Rent"]
+]
+];
+
+const OB={
+barrier:{w:104,h:46,len:1.2},
+crate:{w:92,h:86,len:1.4},
+truck:{w:112,h:190,len:4.5},
+sign:{w:112,h:50,len:0.8,lift:62}
+};
+
+/* ---------- state ---------- */
+let state='menu',last=performance.now(),anim=0;
+let dist=0,score=0,coins=0,v=.45,pl=0,target=0,h=0,vy=0,slideT=0,wantSlide=false,jumpBuf=0;
+let hearts=3,invuln=0,shield=false,coffeeT=0,shake=0,flash=0,bannerT=0,bannerText='',districtSeen=-1;
+let nextSpawn=45,nextQuiz=QUIZ_EVERY,answered=0,correct=0,qDone=false,curQ=null;
+let objs=[],parts=[],decks=[],stats=DISTRICTS.map(()=>[0,0]);
+let best=Number(lsGet('luxedash2Best','0'))||0;
+let charId=lsGet('luxedash2Char','kat');
+let muted=lsGet('luxedash2Mute','0')==='1';
+const chr=()=>CHARS.find(c=>c.id===charId)||CHARS[0];
+const curD=()=>Math.min(5,Math.floor(dist/DIST_LEN));
+
+/* ---------- audio ---------- */
+let ac=null;
+function audio(){
+if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+if(ac&&ac.state==='suspended')ac.resume();
+return ac;
+}
+function tone(f,dur,type,vol,f2,delay){
+if(muted)return;
+const a=audio();if(!a)return;
+const t=a.currentTime+(delay||0);
+const o=a.createOscillator(),g=a.createGain();
+o.type=type||'sine';
+o.frequency.setValueAtTime(f,t);
+if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+g.gain.setValueAtTime(vol||.06,t);
+g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+o.connect(g);g.connect(a.destination);
+o.start(t);o.stop(t+dur+.03);
+}
+const sfx={
+coin:()=>{tone(988,.08,'square',.035);tone(1319,.12,'square',.035,null,.07)},
+jump:()=>tone(320,.18,'sine',.07,720),
+slide:()=>tone(240,.2,'triangle',.06,110),
+lane:()=>tone(500,.05,'sine',.025),
+crash:()=>tone(180,.35,'sawtooth',.09,45),
+shield:()=>{tone(520,.1,'sine',.07);tone(780,.2,'sine',.07,null,.08)},
+power:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.12,'triangle',.06,null,i*.07)),
+good:()=>[659,880].forEach((f,i)=>tone(f,.14,'triangle',.07,null,i*.1)),
+bad:()=>tone(200,.3,'square',.05,120),
+win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.18,'triangle',.07,null,i*.12))
+};
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,hh,r,c){
+r=Math.max(0,Math.min(r,w/2,hh/2));
+ctx.fillStyle=c;
+ctx.beginPath();
+ctx.moveTo(x+r,y);
+ctx.arcTo(x+w,y,x+w,y+hh,r);
+ctx.arcTo(x+w,y+hh,x,y+hh,r);
+ctx.arcTo(x,y+hh,x,y,r);
+ctx.arcTo(x,y,x+w,y,r);
+ctx.closePath();
+ctx.fill();
+}
+function poly(pts,c){
+ctx.fillStyle=c;
+ctx.beginPath();
+ctx.moveTo(pts[0][0],pts[0][1]);
+for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+ctx.closePath();
+ctx.fill();
+}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+
+/* A 3D-looking box. lane can be fractional. detail(x,y,w,h,scale) draws on the front face. */
+function box(lane,z,w,hh,len,cF,cT,cS,detail,lift){
+lift=lift||0;
+const d=z-dist;
+const sf=proj(Math.max(d,-1.9)),sb=proj(Math.max(d+len,-1.9));
+const xf=CX+lane*LW*sf,xb=CX+lane*LW*sb;
+const yf=sy(sf)-lift*sf,yb=sy(sb)-lift*sb;
+const hw=w/2;
+if(Math.abs(lane)>0.2){
+const dir=lane<0?1:-1;
+const ef=xf+dir*hw*sf,eb=xb+dir*hw*sb;
+poly([[ef,yf],[ef,yf-hh*sf],[eb,yb-hh*sb],[eb,yb]],cS);
+}
+poly([[xf-hw*sf,yf-hh*sf],[xf+hw*sf,yf-hh*sf],[xb+hw*sb,yb-hh*sb],[xb-hw*sb,yb-hh*sb]],cT);
+const fx=xf-hw*sf,fy=yf-hh*sf,fw=w*sf,fh=hh*sf;
+ctx.fillStyle=cF;
+ctx.fillRect(fx,fy,fw,fh);
+if(detail)detail(fx,fy,fw,fh,sf);
+}
+
+/* ---------- scene ---------- */
+function drawSky(){
+const D=DISTRICTS[curD()];
+const g=ctx.createLinearGradient(0,0,0,HORIZON);
+g.addColorStop(0,'#f8e8e8');
+g.addColorStop(1,D.color);
+ctx.fillStyle=g;
+ctx.fillRect(0,0,W,HORIZON+1);
+circle(720,70,34,'rgba(255,244,214,.85)');
+for(let i=0;i<5;i++){
+const cx=(((i*230-anim*.35)%(W+200))+(W+200))%(W+200)-100;
+const cy=34+i*17;
+ctx.fillStyle='rgba(255,255,255,.7)';
+ctx.beginPath();
+ctx.ellipse(cx,cy,48,13,0,0,Math.PI*2);
+ctx.ellipse(cx+26,cy-8,30,11,0,0,Math.PI*2);
+ctx.fill();
+}
+ctx.fillStyle='#e6d8c7';
+ctx.fillRect(0,HORIZON,W,H-HORIZON);
+const off=dist*.05;
+const base=Math.floor(off/44);
+for(let i=-1;i<22;i++){
+const n=i+base;
+const x=i*44-(off%44);
+const hh=28+(((n*37)%52)+52)%52;
+ctx.fillStyle='rgba(255,255,255,.55)';
+ctx.fillRect(x,HORIZON-hh,36,hh);
+}
+}
+
+function drawBuildings(){
+const step=16,base=Math.floor(dist/step);
+const pal=['#fff8ef','#e7c5c8','#d5d1e7','#c4d8cb'];
+for(let k=11;k>=0;k--){
+const n=base+k;
+const d=n*step-dist;
+if(d<-8)continue;
+const s=proj(Math.max(d,-1.9));
+if(s<.05)continue;
+const y=sy(s);
+[-1,1].forEach(side=>{
+const seed=n*2+(side>0?1:0);
+const bw=110+((seed*47)%70),bh=170+((seed*61)%140);
+const inner=1.8*LW*s;
+const x0=side<0?CX-inner-bw*s:CX+inner;
+const w=bw*s,hh=bh*s;
+ctx.fillStyle=pal[((seed%4)+4)%4];
+ctx.fillRect(x0,y-hh,w,hh);
+ctx.fillStyle='rgba(120,100,110,.12)';
+ctx.fillRect(x0,y-hh,w,hh*.07);
+ctx.fillStyle='rgba(255,255,255,.75)';
+const rows=Math.floor(bh/36),cols=Math.floor(bw/32);
+for(let r=0;r<rows;r++){
+for(let c=0;c<cols;c++){
+ctx.fillRect(x0+(8+c*30)*s,y-hh+(16+r*34)*s,14*s,18*s);
+}
+}
+});
+}
+}
+
+function drawRoad(){
+const ROAD=1.5*LW;
+// base road
+poly([[CX,HORIZON],[CX-ROAD*1.25,sy(1.25)],[CX+ROAD*1.25,sy(1.25)]],'#b9a99c');
+// curbs
+const c0=1.5*LW,c1=1.72*LW;
+poly([[CX,HORIZON],[CX-c0*1.25,sy(1.25)],[CX-c1*1.25,sy(1.25)]],'#f3e9dd');
+poly([[CX,HORIZON],[CX+c0*1.25,sy(1.25)],[CX+c1*1.25,sy(1.25)]],'#f3e9dd');
+// alternating bands for speed feel
+const band=7,b0=Math.floor(dist/band);
+for(let k=14;k>=0;k--){
+const n=b0+k;
+if(n%2!==0)continue;
+const d1=n*band-dist,d2=d1+band;
+const s1=proj(Math.max(d1,-1.9)),s2=proj(Math.max(d2,-1.9));
+poly([[CX-ROAD*s1,sy(s1)],[CX+ROAD*s1,sy(s1)],[CX+ROAD*s2,sy(s2)],[CX-ROAD*s2,sy(s2)]],'#c3b4a7');
+}
+// dashed lane lines
+const gap=8,l0=Math.floor(dist/gap);
+for(let k=12;k>=0;k--){
+const n=l0+k;
+const d1=n*gap-dist,d2=d1+3.4;
+const s1=proj(Math.max(d1,-1.9)),s2=proj(Math.max(d2,-1.9));
+[-.5,.5].forEach(o=>{
+const t=.03*LW;
+poly([[CX+o*LW*s1-t*s1,sy(s1)],[CX+o*LW*s1+t*s1,sy(s1)],[CX+o*LW*s2+t*s2,sy(s2)],[CX+o*LW*s2-t*s2,sy(s2)]],'rgba(255,255,255,.85)');
+});
+}
+}
+
+function drawGate(){
+const d=GOAL-dist;
+if(d>110||d<-4)return;
+ctx.globalAlpha=clamp((108-d)/14,0,1);
+box(-1.85,GOAL,46,230,2,'#d7ad58','#f0d48a','#a8823a');
+box(1.85,GOAL,46,230,2,'#d7ad58','#f0d48a','#a8823a');
+box(0,GOAL,440,90,2,'#e9a4b2','#f6c7d1','#c27a8a',(x,y,w,hh,s)=>{
+ctx.fillStyle='#fff';
+ctx.font='bold '+Math.max(4,26*s)+'px system-ui,sans-serif';
+ctx.textAlign='center';
+ctx.fillText('★ THE MEETING ★',x+w/2,y+hh*.62);
+ctx.textAlign='left';
+},140);
+ctx.globalAlpha=1;
+}
+
+function dBarrier(x,y,w,hh){
+ctx.fillStyle='#fff1e5';
+ctx.fillRect(x,y+hh*.28,w,hh*.3);
+ctx.fillStyle='#8c5963';
+for(let i=0;i<4;i++)ctx.fillRect(x+w*(.1+i*.24),y+hh*.28,w*.1,hh*.3);
+}
+function dCrate(x,y,w,hh,s){
+ctx.strokeStyle='#f4d4a8';
+ctx.lineWidth=Math.max(1,4*s);
+ctx.strokeRect(x+4*s,y+4*s,w-8*s,hh-8*s);
+ctx.beginPath();
+ctx.moveTo(x+5*s,y+5*s);ctx.lineTo(x+w-5*s,y+hh-5*s);
+ctx.moveTo(x+w-5*s,y+5*s);ctx.lineTo(x+5*s,y+hh-5*s);
+ctx.stroke();
+}
+function dTruck(x,y,w,hh,s){
+ctx.fillStyle='#dbe8f7';
+ctx.fillRect(x+w*.1,y+hh*.12,w*.8,hh*.28);
+ctx.fillStyle='#59627a';
+ctx.fillRect(x,y+hh*.9,w,hh*.1);
+circle(x+w*.18,y+hh*.78,7*s,'#ffe9a8');
+circle(x+w*.82,y+hh*.78,7*s,'#ffe9a8');
+ctx.fillStyle='#fff';
+ctx.font='bold '+Math.max(4,13*s)+'px system-ui,sans-serif';
+ctx.textAlign='center';
+ctx.fillText('EXPRESS',x+w/2,y+hh*.6);
+ctx.textAlign='left';
+}
+function dSign(x,y,w,hh,s){
+ctx.fillStyle='#fff';
+ctx.font='bold '+Math.max(4,19*s)+'px system-ui,sans-serif';
+ctx.textAlign='center';
+ctx.fillText('DUCK ⬇',x+w/2,y+hh*.66);
+ctx.textAlign='left';
+}
+
+function drawOb(o){
+const d=o.z-dist;
+ctx.globalAlpha=clamp((98-d)/14,0,1);
+const T=OB[o.type];
+if(o.type==='barrier')box(o.lane,o.z,T.w,T.h,T.len,'#d9777f','#f0a3a8','#b4565f',dBarrier);
+else if(o.type==='crate')box(o.lane,o.z,T.w,T.h,T.len,'#b9875e','#d6a77a','#8f6542',dCrate);
+else if(o.type==='truck')box(o.lane,o.z,T.w,T.h,T.len,'#8e9fc2','#aebbd6','#6f7fa4',dTruck);
+else{
+const s=proj(Math.max(d,-1.9)),x=CX+o.lane*LW*s,y=sy(s);
+ctx.fillStyle='#6f6288';
+ctx.fillRect(x-(T.w/2-4)*s,y-62*s,8*s,62*s);
+ctx.fillRect(x+(T.w/2-12)*s,y-62*s,8*s,62*s);
+box(o.lane,o.z,T.w,T.h,T.len,'#8e7da9','#b3a5cc','#6f6288',dSign,62);
+}
+ctx.globalAlpha=1;
+}
+
+function drawCoin(o){
+const d=o.z-dist;
+const s=proj(Math.max(d,-1.9)),x=CX+o.lane*LW*s,gy=sy(s);
+const y=gy-(o.air?100:34)*s;
+ctx.globalAlpha=clamp((98-d)/14,0,1);
+if(o.air){ctx.fillStyle='rgba(70,55,50,.18)';ctx.beginPath();ctx.ellipse(x,gy,10*s,3*s,0,0,Math.PI*2);ctx.fill()}
+const r=14*s,wd=r*Math.abs(Math.cos(anim*.12+o.z))+r*.3;
+ctx.fillStyle='#f3bd48';
+ctx.beginPath();ctx.ellipse(x,y,wd,r*1.15,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#fff0a8';ctx.lineWidth=Math.max(1,2.5*s);ctx.stroke();
+ctx.fillStyle='#9c6b2d';
+ctx.font='bold '+Math.max(4,13*s)+'px sans-serif';
+ctx.textAlign='center';
+if(wd>r*.6)ctx.fillText('★',x,y+4*s);
+ctx.textAlign='left';
+ctx.globalAlpha=1;
+}
+
+function drawPower(o){
+const d=o.z-dist;
+const s=proj(Math.max(d,-1.9)),x=CX+o.lane*LW*s;
+const y=sy(s)-52*s+Math.sin(anim*.1)*6*s;
+ctx.globalAlpha=clamp((98-d)/14,0,1);
+circle(x,y,28*s,o.type==='shield'?'rgba(130,205,255,.45)':'rgba(255,214,120,.5)');
+ctx.save();
+ctx.font=Math.max(6,32*s)+'px serif';
+ctx.textAlign='center';
+ctx.textBaseline='middle';
+ctx.fillText(o.type==='shield'?'🛡️':'☕',x,y);
+ctx.restore();
+ctx.globalAlpha=1;
+}
+
+function runner(px,py,t,air,sliding,lean,alpha){
+const c=chr();
+const sw=air?9:Math.sin(t)*13,aw=air?-11:Math.sin(t+Math.PI)*12;
+ctx.save();
+ctx.globalAlpha=alpha;
+ctx.translate(px,py);
+ctx.rotate(lean);
+ctx.lineCap='round';ctx.lineJoin='round';
+if(sliding){
+ctx.translate(0,-13);ctx.rotate(-.08);
+ctx.strokeStyle=c.skin;ctx.lineWidth=7;
+ctx.beginPath();ctx.moveTo(-15,7);ctx.lineTo(-32,13);ctx.moveTo(4,8);ctx.lineTo(24,14);ctx.stroke();
+rr(-27,-14,53,27,13,c.jacket);
+circle(24,-10,12,c.skin);
+ctx.fillStyle=c.hair;ctx.beginPath();ctx.arc(23,-15,13,Math.PI,Math.PI*2);ctx.fill();
+rr(-6,-22,14,10,3,'#d7ad58');
+}else{
+ctx.strokeStyle=c.pants;ctx.lineWidth=10;
+ctx.beginPath();ctx.moveTo(-7,-25);ctx.lineTo(-10+sw*.75,-10);ctx.lineTo(-12+sw,1);ctx.stroke();
+ctx.beginPath();ctx.moveTo(7,-25);ctx.lineTo(10-sw*.75,-10);ctx.lineTo(12-sw,1);ctx.stroke();
+ctx.strokeStyle='#f5e8dc';ctx.lineWidth=8;
+ctx.beginPath();ctx.moveTo(-12+sw,1);ctx.lineTo(-21+sw,2);ctx.moveTo(12-sw,1);ctx.lineTo(21-sw,2);ctx.stroke();
+ctx.strokeStyle=c.skin;ctx.lineWidth=9;
+ctx.beginPath();ctx.moveTo(-15,-57);ctx.lineTo(-25-aw*.55,-43);ctx.lineTo(-21-aw,-34);ctx.stroke();
+ctx.beginPath();ctx.moveTo(15,-57);ctx.lineTo(25+aw*.55,-43);ctx.lineTo(21+aw,-34);ctx.stroke();
+rr(21+aw-9,-33,19,15,4,'#d7ad58');
+rr(-18,-69,36,47,13,c.jacket);
+ctx.fillStyle='#f5d9c8';ctx.fillRect(-2,-65,4,33);
+circle(0,-84,16,c.skin);
+ctx.fillStyle=c.hair;
+ctx.beginPath();ctx.arc(0,-89,18,Math.PI,Math.PI*2);ctx.fill();
+ctx.fillRect(-17,-91,6,19);ctx.fillRect(11,-91,6,19);
+circle(-6,-84,2.7,'#fff');circle(6,-84,2.7,'#fff');
+circle(-6,-84,1.3,'#3b2f2f');circle(6,-84,1.3,'#3b2f2f');
+ctx.fillStyle='#8c5963';
+ctx.beginPath();ctx.arc(0,-77,3.5,0,Math.PI);ctx.fill();
+}
+ctx.restore();
+}
+
+function drawPlayer(){
+const px=CX+pl*LW,air=h>.5;
+const sh=clamp(1-h/190,.3,1);
+ctx.fillStyle='rgba(70,55,50,.28)';
+ctx.beginPath();ctx.ellipse(px,GROUND-2,26*sh,8*sh,0,0,Math.PI*2);ctx.fill();
+const blink=invuln>0&&Math.floor(anim/4)%2===0;
+const bob=(!air&&slideT<=0)?Math.abs(Math.sin(anim*.42))*3.2:0;
+runner(px,GROUND-h-bob,anim*.42,air,slideT>0&&!air,(target-pl)*.14,blink?.35:1);
+if(shield){
+ctx.fillStyle='rgba(130,205,255,.22)';
+ctx.strokeStyle='rgba(130,205,255,.9)';
+ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(px,GROUND-h-52,66,0,Math.PI*2);ctx.fill();ctx.stroke();
+}
+}
+
+function drawParts(){
+parts.forEach(p=>{
+ctx.globalAlpha=clamp(p.life/p.max,0,1);
+ctx.fillStyle=p.color;
+ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);
+});
+ctx.globalAlpha=1;
+}
+
+function drawProgress(){
+const x0=140,x1=760,y=H-20;
+rr(x0,y,x1-x0,8,4,'rgba(255,255,255,.6)');
+const p=clamp(dist/GOAL,0,1);
+rr(x0,y,Math.max(8,(x1-x0)*p),8,4,'#e08aa0');
+ctx.fillStyle='rgba(120,90,100,.5)';
+for(let i=1;i<6;i++)ctx.fillRect(x0+(x1-x0)*i/6-1,y-2,2,12);
+ctx.save();
+ctx.font='18px serif';
+ctx.textAlign='center';
+ctx.fillText('🏢',x1+18,y+11);
+ctx.fillText('🏃‍♀️',x0+(x1-x0)*p,y-4);
+ctx.restore();
+}
+
+function drawBanner(){
+if(bannerT<=0)return;
+const a=clamp(Math.min(bannerT/30,(160-bannerT)/15),0,1);
+ctx.save();
+ctx.globalAlpha=a;
+ctx.font='bold 26px system-ui,sans-serif';
+const tw=ctx.measureText(bannerText).width+50;
+rr(CX-tw/2,168,tw,48,24,'rgba(255,250,244,.92)');
+ctx.fillStyle='#8c5a3a';
+ctx.textAlign='center';
+ctx.fillText(bannerText,CX,201);
+ctx.restore();
+}
+
+function draw(){
+ctx.save();
+if(shake>.3){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.88}else shake=0;
+drawSky();drawBuildings();drawRoad();drawGate();
+const list=objs.filter(o=>o.z-dist<100).sort((a,b)=>b.z-a.z);
+const paint=o=>{if(o.k==='ob')drawOb(o);else if(o.k==='coin')drawCoin(o);else drawPower(o)};
+list.forEach(o=>{if(o.z-dist>=-.2)paint(o)});
+drawPlayer();
+list.forEach(o=>{if(o.z-dist<-.2)paint(o)});
+drawParts();
+drawProgress();
+drawBanner();
+ctx.restore();
+if(flash>.02){ctx.fillStyle='rgba(255,80,90,'+(flash*.35)+')';ctx.fillRect(0,0,W,H);flash*=.88}
+}
+
+/* ---------- gameplay ---------- */
+function burst(x,y,n,color,spread){
+for(let i=0;i<n;i++){
+const a=rand(0,Math.PI*2),sp=rand(1,spread||5);
+parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:rand(18,34),max:34,color,size:rand(3,7)});
+}
+}
+
+function spawnRow(z){
+const p=dist/GOAL,L=[-1,0,1];
+const types=['barrier','crate','sign','barrier','sign'];
+if(p>.1)types.push('truck');
+if(p>.45)types.push('truck','crate');
+const ob=(lane,type)=>objs.push({k:'ob',type,lane,z});
+const coinRow=(lane,n,gap,z0,air)=>{for(let i=0;i<n;i++)objs.push({k:'coin',lane,z:z0+i*gap,air:!!air})};
+const r=Math.random();
+if(r<.26){
+const l=pick(L);ob(l,pick(types));
+coinRow(pick(L.filter(x=>x!==l)),5,2.6,z-3);
+}else if(r<.5){
+const free=pick(L);
+L.filter(x=>x!==free).forEach(l=>ob(l,pick(types)));
+coinRow(free,6,2.6,z-4);
+}else if(r<.62){
+const l=pick(L);ob(l,'barrier');coinRow(l,3,3,z-2.5,true);
+}else if(r<.7){
+const t=Math.random()<.5?'barrier':'sign';
+L.forEach(l=>ob(l,t));
+}else if(r<.9){
+coinRow(pick(L),8,2.4,z-6);
+}else{
+const l=pick(L);
+objs.push({k:'power',type:(!shield&&Math.random()<.6)?'shield':'coffee',lane:l,z});
+coinRow(l,4,2.4,z-10);
+}
+}
+
+function crash(o){
+o.dead=true;
+const px=CX+pl*LW,py=GROUND-h-50;
+if(shield){
+shield=false;invuln=60;
+sfx.shield();
+burst(px,py,22,'#8fd3ff',7);
+return;
+}
+hearts--;invuln=100;shake=14;flash=1;
+sfx.crash();
+burst(px,py,26,'#e07a8c',8);
+if(hearts<=0)endGame(false);
+}
+
+function update(dt){
+anim+=dt;
+v=Math.min(.85,.45+.4*dist/GOAL);
+dist+=v*dt;
+score+=v*dt*.6*(coffeeT>0?2:1);
+
+while(nextSpawn<dist+100&&nextSpawn<GOAL-45){
+spawnRow(nextSpawn);
+nextSpawn+=14+v*22+rand(0,10);
+}
+
+// lane easing
+pl+=(target-pl)*Math.min(1,.2*dt);
+if(Math.abs(target-pl)<.003)pl=target;
+
+// jump physics
+if(h>0||vy>0){
+vy-=GRAV*dt;
+h+=vy*dt;
+if(h<=0){
+h=0;vy=0;
+burst(CX+pl*LW,GROUND,6,'#d8c9b8',3);
+if(wantSlide){slideT=SLIDE_F;wantSlide=false}
+if(jumpBuf>0){jumpNow();jumpBuf=0}
+}
+}
+if(slideT>0)slideT=Math.max(0,slideT-dt);
+
+invuln=Math.max(0,invuln-dt);
+coffeeT=Math.max(0,coffeeT-dt);
+bannerT=Math.max(0,bannerT-dt);
+jumpBuf=Math.max(0,jumpBuf-dt);
+
+if(h===0&&slideT<=0&&Math.random()<.18*dt)burst(CX+pl*LW,GROUND,1,'#e6d8c7',2);
+if(coffeeT>0&&Math.random()<.35*dt)burst(CX+pl*LW,GROUND-h-70,1,'#f3bd48',3);
+
+// collisions and pickups
+const px=CX+pl*LW;
+for(const o of objs){
+if(o.dead)continue;
+const d=o.z-dist;
+if(o.k==='ob'){
+const len=OB[o.type].len;
+if(d<.8&&d+len>-.8&&Math.abs(pl-o.lane)<.52&&invuln<=0){
+const hit=o.type==='truck'||
+(o.type==='barrier'&&h<44)||
+(o.type==='crate'&&h<86)||
+(o.type==='sign'&&!(slideT>0&&h<3));
+if(hit){crash(o);if(state!=='playing')return}
+}
+}else if(Math.abs(d)<1.5&&Math.abs(pl-o.lane)<.6){
+if(o.k==='coin'){
+if(o.air?h>=28:h<75){
+o.dead=true;coins++;
+score+=Math.round(10*(chr().coin||1)*(coffeeT>0?2:1));
+sfx.coin();
+burst(px,GROUND-h-60,4,'#f3bd48',3);
+}
+}else{
+o.dead=true;
+sfx.power();
+burst(px,GROUND-h-60,16,o.type==='shield'?'#8fd3ff':'#f3bd48',6);
+if(o.type==='shield')shield=true;
+else coffeeT=600*(chr().coffee||1);
+}
+}
+}
+objs=objs.filter(o=>!o.dead&&o.z-dist>-5);
+
+// district banner
+const di=curD();
+if(di!==districtSeen){
+districtSeen=di;
+bannerText='DISTRICT '+(di+1)+' · '+DISTRICTS[di].name;
+bannerT=160;
+}
+
+if(dist>=GOAL){endGame(true);return}
+if(dist>=nextQuiz){
+nextQuiz+=QUIZ_EVERY;
+if(dist<GOAL-200){askQuestion();return}
+}
+}
+
+function jumpNow(){
+vy=JUMP_V;h=.01;slideT=0;
+sfx.jump();
+}
+function doJump(){
+if(state!=='playing')return;
+if(h===0)jumpNow();
+else jumpBuf=10;
+}
+function doSlide(){
+if(state!=='playing')return;
+if(h>0){vy=-18;wantSlide=true}
+else if(slideT<=0){slideT=SLIDE_F;sfx.slide()}
+}
+function move(d){
+if(state!=='playing')return;
+const t=clamp(target+d,-1,1);
+if(t!==target){target=t;sfx.lane()}
+}
+
+/* ---------- questions ---------- */
+function show(id){
+['startOverlay','questionOverlay','pauseOverlay','endOverlay'].forEach(i=>{$(i).style.display=(i===id)?'flex':'none'});
+}
+
+function askQuestion(){
+state='question';qDone=false;
+const di=curD();
+if(!decks[di].length)decks[di]=shuffle(BANK[di].map((_,i)=>i));
+const raw=BANK[di][decks[di].pop()];
+curQ={di,text:raw[0],opts:shuffle(raw.slice(1).map((t,i)=>({t,ok:i===0})))};
+$('qChapter').textContent=DISTRICTS[di].name+' · '+DISTRICTS[di].short;
+$('qPrompt').textContent=curQ.text;
+$('feedback').textContent='';
+const box=$('answers');
+box.innerHTML='';
+curQ.opts.forEach((o,i)=>{
+const b=document.createElement('button');
+b.textContent=(i+1)+'. '+o.t;
+b.onclick=()=>answerQ(i);
+box.appendChild(b);
+});
+show('questionOverlay');
+}
+
+function answerQ(i){
+if(qDone||state!=='question')return;
+qDone=true;
+const ok=curQ.opts[i].ok;
+answered++;stats[curQ.di][1]++;
+const fb=$('feedback');
+if(ok){
+correct++;stats[curQ.di][0]++;
+score+=100;
+const healed=hearts<3;
+if(healed)hearts++;
+fb.style.color='#3f8a62';
+fb.textContent='Correct! +100 points'+(healed?' and a heart back ❤️':'')+' ✨';
+sfx.good();
+}else{
+fb.style.color='#b35f6e';
+fb.textContent='Not quite. The right answer is: '+curQ.opts.find(o=>o.ok).t+'. Review '+DISTRICTS[curQ.di].short+'.';
+sfx.bad();
+}
+const box=$('answers');
+Array.from(box.children).forEach((b,k)=>{
+b.disabled=true;
+if(curQ.opts[k].ok)b.classList.add('right');
+else if(k===i)b.classList.add('wrong');
+});
+const c=document.createElement('button');
+c.textContent='BACK TO THE RUN →';
+c.style.gridColumn='1/-1';
+c.style.textAlign='center';
+c.onclick=resumeFromQuestion;
+box.appendChild(c);
+}
+
+function resumeFromQuestion(){
+if(state!=='question'||!qDone)return;
+state='playing';
+show(null);
+invuln=Math.max(invuln,80);
+last=performance.now();
+}
+
+/* ---------- flow ---------- */
+function startRun(){
+audio();
+const c=chr();
+dist=0;score=0;coins=0;v=.45;pl=0;target=0;h=0;vy=0;slideT=0;wantSlide=false;jumpBuf=0;
+hearts=3;invuln=90;shield=!!c.shield;coffeeT=0;shake=0;flash=0;
+objs=[];parts=[];nextSpawn=45;nextQuiz=QUIZ_EVERY;answered=0;correct=0;
+stats=DISTRICTS.map(()=>[0,0]);
+decks=DISTRICTS.map(()=>[]);
+districtSeen=-1;bannerT=0;
+state='playing';
+show(null);
+last=performance.now();
+}
+
+function openMenu(){
+state='menu';dist=0;objs=[];parts=[];shield=false;coffeeT=0;hearts=3;pl=0;target=0;h=0;slideT=0;invuln=0;
+buildPicker();
+show('startOverlay');
+}
+
+function togglePause(){
+if(state==='playing'){state='paused';show('pauseOverlay')}
+else if(state==='paused'){state='playing';show(null);last=performance.now()}
+}
+
+function endGame(won){
+state=won?'won':'over';
+if(won){score+=500+hearts*100;sfx.win()}
+const sc=Math.floor(score);
+const isBest=sc>best;
+if(isBest){best=sc;lsSet('luxedash2Best',String(best))}
+$('endTitle').textContent=won?'🎉 You made it to the meeting!':'😩 Late for the meeting...';
+$('endText').textContent=(won?'She walked in right on time! ':'She got held up on the way. ')+
+'Distance: '+Math.floor(dist)+' m. Coins: '+coins+'. Score: '+sc+(isBest?' (new best! 🏆)':'')+'.';
+let weak=[];
+stats.forEach((s,i)=>{if(s[1]>0&&s[0]/s[1]<.7)weak.push(DISTRICTS[i].short+' ('+s[0]+'/'+s[1]+')')});
+$('learningText').textContent='MIS prep: '+correct+' correct out of '+answered+'.'+
+(weak.length?' Review: '+weak.join(', ')+'.':(answered?' Nice work on every chapter you were asked!':''));
+show('endOverlay');
+}
+
+function buildPicker(){
+const box=$('charPick');
+box.innerHTML='';
+CHARS.forEach(c=>{
+const d=document.createElement('div');
+d.className='char'+(c.id===charId?' sel':'');
+d.innerHTML='<div class="face" style="background:'+c.jacket+'">🏃‍♀️</div><b>'+c.name+'</b><small>'+c.perk+'</small>';
+d.onclick=()=>{charId=c.id;lsSet('luxedash2Char',charId);buildPicker()};
+box.appendChild(d);
+});
+}
+
+/* ---------- HUD ---------- */
+const cache={};
+function setT(id,t){if(cache[id]!==t){cache[id]=t;$(id).textContent=t}}
+function hud(){
+setT('score',String(Math.floor(score)));
+setT('coins',String(coins));
+setT('best',String(best));
+setT('distanceHud',Math.min(GOAL,Math.floor(dist))+' / '+GOAL+' m');
+const di=curD();
+setT('chapterHud','DISTRICT '+(di+1)+' · '+DISTRICTS[di].name);
+setT('heartsHud','❤️'.repeat(Math.max(0,hearts))+'🖤'.repeat(Math.max(0,3-hearts)));
+const pw=(shield?'🛡️ Firewall ':'')+(coffeeT>0?'☕ x2 '+Math.ceil(coffeeT/60)+'s':'');
+setT('powerHud',pw);
+$('powerHud').style.display=pw?'':'none';
+}
+
+/* ---------- main loop ---------- */
+function loop(now){
+const dt=Math.min(2.5,(now-last)/16.667);
+last=now;
+if(state==='playing')update(dt);
+else if(state==='menu'){anim+=dt;dist+=.35*dt}
+parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.25*dt;p.life-=dt});
+parts=parts.filter(p=>p.life>0);
+draw();
+hud();
+requestAnimationFrame(loop);
+}
+
+/* ---------- input ---------- */
+document.addEventListener('keydown',e=>{
+const k=e.key,kl=k.toLowerCase();
+if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
+if(state==='question'){
+if(/^[1-4]$/.test(k)){if(!qDone)answerQ(Number(k)-1)}
+else if(qDone&&(k==='Enter'||k===' '))resumeFromQuestion();
+return;
+}
+if((state==='menu'||state==='over'||state==='won')&&k==='Enter'){startRun();return}
+if((state==='playing'||state==='paused')&&(kl==='p'||k==='Escape')){togglePause();return}
+if(state!=='playing'||e.repeat)return;
+if(k==='ArrowLeft'||kl==='a')move(-1);
+else if(k==='ArrowRight'||kl==='d')move(1);
+else if(k==='ArrowUp'||kl==='w'||k===' ')doJump();
+else if(k==='ArrowDown'||kl==='s')doSlide();
+});
+
+const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
+tap('leftBtn',()=>move(-1));
+tap('rightBtn',()=>move(1));
+tap('jumpBtn',doJump);
+tap('slideBtn',doSlide);
+
+$('startBtn').onclick=startRun;
+$('againBtn').onclick=startRun;
+$('menuBtn').onclick=openMenu;
+$('resumeBtn').onclick=togglePause;
+$('pauseBtn').onclick=()=>{if(state==='playing'||state==='paused')togglePause()};
+$('soundBtn').onclick=()=>{
+muted=!muted;
+lsSet('luxedash2Mute',muted?'1':'0');
+$('soundBtn').textContent=muted?'🔇 Sound off':'🔊 Sound on';
+};
+$('resetBtn').onclick=()=>{
+if(confirm('Reset your best score?')){lsDel('luxedash2Best');best=0}
+};
+$('soundBtn').textContent=muted?'🔇 Sound off':'🔊 Sound on';
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')togglePause()});
+
+let tx=null,ty=null;
+cv.addEventListener('touchstart',e=>{
+tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;
+},{passive:true});
+cv.addEventListener('touchend',e=>{
+if(tx===null)return;
+const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+if(Math.abs(dx)>25&&Math.abs(dx)>=Math.abs(dy))move(dx>0?1:-1);
+else if(dy>25)doSlide();
+else doJump();
+tx=ty=null;
+},{passive:true});
+
+buildPicker();
+show('startOverlay');
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+
