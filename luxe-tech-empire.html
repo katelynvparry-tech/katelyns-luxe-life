@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Tech Empire | MIS Simulation</title>
+<style>
+:root{--cream:#fffaf3;--rose:#c77e96;--gold:#c6a45b;--ink:#554653;--ok:#6fa774;--bad:#c96a6a}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fffaf3,#f8eaf0,#f1edf8);color:var(--ink);font-family:Georgia,serif;min-height:100vh}
+header{padding:20px 6%;background:#fffaf0;border-bottom:1px solid #e8d8c7;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:25px;color:#9c7180;font-weight:bold}
+.brand small{display:block;font-size:11px;letter-spacing:3px;color:var(--gold)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid #ead9cf;border-radius:15px;padding:9px 14px;font-size:13px}
+main{max-width:1100px;margin:28px auto;padding:0 18px}
+h1,h2,h3{color:#966d80}
+h1{font-size:clamp(26px,4vw,40px);margin:0 0 8px}
+h2{margin-top:0}
+.panel{background:#fffdf9;border:1px solid #eadbd2;border-radius:23px;padding:24px;margin:18px 0;box-shadow:0 10px 30px #8f6e7710}
+.office{min-height:200px;border-radius:20px;padding:22px;background:linear-gradient(120deg,#f5e8e8,#f4eee5,#eee8f6);display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.avatar{width:105px;height:125px;border-radius:48% 48% 25% 25%;background:linear-gradient(#d7a7b6 0 38%,#fff 38% 100%);border:4px solid #fff;box-shadow:0 5px 15px #80607830;display:flex;align-items:flex-start;justify-content:center;padding-top:24px;font-size:33px;position:relative;flex-shrink:0}
+.avatar:after{content:"";position:absolute;bottom:0;width:48px;height:35px;background:#c5a0c7;border-radius:18px 18px 12px 12px}
+.speech{flex:1;min-width:220px;background:#fff;border-radius:18px;padding:17px;line-height:1.6}
+.speech p{margin:6px 0 0}
+.scene-label{font-size:11px;letter-spacing:2px;color:#ad8b49;font-weight:bold}
+button{border:0;border-radius:14px;padding:12px 18px;background:#b77f95;color:#fff;font-weight:bold;cursor:pointer;font-size:14px;margin:5px 5px 5px 0;font-family:inherit;transition:.15s}
+button:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+button.secondary{background:#e9dce8;color:#755b72}
+button.gold{background:#b99a58}
+button:disabled{cursor:not-allowed}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.choice{text-align:left;background:#fff;border:2px solid #e8d8df;color:#655365;padding:17px;border-radius:16px;line-height:1.45;margin:0;font-weight:normal;font-size:15px}
+.choice:hover:not(:disabled){background:#fff4f7;border-color:#c58da2}
+.choice strong{display:block;color:#a16f84;margin-bottom:5px}
+.choice .why{display:block;font-size:13px;margin-top:8px}
+.choice.right{border-color:var(--ok);background:#eef7ee}
+.choice.wrong{border-color:var(--bad);background:#fbeeee}
+.choice.dim{opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.mcard{border:1px solid #eadbd2;border-radius:18px;padding:15px;background:#fff;cursor:pointer;transition:.15s}
+.mcard:hover{border-color:#c58da2;transform:translateY(-2px)}
+.mcard.done{background:#eef7ee;border-color:#b7d6b9}
+.mcard b{display:block;margin:4px 0}
+.tag{font-size:11px;letter-spacing:1px;color:#a68a50}
+.bar{height:10px;background:#eee5e9;border-radius:20px;overflow:hidden;margin:10px 0}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#c88ca1,#d4b76d);width:0;transition:.4s}
+.data-table{width:100%;border-collapse:collapse;background:#fff;margin:14px 0;font-family:Arial,sans-serif;font-size:13px}
+.data-table th,.data-table td{border:1px solid #eadfe2;padding:10px;text-align:left}
+.data-table th{background:#f4e7ed;color:#795e6c}
+.data-table.audit tr.row{cursor:pointer}
+.data-table.audit tr.row:hover{background:#fff4f7}
+.data-table tr.flagged{background:#fff0e9;outline:2px solid #e3a283}
+.data-table tr.hit{background:#eef7ee}
+.data-table tr.miss{background:#fbeeee}
+.lesson{background:#f5f0f7;border-left:4px solid #b99a58;padding:16px;border-radius:12px;line-height:1.6;margin-top:15px}
+.hidden{display:none!important}
+footer{text-align:center;padding:28px;color:#9b8290;font-size:13px}
+#feedback,#auditFeedback{font-weight:bold;color:#9c7180;line-height:1.5}
+input[type=search]{width:100%;padding:12px 14px;border:1px solid #e0cfd6;border-radius:12px;font-size:15px;font-family:inherit;margin-bottom:8px}
+.missed li{margin:6px 0}
+@media(max-width:600px){header{padding:16px}.panel{padding:17px}.office{gap:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Luxe Tech Empire ♡<small>THE MIS BUSINESS SIMULATION</small></div>
+  <div class="stats">
+    <div class="stat">⭐ XP: <b id="xp">0</b></div>
+    <div class="stat">💼 Position: <b id="rank">New Hire</b></div>
+    <div class="stat">🏆 Reputation: <b id="rep">50</b></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="scene-label">YOUR CAREER PROGRESS</div>
+    <div class="bar"><span id="progress"></span></div>
+    <div id="progressText"></div>
+  </section>
+
+  <section id="home" class="panel">
+    <div class="office">
+      <div class="avatar">👩🏻‍💼</div>
+      <div class="speech">
+        <div class="scene-label">DAY ONE · LUXE TECH HEADQUARTERS</div>
+        <h1>Welcome to the company!</h1>
+        Your first day starts now. Your manager has called a team meeting. The company needs someone who understands both business and technology. That someone is about to be you.
+      </div>
+    </div>
+    <h2 style="margin-top:20px">Your office, your decisions, your empire.</h2>
+    <p>Complete workplace missions. Read the situation, decide what to do, and see what happens inside the company. Tip: press keys 1–4 to answer.</p>
+    <button id="startBtn" onclick="startNext()">Enter the conference room →</button>
+    <button class="secondary" onclick="showGlossary()">Open MIS glossary</button>
+    <button class="secondary" onclick="resetGame()">Reset progress</button>
+    <h3>Mission map</h3>
+    <div class="grid" id="missionMap"></div>
+  </section>
+
+  <section id="game" class="panel hidden">
+    <div class="scene-label" id="chapterLabel"></div>
+    <h1 id="missionTitle"></h1>
+    <div class="office">
+      <div class="avatar" id="character">👩🏻‍💼</div>
+      <div class="speech">
+        <b id="speaker"></b>
+        <p id="story"></p>
+      </div>
+    </div>
+    <div id="workArea"></div>
+    <div id="auditBox" class="hidden">
+      <button class="gold" id="auditBtn" onclick="submitAudit()">Submit audit</button>
+      <p id="auditFeedback"></p>
+    </div>
+    <div id="quiz">
+      <h3 id="question"></h3>
+      <div class="choices" id="choices"></div>
+      <p id="feedback"></p>
+      <div id="lesson" class="lesson hidden"></div>
+      <button id="continue" class="gold hidden" onclick="nextMission()">Continue →</button>
+    </div>
+    <button class="secondary" onclick="showHome()">Exit to office</button>
+  </section>
+
+  <section id="glossary" class="panel hidden">
+    <h1>✨ Your MIS Glossary</h1>
+    <input type="search" id="gsearch" placeholder="Search terms…" oninput="renderGlossary()">
+    <div id="glossaryContent"></div>
+    <button onclick="showHome()">Back to office</button>
+  </section>
+
+  <section id="finish" class="panel hidden">
+    <div class="office">
+      <div class="avatar">👩🏻‍💼</div>
+      <div class="speech">
+        <div class="scene-label">MISSION SERIES COMPLETE</div>
+        <h1>Look how far you've come!</h1>
+        You've completed the available training missions. Review your lessons before the final.
+      </div>
+    </div>
+    <h2>Your career report</h2>
+    <p id="finalReport"></p>
+    <div id="missedBox"></div>
+    <button onclick="showHome()">Return to headquarters</button>
+    <button class="secondary" onclick="showGlossary()">Study glossary</button>
+    <button class="secondary" onclick="resetGame(true)">Replay for a better score</button>
+  </section>
+</main>
+<footer>Katelyn's Luxe Life ♡ · Luxe Tech Empire · Learn it by doing it.</footer>
+
+<script>
+// ---------- DATA ----------
+const missions = [
+{
+ chapter:"CHAPTER 3 · BUSINESS INTELLIGENCE",
+ title:"The Mystery of the Messy Spreadsheet",
+ speaker:"Maya · Your Manager", face:"👩🏻‍💼",
+ story:"Good morning! Our Coastal Adventures division has a problem. Customer records contain missing information, duplicate reservations, and outdated details. Before we publish our revenue report, I need you to investigate the data.",
+ work:`<h3>📊 Customer records: audit the spreadsheet</h3>
+  <p><b>Your task:</b> Click every row that has a problem, then press <b>Submit audit</b>. (Careful, one row is fine!)</p>`,
+ audit:{
+  rows:[
+   ["Olivia","CA-104","$250","Complete",false],
+   ["Olivia","CA-104","$250","Duplicate record",true],
+   ["Marcus","CA-105","Missing","Revenue missing",true],
+   ["Sofia","CA-106","$180","Old contact details",true]
+  ]
+ },
+ topic:"Dirty data",
+ question:"What is the correct business term for inaccurate, missing, duplicate, outdated, or inconsistently formatted data?",
+ choices:[
+  ["Dirty data","Correct. The problems you found are all examples of dirty data.",true],
+  ["Granularity","This means the level of detail represented by data.",false],
+  ["Metadata","This means data about data.",false],
+  ["Subscription","This describes a report delivery arrangement.",false]
+ ],
+ lesson:"<b>EXAM MEMORY:</b> Dirty data means inaccurate, missing, duplicate, outdated, or inconsistently formatted data. In the Coastal Adventures example, dirty data can cause incorrect revenue reports, double-booked reservations, inaccurate customer information, lost revenue, and lower customer satisfaction."
+},
+{
+ chapter:"CHAPTER 3 · BUSINESS INTELLIGENCE",
+ title:"Build the Management Report",
+ speaker:"Maya · Your Manager", face:"👩🏻‍💼",
+ story:"Excellent investigation! Now the team needs a reliable way to combine reservation, revenue, customer, and marketing information. Management wants one organized place to analyze data from all those sources.",
+ work:`<div class="lesson"><b>Department briefing:</b><br>Reservations · Revenue · Customer records · Marketing campaigns</div>
+  <p>You're choosing the data storage solution for the company.</p>`,
+ topic:"Data warehouse vs. data mart vs. data lake",
+ question:"Which facility is designed to manage an organization's BI data from multiple sources for reporting and analysis?",
+ choices:[
+  ["Data warehouse","Correct. It holds organized data from multiple sources for analysis and reporting.",true],
+  ["Data mart","A smaller, department-focused data collection.",false],
+  ["Data lake","A large collection of raw data, including structured and unstructured data.",false],
+  ["Email inbox","Not a BI data storage facility.",false]
+ ],
+ lesson:"<b>EXAM MEMORY:</b> A data warehouse combines organized data from multiple sources for reporting and analysis. A data mart is smaller and department-focused. A data lake stores large collections of raw data, including structured and unstructured data."
+},
+{
+ chapter:"CHAPTER 3 · BUSINESS INTELLIGENCE",
+ title:"Present Your Findings",
+ speaker:"Jordan · Finance Director", face:"👨🏽‍💼",
+ story:"The analysis is ready! The managers need to see the results. Your job is to make sure the right people receive useful information so they can make informed business decisions.",
+ work:`<div class="office"><div class="speech"><b>Finance Director:</b> “I need a daily report delivered to my email so I can monitor the business.”</div></div>
+  <p>That daily emailed report is called a <b>subscription</b>. Now name the BI activity that this delivery belongs to.</p>`,
+ topic:"The three BI activities",
+ question:"What is the BI activity that delivers findings to knowledge workers through reports, dashboards, and charts?",
+ choices:[
+  ["Publish results","Correct. This is the delivery stage of the BI process.",true],
+  ["Data acquisition","This is collecting data from sources.",false],
+  ["BI analysis","This is examining data for patterns and opportunities.",false],
+  ["Map phase","This breaks a large data task into pieces for parallel processing.",false]
+ ],
+ lesson:"<b>EXAM MEMORY:</b> The three primary BI activities are Data Acquisition → BI Analysis → Publish Results. Acquisition gathers data, analysis finds meaning, and publishing shares findings. A daily report delivered by email is a subscription."
+},
+{
+ chapter:"CHAPTER 7 · COLLABORATION IS",
+ title:"The Conference Room Challenge",
+ speaker:"Maya · Your Manager", face:"👩🏻‍💼",
+ story:"Now that the data report is ready, we need the marketing, finance, and reservations teams to improve the new reporting process. Everyone has ideas. Your job is to help the team work together.",
+ work:`<div class="office"><div class="speech"><b>Team member:</b> “I'll finish my section alone and email it when I'm done.”<br><br><b>Another team member:</b> “Let's review each other's work, share feedback, and revise the plan together.”</div></div>`,
+ topic:"Collaboration vs. cooperation",
+ question:"Which approach best describes collaboration?",
+ choices:[
+  ["Working toward a common goal through feedback and iteration","Correct. People actively work together, share ideas, and make decisions.",true],
+  ["Giving everyone separate tasks with no shared review","This is closer to cooperation.",false],
+  ["Avoiding feedback to finish faster","Feedback and iteration are important to collaboration.",false],
+  ["Letting one person make every decision","This does not describe shared collaboration.",false]
+ ],
+ lesson:"<b>EXAM MEMORY:</b> Collaboration means a group works toward a common goal through feedback and iteration. Cooperation means people share a goal but complete tasks separately. Remember: feedback + iteration = collaboration."
+},
+{
+ chapter:"CHAPTER 7 · COLLABORATION IS",
+ title:"The Project Planning Meeting",
+ speaker:"Alex · Project Lead", face:"🧑🏼‍💼",
+ story:"The team agrees to create a new reporting system. Before anyone starts building it, we need to organize the project. We need activities, people, resources, a budget, and a schedule.",
+ work:`<div class="lesson"><b>Meeting notes:</b><br>• Define project activities<br>• Assign personnel<br>• Determine the budget<br>• Set the schedule</div>`,
+ topic:"Project planning",
+ question:"What project-management activity includes defining activities, assigning personnel and budget, and determining the schedule?",
+ choices:[
+  ["Planning","Correct. Planning defines the activities, people, resources, budget, and schedule.",true],
+  ["Publishing results","This is a BI activity for delivering findings.",false],
+  ["Data acquisition","This is collecting data.",false],
+  ["Constructive criticism","This is respectful feedback to improve work.",false]
+ ],
+ lesson:"<b>EXAM MEMORY:</b> Planning defines the project's activities, assigns personnel and budget, and determines the schedule. Your study sheet also identifies establishing team rules as a starting-phase project task."
+},
+{
+ chapter:"CHAPTER 7 · COLLABORATION IS",
+ title:"A Difficult Team Conversation",
+ speaker:"Maya · Your Manager", face:"👩🏻‍💼",
+ story:"A coworker presents a draft of the new reporting process. You notice a problem. The team needs honest feedback, but it must be constructive and respectful.",
+ work:`<div class="office"><div class="speech"><b>Draft review:</b> The report is missing a section that explains how the reservations team will use the information.</div></div>`,
+ topic:"Constructive criticism",
+ question:"What is the best way to give constructive criticism?",
+ choices:[
+  ["Explain the specific problem respectfully and suggest an improvement","Correct. Focus on improving the work, not blaming the person.",true],
+  ["Tell the coworker they are bad at their job","This attacks the person instead of improving the work.",false],
+  ["Stay silent even though the problem matters","Constructive feedback helps improve the result.",false],
+  ["Make the criticism personal","Feedback should focus on the work, not the person.",false]
+ ],
+ lesson:"<b>EXAM MEMORY:</b> Constructive criticism respectfully identifies a specific problem and suggests an improvement. When receiving feedback, listen carefully, avoid taking it personally, consider different opinions, and use the feedback to improve."
+}
+];
+
+const glossaryTerms=[
+ ["Business Intelligence (BI)","Analyzes organizational data to help people make business decisions."],
+ ["Data acquisition","Collecting data from sources."],
+ ["BI analysis","Analyzing data to identify trends, patterns, and opportunities."],
+ ["Publish results","Delivering findings through reports, dashboards, and charts."],
+ ["Data warehouse","Organized data from multiple sources for reporting and analysis."],
+ ["Data mart","A smaller, department-focused data collection."],
+ ["Data lake","A large collection of raw data, including structured and unstructured data."],
+ ["Dirty data","Inaccurate, missing, duplicate, outdated, or inconsistently formatted data."],
+ ["Granularity","The level of detail represented by data."],
+ ["Metadata","Data about data."],
+ ["Subscription","A report delivery arrangement, such as a daily email report."],
+ ["Regression analysis","A supervised data-mining technique."],
+ ["Map phase","Breaks a large data task into pieces for parallel processing."],
+ ["Collaboration","A group works toward a common goal through feedback and iteration."],
+ ["Cooperation","People share a goal but complete their tasks separately."],
+ ["Iterations","Repeated cycles of producing, reviewing, and revising work."],
+ ["Operational decisions","Day-to-day activity decisions."],
+ ["Planning","Defining activities, assigning personnel and budget, and determining the schedule."],
+ ["Constructive criticism","Respectful feedback that identifies a specific problem and suggests improvement."]
+];
+
+// ---------- STATE ----------
+const STORE="luxeTechEmpire.v2";
+let state={xp:0,rep:50,done:{},first:{},audit:false};
+try{
+  const s=JSON.parse(localStorage.getItem(STORE));
+  if(s&&typeof s.xp==="number")state=Object.assign(state,s);
+}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}}
+
+let current=0, locked=false, tries=0, order=[], flagged=new Set(), auditDone=false;
+const $=id=>document.getElementById(id);
+
+// ---------- NAVIGATION ----------
+function show(id){
+  ["home","game","glossary","finish"].forEach(x=>$(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function doneCount(){return Object.keys(state.done).length}
+function showHome(){renderMap();updateStats();show("home")}
+function startNext(){
+  let i=missions.findIndex((m,k)=>!state.done[k]);
+  startMission(i===-1?0:i);
+}
+function startMission(i){
+  current=i;locked=false;tries=0;
+  flagged=new Set();
+  const m=missions[i];
+  auditDone=!m.audit||!!state.audit;
+  show("game");renderMission();
+}
+
+// ---------- MISSION ----------
+function shuffle(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function renderMission(){
+  const m=missions[current];
+  $("chapterLabel").textContent=m.chapter+" · MISSION "+(current+1)+" OF "+missions.length;
+  $("missionTitle").textContent=m.title;
+  $("speaker").textContent=m.speaker;
+  $("character").textContent=m.face||"👩🏻‍💼";
+  $("story").textContent=m.story;
+  $("workArea").innerHTML=m.work;
+  $("auditFeedback").textContent="";
+  $("auditBtn").disabled=false;
+
+  if(m.audit){
+    const t=document.createElement("table");
+    t.className="data-table audit";
+    t.innerHTML="<tr><th>Customer</th><th>Reservation</th><th>Revenue</th><th>Record status</th></tr>";
+    m.audit.rows.forEach((r,i)=>{
+      const tr=document.createElement("tr");
+      tr.className="row";tr.dataset.i=i;
+      tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+(auditDone?r[3]:"?")+"</td>";
+      tr.onclick=()=>{
+        if(auditDone)return;
+        flagged.has(i)?flagged.delete(i):flagged.add(i);
+        tr.classList.toggle("flagged");
+      };
+      t.appendChild(tr);
+    });
+    $("workArea").appendChild(t);
+    $("auditBox").classList.toggle("hidden",auditDone);
+    if(auditDone){
+      [...t.querySelectorAll("tr.row")].forEach((tr,i)=>{if(m.audit.rows[i][4])tr.classList.add("miss")});
+    }
+  } else $("auditBox").classList.add("hidden");
+
+  $("quiz").classList.toggle("hidden",!auditDone);
+  setupQuestion();
+}
+function setupQuestion(){
+  const m=missions[current];
+  $("question").textContent=m.question;
+  $("feedback").textContent=state.done[current]?"Practice mode: you already completed this mission, so no extra XP here.":"";
+  $("lesson").classList.add("hidden");
+  $("continue").classList.add("hidden");
+  $("continue").textContent=current===missions.length-1?"See my career report →":"Continue to next task →";
+  const box=$("choices");box.innerHTML="";
+  order=shuffle(m.choices.map((c,i)=>i));
+  order.forEach((ci,pos)=>{
+    const c=m.choices[ci];
+    const b=document.createElement("button");
+    b.className="choice";
+    b.innerHTML="<strong>"+(pos+1)+". "+c[0]+"</strong>";
+    b.onclick=()=>choose(ci,b);
+    box.appendChild(b);
+  });
+}
+function submitAudit(){
+  const m=missions[current],rows=m.audit.rows;
+  let good=0,bad=0,missed=0;
+  document.querySelectorAll("#workArea tr.row").forEach((tr,i)=>{
+    const dirty=rows[i][4],sel=flagged.has(i);
+    if(sel&&dirty)good++;
+    else if(sel&&!dirty)bad++;
+    else if(!sel&&dirty)missed++;
+  });
+  const total=rows.filter(r=>r[4]).length;
+  if(good===total&&bad===0){
+    auditDone=true;state.audit=true;
+    const first=!state.auditPaid;
+    if(first){state.xp+=50;state.auditPaid=true}
+    $("auditFeedback").textContent=first
+      ?"🔎 Perfect audit! You found all "+total+" problem rows. +50 XP bonus."
+      :"🔎 Perfect audit! All "+total+" problem rows found.";
+    save();updateStats();
+    setTimeout(renderMission,1200);
+  } else {
+    $("auditFeedback").textContent="Found "+good+" of "+total+" problem rows"
+      +(bad?", and "+bad+" flagged row"+(bad>1?"s are":" is")+" actually fine":"")
+      +(missed?". Look again for missing, duplicate, or outdated information.":".")
+      +" Adjust your selection and try again.";
+  }
+}
+function choose(ci,btn){
+  if(locked)return;
+  const m=missions[current],c=m.choices[ci],already=!!state.done[current];
+  btn.disabled=true;
+  if(c[2]){
+    locked=true;
+    btn.classList.add("right");
+    btn.innerHTML+="<span class='why'>"+c[1]+"</span>";
+    if(!already){
+      const gain=tries===0?100:40;
+      state.xp+=gain;state.rep=Math.min(100,state.rep+(tries===0?5:2));
+      state.done[current]=true;
+      if(tries===0)state.first[current]=true;
+      $("feedback").textContent=tries===0
+        ?"✨ Excellent decision on the first try! +"+gain+" XP. Your team is impressed."
+        :"✅ You got it! +"+gain+" XP. Learning from a miss counts too.";
+    } else $("feedback").textContent="✅ Correct! (Practice mode, no extra XP)";
+    document.querySelectorAll("#choices button").forEach(b=>{
+      b.disabled=true;
+      if(!b.classList.contains("right")&&!b.classList.contains("wrong"))b.classList.add("dim");
+    });
+    $("lesson").innerHTML=m.lesson;
+    $("lesson").classList.remove("hidden");
+    $("continue").classList.remove("hidden");
+    save();
+  } else {
+    tries++;
+    btn.classList.add("wrong");
+    btn.innerHTML+="<span class='why'>"+c[1]+"</span>";
+    if(!already)state.rep=Math.max(0,state.rep-3);
+    $("feedback").textContent="Not quite. Read why that one doesn't fit, then try again.";
+    save();
+  }
+  updateStats();
+}
+function nextMission(){
+  if(current<missions.length-1)startMission(current+1);
+  else showFinish();
+}
+
+// ---------- SCREENS ----------
+function renderMap(){
+  $("missionMap").innerHTML="";
+  missions.forEach((m,i)=>{
+    const d=document.createElement("div");
+    d.className="mcard"+(state.done[i]?" done":"");
+    d.innerHTML="<span class='tag'>"+m.chapter.split(" · ")[0]+"</span><b>"+(i+1)+". "+m.title+"</b><span>"+(state.done[i]?"✅ Completed":"▶ Start mission")+"</span>";
+    d.onclick=()=>startMission(i);
+    $("missionMap").appendChild(d);
+  });
+  const n=doneCount();
+  $("startBtn").textContent=n===0?"Enter the conference room →":(n>=missions.length?"Replay a mission from the map ↓":"Continue your career →");
+}
+function showFinish(){
+  const n=doneCount(),firsts=Object.keys(state.first).length;
+  const pct=Math.round(firsts/missions.length*100);
+  const grade=pct>=90?"A":pct>=75?"B":pct>=60?"C":"Keep practicing";
+  $("finalReport").textContent="You completed "+n+" of "+missions.length+" missions, earned "+state.xp+" XP, and finished with "+state.rep+" reputation. You got "+firsts+" of "+missions.length+" right on the first try ("+pct+"%), so your grade is: "+grade+".";
+  const missed=missions.filter((m,i)=>!state.first[i]);
+  $("missedBox").innerHTML=missed.length
+    ?"<div class='lesson'><b>Topics to review before the exam:</b><ul class='missed'>"+missed.map(m=>"<li>"+m.topic+"</li>").join("")+"</ul></div>"
+    :"<div class='lesson'><b>Flawless!</b> You got every mission right on the first try.</div>";
+  updateStats();show("finish");
+}
+function showGlossary(){$("gsearch").value="";renderGlossary();show("glossary")}
+function renderGlossary(){
+  const q=$("gsearch").value.trim().toLowerCase();
+  const list=glossaryTerms.filter(t=>!q||t[0].toLowerCase().includes(q)||t[1].toLowerCase().includes(q));
+  $("glossaryContent").innerHTML=list.length
+    ?list.map(t=>"<div class='lesson'><b>"+t[0]+"</b><br>"+t[1]+"</div>").join("")
+    :"<p>No matching terms.</p>";
+}
+function resetGame(skipConfirm){
+  if(!skipConfirm&&!confirm("Reset all progress?"))return;
+  state={xp:0,rep:50,done:{},first:{},audit:false};
+  save();showHome();
+}
+function updateStats(){
+  $("xp").textContent=state.xp;
+  $("rep").textContent=state.rep;
+  let rank="New Hire";
+  if(state.xp>=150)rank="Business Analyst";
+  if(state.xp>=300)rank="Project Specialist";
+  if(state.xp>=450)rank="CEO-in-Training";
+  $("rank").textContent=rank;
+  const n=doneCount();
+  $("progress").style.width=(n/missions.length*100)+"%";
+  $("progressText").textContent=n+" of "+missions.length+" missions completed";
+}
+
+// keyboard: 1-4 answers, Enter continues
+document.addEventListener("keydown",e=>{
+  if($("game").classList.contains("hidden")||e.target.tagName==="INPUT")return;
+  if(e.key>="1"&&e.key<="4"){
+    const b=document.querySelectorAll("#choices button")[+e.key-1];
+    if(b&&!b.disabled&&!locked)b.click();
+  } else if(e.key==="Enter"&&!$("continue").classList.contains("hidden")){nextMission()}
+});
+
+renderMap();updateStats();
+</script>
+</body>
+</html>
+
