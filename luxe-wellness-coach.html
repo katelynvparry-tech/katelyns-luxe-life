@@ -1,0 +1,753 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Wellness Coach ♡</title>
+
+<style>
+:root {
+  --gold: #c5a36b;
+  --rose: #dfa9ad;
+  --cream: #fbf7f2;
+  --pink: #f5e6e4;
+  --text: #514743;
+  --muted: #978983;
+  --white: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: var(--cream);
+  color: var(--text);
+}
+
+header {
+  padding: 22px 6%;
+  background: #fffdfb;
+  border-bottom: 1px solid #eadfd8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  color: #a98749;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.logo small {
+  display: block;
+  font: 9px Arial;
+  letter-spacing: 4px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.back {
+  border: 1px solid #e7d9d0;
+  background: white;
+  border-radius: 25px;
+  padding: 11px 20px;
+  color: var(--text);
+}
+
+.hero {
+  text-align: center;
+  padding: 42px 15px 25px;
+}
+
+.hero h1 {
+  font-weight: normal;
+  font-size: clamp(32px, 5vw, 45px);
+  margin: 0 0 12px;
+}
+
+.hero p {
+  font: 12px Arial;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.container {
+  max-width: 1150px;
+  margin: auto;
+  padding: 15px 22px 50px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: normal;
+  margin: 25px 0 17px;
+}
+
+.posture-card {
+  background: linear-gradient(120deg,#f1e3df,#fffaf5);
+  border-radius: 22px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid #eadbd4;
+}
+
+.posture-visual {
+  text-align: center;
+}
+
+.posture-visual .person {
+  font-size: 100px;
+  display: block;
+  margin: 10px;
+}
+
+.posture-visual p {
+  color: var(--muted);
+  font: 12px Arial;
+}
+
+.status {
+  display: inline-block;
+  padding: 9px 17px;
+  background: #e4eee2;
+  color: #62805e;
+  border-radius: 20px;
+  font: 12px Arial;
+  margin-bottom: 12px;
+}
+
+.posture-info h2 {
+  font-size: 27px;
+  font-weight: normal;
+}
+
+.posture-info p {
+  color: var(--muted);
+  font: 13px/1.7 Arial;
+}
+
+.improvement {
+  color: #718b68;
+  font-size: 17px;
+  margin-top: 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.stat {
+  text-align: center;
+  background: white;
+  padding: 24px 12px;
+  border-radius: 17px;
+  border: 1px solid #eee2db;
+}
+
+.stat-icon {
+  font-size: 26px;
+}
+
+.stat h2 {
+  color: #ae8b58;
+  font-size: 27px;
+  margin: 12px 0 5px;
+  font-weight: normal;
+}
+
+.stat p {
+  font: 11px Arial;
+  color: var(--muted);
+}
+
+.stat-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.stat-controls button {
+  border: 1px solid #eadbd4;
+  background: #fcf7f4;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  color: #9c8057;
+}
+
+.goals {
+  background: white;
+  border-radius: 20px;
+  padding: 25px;
+  border: 1px solid #eee2db;
+}
+
+.goal {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 5px;
+  border-bottom: 1px solid #f0e9e4;
+  font-size: 14px;
+}
+
+.goal:last-child {
+  border-bottom: none;
+}
+
+.goal input {
+  accent-color: #b99a69;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.goal.done span {
+  text-decoration: line-through;
+  color: #a99c95;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font: 12px Arial;
+  color: var(--muted);
+  margin: 10px 0;
+}
+
+.progress-track {
+  height: 9px;
+  background: #f0e8e3;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#d9b58a,#dfa9ad);
+  border-radius: 20px;
+  transition: .3s;
+}
+
+.activities {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 18px;
+}
+
+.activity {
+  padding: 25px;
+  border-radius: 19px;
+  background: linear-gradient(135deg,#fff,#f7eae7);
+  border: 1px solid #eadbd4;
+}
+
+.activity-icon {
+  font-size: 35px;
+}
+
+.activity h3 {
+  font-size: 20px;
+  font-weight: normal;
+}
+
+.activity p {
+  font: 12px/1.7 Arial;
+  color: var(--muted);
+}
+
+.start {
+  background: #c5a36b;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 22px;
+  margin-top: 8px;
+}
+
+.session {
+  display: none;
+  background: white;
+  padding: 28px;
+  margin-top: 20px;
+  border-radius: 20px;
+  border: 1px solid #eadbd4;
+  text-align: center;
+}
+
+.session h2 {
+  font-weight: normal;
+}
+
+.session-icon {
+  font-size: 50px;
+}
+
+.session p {
+  color: var(--muted);
+  line-height: 1.7;
+  font: 14px/1.8 Arial;
+}
+
+.session button {
+  padding: 11px 22px;
+  border-radius: 25px;
+  border: 1px solid #e7d9d0;
+  background: #fbf5f1;
+}
+
+.timer {
+  font-size: 34px;
+  color: #b18e5b;
+  margin: 20px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid #eadfd8;
+}
+
+@media(max-width:700px) {
+  .posture-card {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .activities {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    LUXE WELLNESS ♡
+    <small>YOUR PERSONAL WELLNESS SANCTUARY</small>
+  </div>
+
+  <button class="back" onclick="goBack()">← BACK</button>
+</header>
+
+<section class="hero">
+  <h1>Wellness Coach ♡</h1>
+  <p>YOUR DAILY RITUAL OF BALANCE, BEAUTY & WELL-BEING</p>
+</section>
+
+<main class="container">
+
+  <!-- POSTURE ANALYSIS -->
+
+  <h2 class="section-title">Posture Analysis</h2>
+
+  <section class="posture-card">
+
+    <div class="posture-visual">
+      <span class="person">🧍‍♀️</span>
+      <span class="status">✓ Good Posture Detected</span>
+      <p>Illustrative posture status</p>
+    </div>
+
+    <div class="posture-info">
+      <h2>Excellent posture detected ♡</h2>
+      <p>
+        Stand tall, relax your shoulders, and remember
+        to take movement breaks throughout your day.
+      </p>
+
+      <div class="improvement">
+        +12% improvement this week
+      </div>
+
+      <p>
+        Your posture progress is a reminder that
+        small daily habits can make a difference.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- WELLNESS STATS -->
+
+  <h2 class="section-title">Your Wellness Today</h2>
+
+  <section class="stats">
+
+    <div class="stat">
+      <div class="stat-icon">💧</div>
+      <h2 id="waterCount">8/8</h2>
+      <p>Glasses of Water</p>
+
+      <div class="stat-controls">
+        <button onclick="changeWater(-1)">−</button>
+        <button onclick="changeWater(1)">+</button>
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon">🌙</div>
+      <h2>7.5h</h2>
+      <p>Sleep Last Night</p>
+      <p>Rest and recharge ♡</p>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon">🌸</div>
+      <h2>15min</h2>
+      <p>Self-Care Time</p>
+      <p>Time for yourself</p>
+    </div>
+
+  </section>
+
+  <!-- DAILY GOALS -->
+
+  <h2 class="section-title">Today's Wellness Goals</h2>
+
+  <section class="goals">
+
+    <div class="progress-info">
+      <span>Daily goal progress</span>
+      <span id="progressText">0/4 completed</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <label class="goal">
+      <input type="checkbox" class="goalCheck">
+      <span>🌷 Morning skincare routine</span>
+    </label>
+
+    <label class="goal">
+      <input type="checkbox" class="goalCheck">
+      <span>🧘 10-minute meditation</span>
+    </label>
+
+    <label class="goal">
+      <input type="checkbox" class="goalCheck">
+      <span>✨ Stretch break</span>
+    </label>
+
+    <label class="goal">
+      <input type="checkbox" class="goalCheck">
+      <span>💆 Evening self-care</span>
+    </label>
+
+  </section>
+
+  <!-- GUIDED ACTIVITIES -->
+
+  <h2 class="section-title">Guided Activities</h2>
+
+  <section class="activities">
+
+    <article class="activity">
+      <div class="activity-icon">🧘</div>
+      <h3>Mindful Meditation</h3>
+      <p>
+        Slow down, breathe deeply, and create a peaceful
+        moment for your mind.
+      </p>
+      <button class="start" onclick="startSession('meditation')">
+        START SESSION →
+      </button>
+    </article>
+
+    <article class="activity">
+      <div class="activity-icon">💆</div>
+      <h3>Relaxing Face Massage</h3>
+      <p>
+        Enjoy a gentle facial massage to relax your
+        facial muscles and unwind.
+      </p>
+      <button class="start" onclick="startSession('massage')">
+        START SESSION →
+      </button>
+    </article>
+
+    <article class="activity">
+      <div class="activity-icon">🧘‍♀️</div>
+      <h3>Gentle Stretching</h3>
+      <p>
+        Release tension with gentle movements for your
+        neck, shoulders, and back.
+      </p>
+      <button class="start" onclick="startSession('stretch')">
+        START SESSION →
+      </button>
+    </article>
+
+    <article class="activity">
+      <div class="activity-icon">🌙</div>
+      <h3>Evening Wind Down</h3>
+      <p>
+        Prepare for a restful evening with calming
+        breathing and relaxation.
+      </p>
+      <button class="start" onclick="startSession('evening')">
+        START SESSION →
+      </button>
+    </article>
+
+  </section>
+
+  <!-- GUIDED SESSION WINDOW -->
+
+  <section class="session" id="sessionPanel">
+    <div class="session-icon" id="sessionIcon">🧘</div>
+    <h2 id="sessionTitle">Your Guided Session</h2>
+    <p id="sessionDescription"></p>
+
+    <div class="timer" id="timer">05:00</div>
+
+    <button onclick="toggleTimer()" id="timerButton">
+      ▶ BEGIN
+    </button>
+
+    <button onclick="closeSession()">CLOSE</button>
+  </section>
+
+</main>
+
+<footer>
+  Katelyn's Luxe Life ♡
+  <p>Take care of yourself. You deserve it.</p>
+</footer>
+
+<script>
+
+// DAILY WATER TRACKER
+
+let water = Number(localStorage.getItem("luxeWater") ?? 8);
+
+function updateWater() {
+  document.getElementById("waterCount").textContent =
+    water + "/8";
+
+  localStorage.setItem("luxeWater", water);
+}
+
+function changeWater(amount) {
+  water = Math.max(0, Math.min(20, water + amount));
+  updateWater();
+}
+
+updateWater();
+
+
+// DAILY GOALS
+
+const goals = document.querySelectorAll(".goalCheck");
+
+goals.forEach((checkbox, index) => {
+  checkbox.checked =
+    localStorage.getItem("luxeGoal" + index) === "true";
+
+  checkbox.addEventListener("change", () => {
+    localStorage.setItem(
+      "luxeGoal" + index,
+      checkbox.checked
+    );
+
+    updateGoals();
+  });
+});
+
+function updateGoals() {
+  let completed = 0;
+
+  goals.forEach(checkbox => {
+    if (checkbox.checked) completed++;
+
+    checkbox.parentElement.classList.toggle(
+      "done",
+      checkbox.checked
+    );
+  });
+
+  let percentage = (completed / goals.length) * 100;
+
+  document.getElementById("progressFill").style.width =
+    percentage + "%";
+
+  document.getElementById("progressText").textContent =
+    completed + "/4 completed";
+}
+
+updateGoals();
+
+
+// GUIDED ACTIVITIES
+
+const sessions = {
+  meditation: {
+    icon: "🧘",
+    title: "Mindful Meditation",
+    duration: 600,
+    description:
+      "Find a comfortable position. Close your eyes if comfortable. Breathe in slowly for four counts, then breathe out gently. Relax your shoulders and allow your thoughts to settle. Continue at a comfortable pace."
+  },
+
+  massage: {
+    icon: "💆",
+    title: "Relaxing Face Massage",
+    duration: 300,
+    description:
+      "Apply a little facial moisturizer or suitable facial oil. With clean hands, gently glide your fingertips along your cheeks, temples, and jawline. Use light pressure and avoid pulling your skin or pressing on your eyes."
+  },
+
+  stretch: {
+    icon: "🧘‍♀️",
+    title: "Gentle Stretching",
+    duration: 300,
+    description:
+      "Gently roll your shoulders, stretch your arms overhead, and slowly turn your head from side to side. Never force a stretch. Stop if you feel pain or dizziness."
+  },
+
+  evening: {
+    icon: "🌙",
+    title: "Evening Wind Down",
+    duration: 300,
+    description:
+      "Dim your surroundings, relax your shoulders, and take slow comfortable breaths. Let go of today's distractions and give yourself permission to rest."
+  }
+};
+
+let interval = null;
+let remaining = 300;
+let running = false;
+
+function startSession(type) {
+  const session = sessions[type];
+
+  remaining = session.duration;
+  running = false;
+
+  document.getElementById("sessionIcon").textContent =
+    session.icon;
+
+  document.getElementById("sessionTitle").textContent =
+    session.title;
+
+  document.getElementById("sessionDescription").textContent =
+    session.description;
+
+  document.getElementById("timerButton").textContent =
+    "▶ BEGIN";
+
+  document.getElementById("sessionPanel").style.display =
+    "block";
+
+  updateTimer();
+
+  document.getElementById("sessionPanel").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+function updateTimer() {
+  let minutes = Math.floor(remaining / 60);
+  let seconds = remaining % 60;
+
+  document.getElementById("timer").textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+}
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(interval);
+    running = false;
+
+    document.getElementById("timerButton").textContent =
+      "▶ RESUME";
+
+    return;
+  }
+
+  if (remaining <= 0) return;
+
+  running = true;
+
+  document.getElementById("timerButton").textContent =
+    "Ⅱ PAUSE";
+
+  interval = setInterval(() => {
+    remaining--;
+    updateTimer();
+
+    if (remaining <= 0) {
+      clearInterval(interval);
+      running = false;
+
+      document.getElementById("timerButton").textContent =
+        "✓ COMPLETED";
+
+      document.getElementById("sessionDescription").textContent =
+        "Beautiful work! You made time for yourself today. ♡";
+    }
+  }, 1000);
+}
+
+function closeSession() {
+  clearInterval(interval);
+  running = false;
+
+  document.getElementById("sessionPanel").style.display =
+    "none";
+}
+
+
+// BACK BUTTON
+
+function goBack() {
+  if (history.length > 1) {
+    history.back();
+  } else {
+    location.href = "Luxe-Lens-Redesigned.html";
+  }
+}
+
+</script>
+
+</body>
+</html>
+
+
