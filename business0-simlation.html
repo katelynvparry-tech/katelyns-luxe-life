@@ -78,7 +78,7 @@
   .stats { display: flex; gap: 18px; font: 11px Arial, sans-serif; color: #8a735b; }
   .stats b { display: block; color: #4b3b32; margin-top: 3px; font-size: 14px; }
 
-  /* EMPIRE GOAL TRACKER (TOP LEFT UNDER BRAND) */
+  /* EMPIRE GOAL TRACKER */
   .goal-card {
     margin-top: 10px; width: 280px;
     background: linear-gradient(135deg, rgba(255,250,244,0.96), rgba(250,238,241,0.96));
@@ -90,7 +90,7 @@
   .goal-text { font: 13px/1.4 Arial, sans-serif; color: #4b3b32; margin: 4px 0 6px; }
   .goal-reward { font: bold 11px Arial, sans-serif; color: #8c6936; }
 
-  /* SIMS NEEDS PANEL (BOTTOM LEFT) */
+  /* SIMS NEEDS PANEL */
   .needs-panel {
     position: fixed; bottom: 16px; left: 16px; width: 250px;
     background: rgba(255, 251, 245, 0.95);
@@ -130,7 +130,7 @@
     line-height: 1.5;
   }
 
-  /* FLOATING 3D SPEECH BUBBLES */
+  /* SPEECH BUBBLES */
   .bubble {
     position: fixed; pointer-events: none; transform: translate(-50%, -100%);
     background: #fffdf9; border: 1.5px solid #d4b475; border-radius: 14px;
@@ -290,7 +290,6 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 mount.appendChild(renderer.domElement);
 
-// Warm luxury lighting
 scene.add(new THREE.HemisphereLight("#fff9ee", "#9c856e", 1.85));
 const sunlight = new THREE.DirectionalLight("#fff1d6", 2.2);
 sunlight.position.set(-8, 14, 10);
@@ -350,17 +349,15 @@ function sphere(r, material, x, y, z, parent = scene) {
   return mesh;
 }
 
-// --- LUXURY HEADQUARTERS ARCHITECTURE ---
+// --- HEADQUARTERS ARCHITECTURE ---
 floorMesh = box(26, 0.3, 26, marble, 0, -0.15, 0);
 box(26, 6.2, 0.35, cream, 0, 2.95, -13);
 box(0.35, 6.2, 26, cream, -13, 2.95, 0);
 box(0.35, 6.2, 26, cream, 13, 2.95, 0);
 
-// Gold marble floor grid
 for (let x = -10; x <= 10; x += 5) box(0.04, 0.01, 24, gold, x, 0.005, 0);
 for (let z = -10; z <= 10; z += 5) box(24, 0.01, 0.04, gold, 0, 0.005, z);
 
-// Floor-to-ceiling panoramic windows
 for (let x = -8; x <= 8; x += 5.3) {
   box(4.2, 4.4, 0.14, gold, x, 2.7, -12.75);
   box(3.95, 4.15, 0.08, glass, x, 2.7, -12.66);
@@ -368,13 +365,12 @@ for (let x = -8; x <= 8; x += 5.3) {
   box(4.0, 0.08, 0.1, gold, x, 2.7, -12.6);
 }
 
-// Glass Partition Wall separating CEO Suite (Left) from Main Office (Right)
 box(0.12, 4.2, 8.5, glass, -0.5, 2.1, -8.5);
 box(0.18, 4.3, 0.18, gold, -0.5, 2.15, -12.7);
 box(0.18, 4.3, 0.18, gold, -0.5, 2.15, -4.25);
 box(0.18, 0.18, 8.6, gold, -0.5, 4.25, -8.5);
 
-// --- CEO PRIVATE SUITE (LEFT) ---
+// --- CEO PRIVATE SUITE ---
 cylinder(3.2, 3.2, 0.02, mat("#f2d8da", 0.9), -6.5, 0.01, -7.5);
 const deskMesh = box(4.2, 0.22, 1.8, darkWood, -6.5, 1.15, -8.5, true);
 box(0.2, 1.1, 1.6, gold, -8.3, 0.55, -8.5);
@@ -386,20 +382,20 @@ cylinder(0.55, 0.55, 0.18, roseVelvet, -6.5, 0.65, -6.8);
 cylinder(0.08, 0.08, 0.6, gold, -6.5, 0.3, -6.8);
 box(0.95, 1.05, 0.18, roseVelvet, -6.5, 1.2, -6.35);
 
-// --- ESPRESSO & LOUNGE BAR (FRONT LEFT) ---
+// --- ESPRESSO BAR ---
 const barCounter = box(3.4, 1.05, 1.1, cream, -7.5, 0.52, 4.5, true);
 box(3.5, 0.1, 1.2, gold, -7.5, 1.08, 4.5);
 const espressoMesh = box(0.75, 0.65, 0.55, mat("#3a3330", 0.3, 0.7), -7.8, 1.45, 4.5);
 cylinder(0.12, 0.12, 0.25, gold, -7.1, 1.25, 4.5);
 
-// --- LOUNGE AREA (FRONT RIGHT) ---
+// --- LOUNGE AREA ---
 cylinder(3.4, 3.4, 0.02, mat("#f5eadc", 0.9), 5.5, 0.01, 4.5);
 const sofaMesh = box(4.2, 0.65, 1.3, roseVelvet, 5.5, 0.45, 6.2, true);
 box(4.2, 1.25, 0.35, cream, 5.5, 0.95, 6.75);
 box(2.2, 0.12, 1.2, gold, 5.5, 0.55, 4.2, true);
 box(2.05, 0.06, 1.05, marble, 5.5, 0.63, 4.2);
 
-// --- BOARDROOM (BACK RIGHT) ---
+// --- BOARDROOM ---
 const boardTable = box(5.4, 0.2, 2.3, wood, 6.2, 0.95, -7.5, true);
 box(5.2, 0.06, 2.1, marble, 6.2, 1.07, -7.5);
 for (let x = 4.2; x <= 8.2; x += 2) {
@@ -409,7 +405,6 @@ for (let x = 4.2; x <= 8.2; x += 2) {
   }
 }
 
-// Framed Gold Wall Art
 function wallArt(x, y, z, rotY, color) {
   const g = new THREE.Group();
   const frame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.8, 0.1), gold);
@@ -424,7 +419,6 @@ wallArt(-12.75, 2.8, 4.5, Math.PI / 2, "#e5d5bc");
 wallArt(12.75, 2.8, -2, -Math.PI / 2, "#ebd0d3");
 wallArt(12.75, 2.8, 4.5, -Math.PI / 2, "#d8e2dc");
 
-// Potted Fiddle-Leaf Plants
 function plant(x, z) {
   cylinder(0.45, 0.35, 0.65, gold, x, 0.32, z);
   cylinder(0.06, 0.08, 1.2, wood, x, 0.9, z);
@@ -435,7 +429,7 @@ function plant(x, z) {
 }
 plant(-11.2, -11.2); plant(11.2, -11.2); plant(-11.2, 10.5); plant(11.2, 10.5);
 
-// --- CUSTOM HEART-CROWN JEWEL GEOMETRY ---
+// --- HEART CROWN JEWEL GEOMETRY ---
 function createHeartJewelMesh() {
   const shape = new THREE.Shape();
   const x = 0, y = 0;
@@ -446,141 +440,143 @@ function createHeartJewelMesh() {
   shape.bezierCurveTo(x + 0.12, y + 0.18, x, y + 0.14, x, y + 0.08);
 
   const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.06,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.02,
-    bevelThickness: 0.02
+    depth: 0.06, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.02, bevelThickness: 0.02
   });
   geo.center();
 
   const jewelMat = new THREE.MeshStandardMaterial({
-    color: "#f48fb1",
-    emissive: "#c2597c",
-    emissiveIntensity: 0.45,
-    roughness: 0.15,
-    metalness: 0.3
+    color: "#f48fb1", emissive: "#c2597c", emissiveIntensity: 0.45, roughness: 0.15, metalness: 0.3
   });
   return new THREE.Mesh(geo, jewelMat);
 }
 
-// --- EXPRESSIVE SIMS-STYLE CHARACTER BUILDER (ALL PARTS PARENTED TO GROUP!) ---
+// --- STYLIZED FASHION CHARACTER BUILDER ---
 function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226", hairStyle = "waves", isCeo = false } = {}) {
   const group = new THREE.Group();
-  const skinMat = mat(skin, 0.55);
-  const outfitMat = mat(outfit, 0.65);
-  const hairMat = mat(hair, 0.6);
-  const heelMat = mat("#3b2f2a", 0.3);
+  const skinMat = mat(skin, 0.5);
+  const outfitMat = mat(outfit, 0.55, 0.05);
+  const hairMat = mat(hair, 0.45);
+  const heelMat = mat("#2c221e", 0.25, 0.2);
 
-  // Tailored Blazer Torso
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.62, 16), outfitMat);
-  torso.position.y = 1.32;
-  torso.castShadow = true;
-  group.add(torso);
+  const silhouettePoints = [
+    new THREE.Vector2(0.00, 0.58),
+    new THREE.Vector2(0.24, 0.58),
+    new THREE.Vector2(0.21, 0.88),
+    new THREE.Vector2(0.15, 1.08),
+    new THREE.Vector2(0.22, 1.38),
+    new THREE.Vector2(0.19, 1.54),
+    new THREE.Vector2(0.00, 1.56)
+  ];
+  const bodyGeo = new THREE.LatheGeometry(silhouettePoints, 28);
+  const bodyMesh = new THREE.Mesh(bodyGeo, outfitMat);
+  bodyMesh.castShadow = true;
+  bodyMesh.receiveShadow = true;
+  group.add(bodyMesh);
 
-  // Silk Blouse V-neck detail
-  const blouse = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 12), cream);
-  blouse.position.set(0, 1.48, 0.16);
-  blouse.rotation.x = Math.PI;
-  group.add(blouse);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.016, 12, 28), gold);
+  belt.rotation.x = Math.PI / 2;
+  belt.position.y = 1.08;
+  group.add(belt);
 
-  // Pencil Skirt
-  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.48, 16), outfitMat);
-  skirt.position.y = 0.82;
-  skirt.castShadow = true;
-  group.add(skirt);
+  cylinder(0.068, 0.082, 0.2, skinMat, 0, 1.63, 0, group);
+  const headPivot = new THREE.Group();
+  headPivot.position.set(0, 1.88, 0);
+  group.add(headPivot);
 
-  // Head & Neck (Explicitly parented to group!)
-  cylinder(0.09, 0.1, 0.18, skinMat, 0, 1.68, 0, group);
-  const head = sphere(0.26, skinMat, 0, 1.94, 0, group);
-  head.scale.set(0.95, 1.05, 0.96);
+  const head = sphere(0.23, skinMat, 0, 0, 0, headPivot);
+  head.scale.set(0.88, 1.08, 0.94);
 
-  // Expressive Eyes, Blush & Lips (Parented to group!)
-  const eyeWhite = mat("#ffffff", 0.2);
-  const iris = mat("#3b2b23", 0.2);
-  const lipMat = mat("#c76b78", 0.4);
+  const eyeWhite = mat("#ffffff", 0.15);
+  const iris = mat("#3d2b22", 0.15);
+  const lipMat = mat("#c86d7a", 0.35);
 
   for (const side of [-1, 1]) {
-    const ew = sphere(0.045, eyeWhite, side * 0.095, 1.96, 0.21, group);
-    ew.scale.set(1.1, 0.85, 0.6);
-    sphere(0.026, iris, side * 0.095, 1.96, 0.232, group);
-    const cheek = sphere(0.04, mat("#e3969b", 0.8), side * 0.14, 1.89, 0.19, group);
-    cheek.scale.set(1, 0.6, 0.4);
+    const eye = sphere(0.038, eyeWhite, side * 0.082, 0.02, 0.19, headPivot);
+    eye.scale.set(1.2, 0.75, 0.5);
+    sphere(0.022, iris, side * 0.082, 0.02, 0.208, headPivot);
+    const cheek = sphere(0.038, mat("#e5989d", 0.8), side * 0.12, -0.04, 0.17, headPivot);
+    cheek.scale.set(1, 0.55, 0.35);
   }
-  const lips = sphere(0.036, lipMat, 0, 1.83, 0.235, group);
-  lips.scale.set(1.35, 0.55, 0.5);
+  const lips = sphere(0.032, lipMat, 0, -0.09, 0.205, headPivot);
+  lips.scale.set(1.3, 0.5, 0.45);
 
-  // Hairstyles (Parented to group!)
   const hairGroup = new THREE.Group();
-  const cap = sphere(0.275, hairMat, 0, 2.02, -0.02, hairGroup);
-  cap.scale.set(1.02, 0.95, 1.04);
+  headPivot.add(hairGroup);
+
+  const crown = sphere(0.245, hairMat, 0, 0.06, -0.02, hairGroup);
+  crown.scale.set(1.02, 0.95, 1.02);
 
   if (hairStyle === "waves") {
-    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.68, 16), hairMat);
-    back.position.set(0, 1.72, -0.1);
-    hairGroup.add(back);
+    const wavePoints = [
+      new THREE.Vector2(0.18, -0.45),
+      new THREE.Vector2(0.28, -0.25),
+      new THREE.Vector2(0.25, 0.05),
+      new THREE.Vector2(0.00, 0.12)
+    ];
+    const waves = new THREE.Mesh(new THREE.LatheGeometry(wavePoints, 24, Math.PI * 0.65, Math.PI * 1.7), hairMat);
+    waves.position.set(0, 0.02, -0.03);
+    waves.castShadow = true;
+    hairGroup.add(waves);
   } else if (hairStyle === "bob") {
-    const bob = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.29, 0.36, 16), hairMat);
-    bob.position.set(0, 1.86, -0.05);
+    const bobPoints = [
+      new THREE.Vector2(0.21, -0.18),
+      new THREE.Vector2(0.26, -0.02),
+      new THREE.Vector2(0.24, 0.12),
+      new THREE.Vector2(0.00, 0.16)
+    ];
+    const bob = new THREE.Mesh(new THREE.LatheGeometry(bobPoints, 24, Math.PI * 0.55, Math.PI * 1.9), hairMat);
+    bob.position.set(0, 0.02, -0.02);
     hairGroup.add(bob);
   } else if (hairStyle === "bun") {
-    sphere(0.15, hairMat, 0, 2.28, -0.08, hairGroup);
+    const bun = sphere(0.135, hairMat, 0, 0.28, -0.09, hairGroup);
+    bun.scale.set(1.05, 0.9, 1.05);
   }
-  group.add(hairGroup);
 
-  // Articulated Arms
   function makeArm(side) {
     const armPivot = new THREE.Group();
-    armPivot.position.set(side * 0.31, 1.56, 0);
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 8), outfitMat);
-    sleeve.position.y = -0.14;
-    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.24, 4, 8), skinMat);
-    forearm.position.y = -0.36;
-    armPivot.add(sleeve, forearm);
-    armPivot.rotation.z = side * 0.14;
+    armPivot.position.set(side * 0.23, 1.48, 0);
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.24, 6, 12), outfitMat);
+    upperArm.position.y = -0.13;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.24, 6, 12), skinMat);
+    forearm.position.y = -0.35;
+    armPivot.add(upperArm, forearm);
+    armPivot.rotation.z = side * 0.12;
     group.add(armPivot);
     return armPivot;
   }
   const armL = makeArm(-1);
   const armR = makeArm(1);
 
-  // Articulated Legs + Heels
   function makeLeg(side) {
     const legPivot = new THREE.Group();
-    legPivot.position.set(side * 0.11, 0.62, 0);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.45, 4, 8), skinMat);
+    legPivot.position.set(side * 0.095, 0.62, 0);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.48, 6, 12), skinMat);
     leg.position.y = -0.26;
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.22), heelMat);
-    shoe.position.set(0, -0.56, 0.04);
-    legPivot.add(leg, shoe);
+    const pump = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.22, 14), heelMat);
+    pump.rotation.x = Math.PI / 2;
+    pump.scale.set(0.85, 1, 0.65);
+    pump.position.set(0, -0.56, 0.05);
+    legPivot.add(leg, pump);
     group.add(legPivot);
     return legPivot;
   }
   const legL = makeLeg(-1);
   const legR = makeLeg(1);
 
-  // Rose-Pink Crystal Heart Jewel above CEO!
   let jewel = null;
   if (isCeo) {
     jewel = createHeartJewelMesh();
-    jewel.position.y = 2.65;
+    jewel.position.y = 2.52;
     group.add(jewel);
   }
 
-  group.userData = { armL, armR, legL, legR, jewel, torso, hairGroup };
+  group.userData = { armL, armR, legL, legR, headPivot, bodyMesh, jewel };
   scene.add(group);
   return group;
 }
 
-// --- CREATE-A-SIM LIVE PREVIEW LOGIC ---
-const casConfig = {
-  skin: "#dba684",
-  hair: "#4a3226",
-  hairStyle: "waves",
-  outfit: "#c98296"
-};
-
+// --- CAS STUDIO SETUP ---
+const casConfig = { skin: "#dba684", hair: "#4a3226", hairStyle: "waves", outfit: "#c98296" };
 let player = buildCharacter({ ...casConfig, isCeo: true });
 player.position.set(2.5, 0, 7.5);
 
@@ -651,7 +647,7 @@ window.enterWorld = () => {
   gameStarted = true;
 };
 
-// --- GAME STATE, MILESTONES & EMPLOYEES ---
+// --- GAME STATE & INTERACTION TARGETS ---
 const state = {
   cash: 50000,
   rep: 50,
@@ -665,30 +661,10 @@ const state = {
 };
 
 const targets = [
-  {
-    name: "your executive laptop",
-    position: new THREE.Vector3(-6.5, 0, -6.5),
-    meshes: [deskMesh, laptopBase, laptopScreen],
-    type: "computer"
-  },
-  {
-    name: "the espresso bar",
-    position: new THREE.Vector3(-7.5, 0, 3.0),
-    meshes: [barCounter, espressoMesh],
-    type: "espresso"
-  },
-  {
-    name: "the boardroom table",
-    position: new THREE.Vector3(6.2, 0, -5.4),
-    meshes: [boardTable],
-    type: "boardroom"
-  },
-  {
-    name: "the velvet lounge",
-    position: new THREE.Vector3(5.5, 0, 4.6),
-    meshes: [sofaMesh],
-    type: "lounge"
-  }
+  { name: "your executive laptop", position: new THREE.Vector3(-6.5, 0, -6.5), meshes: [deskMesh, laptopBase, laptopScreen], type: "computer" },
+  { name: "the espresso bar", position: new THREE.Vector3(-7.5, 0, 3.0), meshes: [barCounter, espressoMesh], type: "espresso" },
+  { name: "the boardroom table", position: new THREE.Vector3(6.2, 0, -5.4), meshes: [boardTable], type: "boardroom" },
+  { name: "the velvet lounge", position: new THREE.Vector3(5.5, 0, 4.6), meshes: [sofaMesh], type: "lounge" }
 ];
 
 function registerInteractive(target) {
@@ -725,12 +701,7 @@ function spawnEmployee(name, role, trait, skin, outfit, hair, hairStyle, x, z) {
   bubbleEl.style.display = "none";
   document.getElementById("bubbles").appendChild(bubbleEl);
 
-  const emp = {
-    name, role, trait, mesh, bubbleEl,
-    targetPos: new THREE.Vector3(x, 0, z),
-    waitTimer: 1 + Math.random() * 2,
-    bubbleTimer: 0
-  };
+  const emp = { name, role, trait, mesh, bubbleEl, targetPos: new THREE.Vector3(x, 0, z), waitTimer: 1 + Math.random() * 2, bubbleTimer: 0 };
   state.employees.push(emp);
   registerInteractive({ name: `${name} (${role})`, object: mesh, type: "employee", emp });
   updateHUD();
@@ -739,7 +710,6 @@ function spawnEmployee(name, role, trait, skin, outfit, hair, hairStyle, x, z) {
 spawnEmployee("Jordan Blake", "Operations Lead", "Ambitious", "#a87152", "#4c6b63", "#241c19", "bun", 3.5, -3.5);
 spawnEmployee("Sienna Park", "Creative Stylist", "Bubbly", "#f0c8ad", "#e5c39c", "#4a3226", "bob", 2.5, 1.5);
 
-// Click-to-move marker ring & Auto-Interact queue
 const moveMarker = new THREE.Mesh(
   new THREE.RingGeometry(0.28, 0.38, 32),
   new THREE.MeshBasicMaterial({ color: "#c98296", side: THREE.DoubleSide })
@@ -754,7 +724,6 @@ let pendingInteractTarget = null;
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
-// Camera Orbit & Zoom controls
 let camAngle = 0;
 let camZoom = 10.2;
 let isRightDragging = false;
@@ -764,17 +733,12 @@ renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
 
 renderer.domElement.addEventListener("pointerdown", e => {
   if (!gameStarted || dialogOpen) return;
-  if (e.button === 2) {
-    isRightDragging = true;
-    lastMouseX = e.clientX;
-    return;
-  }
+  if (e.button === 2) { isRightDragging = true; lastMouseX = e.clientX; return; }
 
   mouse.x = (e.clientX / innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
 
-  // 1. Check if user clicked an interactive object or employee directly!
   const objHits = raycaster.intersectObjects(interactiveMeshes, false);
   if (objHits.length > 0 && objHits[0].object.userData.target) {
     const t = objHits[0].object.userData.target;
@@ -786,7 +750,6 @@ renderer.domElement.addEventListener("pointerdown", e => {
     return;
   }
 
-  // 2. Otherwise walk to floor point
   const hits = raycaster.intersectObject(floorMesh);
   if (hits.length > 0) {
     const pt = hits[0].point;
@@ -808,7 +771,6 @@ window.addEventListener("pointermove", e => {
 });
 
 window.addEventListener("pointerup", () => { isRightDragging = false; });
-
 window.addEventListener("wheel", e => {
   if (!gameStarted) return;
   camZoom = THREE.MathUtils.clamp(camZoom + e.deltaY * 0.005, 5.5, 16);
@@ -1040,19 +1002,25 @@ function isBlocked(x, z) {
 function animateCharacter(character, isMoving, time) {
   const d = character.userData;
   if (isMoving) {
-    d.legL.rotation.x = Math.sin(time * 11) * 0.55;
-    d.legR.rotation.x = -Math.sin(time * 11) * 0.55;
-    d.armL.rotation.x = -Math.sin(time * 11) * 0.3;
-    d.armR.rotation.x = Math.sin(time * 11) * 0.3;
+    d.legL.rotation.x = Math.sin(time * 10) * 0.48;
+    d.legR.rotation.x = -Math.sin(time * 10) * 0.48;
+    d.armL.rotation.x = -Math.sin(time * 10) * 0.26;
+    d.armR.rotation.x = Math.sin(time * 10) * 0.26;
+    d.bodyMesh.rotation.z = Math.sin(time * 10) * 0.03;
+    d.headPivot.rotation.y = Math.sin(time * 5) * 0.06;
   } else {
-    d.legL.rotation.x *= 0.8;
-    d.legR.rotation.x *= 0.8;
-    d.armL.rotation.x *= 0.8;
-    d.armR.rotation.x *= 0.8;
+    d.legL.rotation.x *= 0.85;
+    d.legR.rotation.x *= 0.85;
+    d.bodyMesh.rotation.z *= 0.85;
+    d.armL.rotation.x = Math.sin(time * 2.2) * 0.04;
+    d.armR.rotation.x = -Math.sin(time * 2.2) * 0.04;
+    d.headPivot.rotation.y = Math.sin(time * 1.1) * 0.14;
+    d.headPivot.position.y = 1.88 + Math.sin(time * 2.5) * 0.012;
   }
+
   if (d.jewel) {
-    d.jewel.rotation.y = time * 2.0;
-    d.jewel.position.y = 2.65 + Math.sin(time * 3.2) * 0.05;
+    d.jewel.rotation.y = time * 1.8;
+    d.jewel.position.y = 2.52 + Math.sin(time * 3) * 0.045;
   }
 }
 
@@ -1071,11 +1039,9 @@ function updatePlayer(delta, time) {
     clickTarget = null;
     pendingInteractTarget = null;
     moveMarker.visible = false;
-    // Rotate WASD movement relative to camera angle
     dx = inputX * Math.cos(camAngle) + inputZ * Math.sin(camAngle);
     dz = -inputX * Math.sin(camAngle) + inputZ * Math.cos(camAngle);
   } else if (clickTarget) {
-    // Keep updating target position if clicking a moving employee
     if (pendingInteractTarget && pendingInteractTarget.object) {
       clickTarget.copy(pendingInteractTarget.object.position);
       moveMarker.position.set(clickTarget.x, 0.02, clickTarget.z);
@@ -1107,13 +1073,11 @@ function updatePlayer(delta, time) {
 
   animateCharacter(player, walking, time);
 
-  // Subtle Sims need decay
   state.energy = Math.max(5, state.energy - delta * 0.35);
   state.social = Math.max(5, state.social - delta * 0.25);
   state.focus = Math.max(5, state.focus - delta * 0.3);
   if (Math.random() < 0.05) updateHUD();
 
-  // Orbit Camera Follow
   const desired = new THREE.Vector3(
     player.position.x + Math.sin(camAngle) * camZoom,
     player.position.y + camZoom * 0.72,
