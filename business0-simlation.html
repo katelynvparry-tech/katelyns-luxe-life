@@ -63,7 +63,7 @@
   #hud { display: none; }
   .topbar {
     position: fixed; top: 14px; left: 14px; right: 14px;
-    display: flex; justify-content: space-between; gap: 12px; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
   }
   .panel {
     background: rgba(255, 251, 245, 0.94);
@@ -77,6 +77,18 @@
   .sub { font: 11px Arial, sans-serif; color: #9b8060; margin-top: 2px; }
   .stats { display: flex; gap: 18px; font: 11px Arial, sans-serif; color: #8a735b; }
   .stats b { display: block; color: #4b3b32; margin-top: 3px; font-size: 14px; }
+
+  /* EMPIRE GOAL TRACKER (TOP LEFT UNDER BRAND) */
+  .goal-card {
+    margin-top: 10px; width: 280px;
+    background: linear-gradient(135deg, rgba(255,250,244,0.96), rgba(250,238,241,0.96));
+    border: 1px solid #d7bd86; border-radius: 16px;
+    padding: 12px 15px; box-shadow: 0 6px 20px rgba(85, 65, 45, 0.1);
+    pointer-events: auto;
+  }
+  .goal-tag { font: bold 10px Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.8px; color: #b86f86; }
+  .goal-text { font: 13px/1.4 Arial, sans-serif; color: #4b3b32; margin: 4px 0 6px; }
+  .goal-reward { font: bold 11px Arial, sans-serif; color: #8c6936; }
 
   /* SIMS NEEDS PANEL (BOTTOM LEFT) */
   .needs-panel {
@@ -113,8 +125,9 @@
   }
   .controls-hint {
     position: fixed; bottom: 16px; right: 16px;
-    background: rgba(75, 59, 50, 0.78); color: #fff;
-    padding: 8px 13px; border-radius: 12px; font: 11px Arial, sans-serif;
+    background: rgba(75, 59, 50, 0.82); color: #fff;
+    padding: 9px 14px; border-radius: 12px; font: 11px Arial, sans-serif;
+    line-height: 1.5;
   }
 
   /* FLOATING 3D SPEECH BUBBLES */
@@ -193,10 +206,18 @@
 <!-- IN-GAME HUD -->
 <div id="hud">
   <div class="topbar">
-    <div class="panel">
-      <div class="brand" id="hudCompany">LUXE HOUSE ♡</div>
-      <div class="sub" id="hudCeo">CEO: Katelyn</div>
+    <div>
+      <div class="panel">
+        <div class="brand" id="hudCompany">LUXE HOUSE ♡</div>
+        <div class="sub" id="hudCeo">Founder · Katelyn</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-tag" id="goalStep">👑 EMPIRE MILESTONE 1/3</div>
+        <div class="goal-text" id="goalDesc">Hire 1 new specialist in the Boardroom and reach 58 Reputation.</div>
+        <div class="goal-reward" id="goalReward">Reward: +$8,000 & Creative Director Title</div>
+      </div>
     </div>
+
     <div class="panel stats">
       <div>CASH<b id="cash">$50,000</b></div>
       <div>REPUTATION<b id="rep">50/100</b></div>
@@ -226,8 +247,11 @@
   </div>
 
   <div id="prompt"></div>
-  <div id="toast">Click anywhere on the floor or use WASD to walk. Press E to interact!</div>
-  <div class="controls-hint">CLICK FLOOR / WASD: Walk &nbsp;•&nbsp; E: Interact</div>
+  <div id="toast">Click any object or employee to walk & interact, or use WASD + E!</div>
+  <div class="controls-hint">
+    CLICK OBJECT / FLOOR: Walk & Interact<br>
+    RIGHT-DRAG / Q,R: Rotate Camera &nbsp;•&nbsp; SCROLL: Zoom
+  </div>
 </div>
 
 <div id="dialog">
@@ -253,9 +277,9 @@ import * as THREE from "three";
 const mount = document.getElementById("game");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#ece2d5");
-scene.fog = new THREE.Fog("#ece2d5", 24, 52);
+scene.fog = new THREE.Fog("#ece2d5", 26, 56);
 
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 100);
 camera.position.set(1.5, 3.2, 10.5);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -267,7 +291,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 mount.appendChild(renderer.domElement);
 
 // Warm luxury lighting
-scene.add(new THREE.HemisphereLight("#fff9ee", "#9c856e", 1.8));
+scene.add(new THREE.HemisphereLight("#fff9ee", "#9c856e", 1.85));
 const sunlight = new THREE.DirectionalLight("#fff1d6", 2.2);
 sunlight.position.set(-8, 14, 10);
 sunlight.castShadow = true;
@@ -289,15 +313,16 @@ const glass = new THREE.MeshStandardMaterial({
 });
 
 const colliders = [];
+const interactiveMeshes = [];
 let floorMesh;
 
-function box(w, h, d, material, x, y, z, solid = false) {
+function box(w, h, d, material, x, y, z, solid = false, parent = scene) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  scene.add(mesh);
-  if (solid) {
+  parent.add(mesh);
+  if (solid && parent === scene) {
     colliders.push({
       minX: x - w / 2 - 0.38,
       maxX: x + w / 2 + 0.38,
@@ -308,20 +333,20 @@ function box(w, h, d, material, x, y, z, solid = false) {
   return mesh;
 }
 
-function cylinder(rt, rb, h, material, x, y, z) {
+function cylinder(rt, rb, h, material, x, y, z, parent = scene) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24), material);
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  scene.add(mesh);
+  parent.add(mesh);
   return mesh;
 }
 
-function sphere(r, material, x, y, z) {
+function sphere(r, material, x, y, z, parent = scene) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), material);
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
-  scene.add(mesh);
+  parent.add(mesh);
   return mesh;
 }
 
@@ -350,37 +375,32 @@ box(0.18, 4.3, 0.18, gold, -0.5, 2.15, -4.25);
 box(0.18, 0.18, 8.6, gold, -0.5, 4.25, -8.5);
 
 // --- CEO PRIVATE SUITE (LEFT) ---
-// Plush blush rug
 cylinder(3.2, 3.2, 0.02, mat("#f2d8da", 0.9), -6.5, 0.01, -7.5);
-// Executive Desk
-box(4.2, 0.22, 1.8, darkWood, -6.5, 1.15, -8.5, true);
+const deskMesh = box(4.2, 0.22, 1.8, darkWood, -6.5, 1.15, -8.5, true);
 box(0.2, 1.1, 1.6, gold, -8.3, 0.55, -8.5);
 box(0.2, 1.1, 1.6, gold, -4.7, 0.55, -8.5);
-// Sleek Laptop & Gold Lamp
-box(0.95, 0.05, 0.65, mat("#d8d2c9", 0.3, 0.6), -6.5, 1.29, -8.3);
-box(0.95, 0.55, 0.04, mat("#d8d2c9", 0.3, 0.6), -6.5, 1.56, -8.6);
+const laptopBase = box(0.95, 0.05, 0.65, mat("#d8d2c9", 0.3, 0.6), -6.5, 1.29, -8.3);
+const laptopScreen = box(0.95, 0.55, 0.04, mat("#d8d2c9", 0.3, 0.6), -6.5, 1.56, -8.6);
 box(0.86, 0.46, 0.02, mat("#fff2e2", 0.2), -6.5, 1.56, -8.57);
-// CEO Velvet Chair
 cylinder(0.55, 0.55, 0.18, roseVelvet, -6.5, 0.65, -6.8);
 cylinder(0.08, 0.08, 0.6, gold, -6.5, 0.3, -6.8);
 box(0.95, 1.05, 0.18, roseVelvet, -6.5, 1.2, -6.35);
 
 // --- ESPRESSO & LOUNGE BAR (FRONT LEFT) ---
-box(3.4, 1.05, 1.1, cream, -7.5, 0.52, 4.5, true);
+const barCounter = box(3.4, 1.05, 1.1, cream, -7.5, 0.52, 4.5, true);
 box(3.5, 0.1, 1.2, gold, -7.5, 1.08, 4.5);
-// Espresso Machine
-box(0.75, 0.65, 0.55, mat("#3a3330", 0.3, 0.7), -7.8, 1.45, 4.5);
+const espressoMesh = box(0.75, 0.65, 0.55, mat("#3a3330", 0.3, 0.7), -7.8, 1.45, 4.5);
 cylinder(0.12, 0.12, 0.25, gold, -7.1, 1.25, 4.5);
 
 // --- LOUNGE AREA (FRONT RIGHT) ---
 cylinder(3.4, 3.4, 0.02, mat("#f5eadc", 0.9), 5.5, 0.01, 4.5);
-box(4.2, 0.65, 1.3, roseVelvet, 5.5, 0.45, 6.2, true);
+const sofaMesh = box(4.2, 0.65, 1.3, roseVelvet, 5.5, 0.45, 6.2, true);
 box(4.2, 1.25, 0.35, cream, 5.5, 0.95, 6.75);
 box(2.2, 0.12, 1.2, gold, 5.5, 0.55, 4.2, true);
 box(2.05, 0.06, 1.05, marble, 5.5, 0.63, 4.2);
 
 // --- BOARDROOM (BACK RIGHT) ---
-box(5.4, 0.2, 2.3, wood, 6.2, 0.95, -7.5, true);
+const boardTable = box(5.4, 0.2, 2.3, wood, 6.2, 0.95, -7.5, true);
 box(5.2, 0.06, 2.1, marble, 6.2, 1.07, -7.5);
 for (let x = 4.2; x <= 8.2; x += 2) {
   for (const z of [-9.2, -5.8]) {
@@ -415,7 +435,37 @@ function plant(x, z) {
 }
 plant(-11.2, -11.2); plant(11.2, -11.2); plant(-11.2, 10.5); plant(11.2, 10.5);
 
-// --- EXPRESSIVE SIMS-STYLE CHARACTER BUILDER ---
+// --- CUSTOM HEART-CROWN JEWEL GEOMETRY ---
+function createHeartJewelMesh() {
+  const shape = new THREE.Shape();
+  const x = 0, y = 0;
+  shape.moveTo(x, y + 0.08);
+  shape.bezierCurveTo(x, y + 0.14, x - 0.12, y + 0.18, x - 0.15, y + 0.08);
+  shape.bezierCurveTo(x - 0.18, y - 0.02, x - 0.06, y - 0.11, x, y - 0.18);
+  shape.bezierCurveTo(x + 0.06, y - 0.11, x + 0.18, y - 0.02, x + 0.15, y + 0.08);
+  shape.bezierCurveTo(x + 0.12, y + 0.18, x, y + 0.14, x, y + 0.08);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.06,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.02,
+    bevelThickness: 0.02
+  });
+  geo.center();
+
+  const jewelMat = new THREE.MeshStandardMaterial({
+    color: "#f48fb1",
+    emissive: "#c2597c",
+    emissiveIntensity: 0.45,
+    roughness: 0.15,
+    metalness: 0.3
+  });
+  return new THREE.Mesh(geo, jewelMat);
+}
+
+// --- EXPRESSIVE SIMS-STYLE CHARACTER BUILDER (ALL PARTS PARENTED TO GROUP!) ---
 function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226", hairStyle = "waves", isCeo = false } = {}) {
   const group = new THREE.Group();
   const skinMat = mat(skin, 0.55);
@@ -423,13 +473,13 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
   const hairMat = mat(hair, 0.6);
   const heelMat = mat("#3b2f2a", 0.3);
 
-  // Tailored Blazer Torso + Peplum Skirt
+  // Tailored Blazer Torso
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.62, 16), outfitMat);
   torso.position.y = 1.32;
   torso.castShadow = true;
   group.add(torso);
 
-  // White silk blouse V-neck detail
+  // Silk Blouse V-neck detail
   const blouse = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 12), cream);
   blouse.position.set(0, 1.48, 0.16);
   blouse.rotation.x = Math.PI;
@@ -441,32 +491,30 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
   skirt.castShadow = true;
   group.add(skirt);
 
-  // Head & Neck
-  const neck = cylinder(0.09, 0.1, 0.18, skinMat, 0, 1.68, 0);
-  const head = sphere(0.26, skinMat, 0, 1.94, 0);
+  // Head & Neck (Explicitly parented to group!)
+  cylinder(0.09, 0.1, 0.18, skinMat, 0, 1.68, 0, group);
+  const head = sphere(0.26, skinMat, 0, 1.94, 0, group);
   head.scale.set(0.95, 1.05, 0.96);
 
-  // Expressive Eyes & Blush
+  // Expressive Eyes, Blush & Lips (Parented to group!)
   const eyeWhite = mat("#ffffff", 0.2);
   const iris = mat("#3b2b23", 0.2);
   const lipMat = mat("#c76b78", 0.4);
 
   for (const side of [-1, 1]) {
-    const ew = sphere(0.045, eyeWhite, side * 0.095, 1.96, 0.21);
+    const ew = sphere(0.045, eyeWhite, side * 0.095, 1.96, 0.21, group);
     ew.scale.set(1.1, 0.85, 0.6);
-    sphere(0.026, iris, side * 0.095, 1.96, 0.232);
-    // Subtle cheek blush
-    const cheek = sphere(0.04, mat("#e3969b", 0.8), side * 0.14, 1.89, 0.19);
+    sphere(0.026, iris, side * 0.095, 1.96, 0.232, group);
+    const cheek = sphere(0.04, mat("#e3969b", 0.8), side * 0.14, 1.89, 0.19, group);
     cheek.scale.set(1, 0.6, 0.4);
   }
-  const lips = sphere(0.036, lipMat, 0, 1.83, 0.235);
+  const lips = sphere(0.036, lipMat, 0, 1.83, 0.235, group);
   lips.scale.set(1.35, 0.55, 0.5);
 
-  // Hairstyles
+  // Hairstyles (Parented to group!)
   const hairGroup = new THREE.Group();
-  const cap = sphere(0.275, hairMat, 0, 2.02, -0.02);
+  const cap = sphere(0.275, hairMat, 0, 2.02, -0.02, hairGroup);
   cap.scale.set(1.02, 0.95, 1.04);
-  hairGroup.add(cap);
 
   if (hairStyle === "waves") {
     const back = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.68, 16), hairMat);
@@ -477,12 +525,11 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
     bob.position.set(0, 1.86, -0.05);
     hairGroup.add(bob);
   } else if (hairStyle === "bun") {
-    const bun = sphere(0.15, hairMat, 0, 2.28, -0.08);
-    hairGroup.add(bun);
+    sphere(0.15, hairMat, 0, 2.28, -0.08, hairGroup);
   }
   group.add(hairGroup);
 
-  // Articulated Arms (Sleeves + Hands)
+  // Articulated Arms
   function makeArm(side) {
     const armPivot = new THREE.Group();
     armPivot.position.set(side * 0.31, 1.56, 0);
@@ -513,21 +560,15 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
   const legL = makeLeg(-1);
   const legR = makeLeg(1);
 
-  // Rotating Sims Plumbob above CEO!
-  let plumbob = null;
+  // Rose-Pink Crystal Heart Jewel above CEO!
+  let jewel = null;
   if (isCeo) {
-    plumbob = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.16, 0),
-      new THREE.MeshStandardMaterial({
-        color: "#69d187", emissive: "#2f7a46", emissiveIntensity: 0.4, roughness: 0.2
-      })
-    );
-    plumbob.scale.set(0.75, 1.35, 0.75);
-    plumbob.position.y = 2.68;
-    group.add(plumbob);
+    jewel = createHeartJewelMesh();
+    jewel.position.y = 2.65;
+    group.add(jewel);
   }
 
-  group.userData = { armL, armR, legL, legR, plumbob, torso, hairGroup, skinMat, outfitMat, hairMat };
+  group.userData = { armL, armR, legL, legR, jewel, torso, hairGroup };
   scene.add(group);
   return group;
 }
@@ -596,10 +637,13 @@ hairStyles.forEach(st => {
 });
 
 let gameStarted = false;
+let ceoTitle = "Founder";
+let ceoName = "Katelyn";
+
 window.enterWorld = () => {
-  const ceoName = document.getElementById("casCeoName").value.trim() || "Katelyn";
+  ceoName = document.getElementById("casCeoName").value.trim() || "Katelyn";
   const compName = document.getElementById("casCompanyName").value.trim() || "Luxe House";
-  document.getElementById("hudCeo").textContent = "CEO: " + ceoName;
+  document.getElementById("hudCeo").textContent = `${ceoTitle} · ${ceoName}`;
   document.getElementById("hudCompany").textContent = compName.toUpperCase() + " ♡";
   document.getElementById("needsTitle").textContent = ceoName + "'s Mood";
   document.getElementById("casOverlay").style.display = "none";
@@ -607,7 +651,7 @@ window.enterWorld = () => {
   gameStarted = true;
 };
 
-// --- GAME STATE, SIMS NEEDS & EMPLOYEES ---
+// --- GAME STATE, MILESTONES & EMPLOYEES ---
 const state = {
   cash: 50000,
   rep: 50,
@@ -616,15 +660,62 @@ const state = {
   energy: 90,
   social: 80,
   focus: 85,
+  milestone: 1,
   employees: []
 };
 
 const targets = [
-  { name: "your executive laptop", position: new THREE.Vector3(-6.5, 0, -6.5), type: "computer" },
-  { name: "the espresso bar", position: new THREE.Vector3(-7.5, 0, 3.2), type: "espresso" },
-  { name: "the boardroom table", position: new THREE.Vector3(6.2, 0, -5.5), type: "boardroom" },
-  { name: "the velvet lounge", position: new THREE.Vector3(5.5, 0, 4.8), type: "lounge" }
+  {
+    name: "your executive laptop",
+    position: new THREE.Vector3(-6.5, 0, -6.5),
+    meshes: [deskMesh, laptopBase, laptopScreen],
+    type: "computer"
+  },
+  {
+    name: "the espresso bar",
+    position: new THREE.Vector3(-7.5, 0, 3.0),
+    meshes: [barCounter, espressoMesh],
+    type: "espresso"
+  },
+  {
+    name: "the boardroom table",
+    position: new THREE.Vector3(6.2, 0, -5.4),
+    meshes: [boardTable],
+    type: "boardroom"
+  },
+  {
+    name: "the velvet lounge",
+    position: new THREE.Vector3(5.5, 0, 4.6),
+    meshes: [sofaMesh],
+    type: "lounge"
+  }
 ];
+
+function registerInteractive(target) {
+  targets.push(target);
+  if (target.meshes) {
+    target.meshes.forEach(m => {
+      m.userData.target = target;
+      interactiveMeshes.push(m);
+    });
+  } else if (target.object) {
+    target.object.traverse(child => {
+      if (child.isMesh) {
+        child.userData.target = target;
+        interactiveMeshes.push(child);
+      }
+    });
+  }
+}
+
+targets.forEach(t => {
+  if (t.meshes) {
+    t.meshes.forEach(m => {
+      m.userData.target = t;
+      interactiveMeshes.push(m);
+    });
+  }
+});
 
 function spawnEmployee(name, role, trait, skin, outfit, hair, hairStyle, x, z) {
   const mesh = buildCharacter({ skin, outfit, hair, hairStyle, isCeo: false });
@@ -641,14 +732,14 @@ function spawnEmployee(name, role, trait, skin, outfit, hair, hairStyle, x, z) {
     bubbleTimer: 0
   };
   state.employees.push(emp);
-  targets.push({ name: `${name} (${role})`, object: mesh, type: "employee", emp });
+  registerInteractive({ name: `${name} (${role})`, object: mesh, type: "employee", emp });
   updateHUD();
 }
 
 spawnEmployee("Jordan Blake", "Operations Lead", "Ambitious", "#a87152", "#4c6b63", "#241c19", "bun", 3.5, -3.5);
 spawnEmployee("Sienna Park", "Creative Stylist", "Bubbly", "#f0c8ad", "#e5c39c", "#4a3226", "bob", 2.5, 1.5);
 
-// Click-to-move marker ring
+// Click-to-move marker ring & Auto-Interact queue
 const moveMarker = new THREE.Mesh(
   new THREE.RingGeometry(0.28, 0.38, 32),
   new THREE.MeshBasicMaterial({ color: "#c98296", side: THREE.DoubleSide })
@@ -659,23 +750,68 @@ moveMarker.visible = false;
 scene.add(moveMarker);
 
 let clickTarget = null;
+let pendingInteractTarget = null;
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
+// Camera Orbit & Zoom controls
+let camAngle = 0;
+let camZoom = 10.2;
+let isRightDragging = false;
+let lastMouseX = 0;
+
+renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
+
 renderer.domElement.addEventListener("pointerdown", e => {
   if (!gameStarted || dialogOpen) return;
+  if (e.button === 2) {
+    isRightDragging = true;
+    lastMouseX = e.clientX;
+    return;
+  }
+
   mouse.x = (e.clientX / innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
+
+  // 1. Check if user clicked an interactive object or employee directly!
+  const objHits = raycaster.intersectObjects(interactiveMeshes, false);
+  if (objHits.length > 0 && objHits[0].object.userData.target) {
+    const t = objHits[0].object.userData.target;
+    const dest = t.object ? t.object.position.clone() : t.position.clone();
+    clickTarget = dest;
+    pendingInteractTarget = t;
+    moveMarker.position.set(dest.x, 0.02, dest.z);
+    moveMarker.visible = true;
+    return;
+  }
+
+  // 2. Otherwise walk to floor point
   const hits = raycaster.intersectObject(floorMesh);
   if (hits.length > 0) {
     const pt = hits[0].point;
     if (!isBlocked(pt.x, pt.z)) {
       clickTarget = new THREE.Vector3(pt.x, 0, pt.z);
+      pendingInteractTarget = null;
       moveMarker.position.set(pt.x, 0.02, pt.z);
       moveMarker.visible = true;
     }
   }
+});
+
+window.addEventListener("pointermove", e => {
+  if (isRightDragging) {
+    const dx = e.clientX - lastMouseX;
+    lastMouseX = e.clientX;
+    camAngle -= dx * 0.008;
+  }
+});
+
+window.addEventListener("pointerup", () => { isRightDragging = false; });
+
+window.addEventListener("wheel", e => {
+  if (!gameStarted) return;
+  camZoom = THREE.MathUtils.clamp(camZoom + e.deltaY * 0.005, 5.5, 16);
 });
 
 let nearby = null;
@@ -687,9 +823,32 @@ function showToast(msg) {
   document.getElementById("toast").textContent = msg;
 }
 
+function checkMilestones() {
+  if (state.milestone === 1 && state.employees.length >= 3 && state.rep >= 58) {
+    state.milestone = 2;
+    state.cash += 8000;
+    ceoTitle = "Creative Director";
+    document.getElementById("hudCeo").textContent = `${ceoTitle} · ${ceoName}`;
+    document.getElementById("goalStep").textContent = "👑 EMPIRE MILESTONE 2/3";
+    document.getElementById("goalDesc").textContent = "Grow Cash to $65,000 and reach 70 Brand Reputation.";
+    document.getElementById("goalReward").textContent = "Reward: +$15,000 & Executive Mogul Title";
+    showToast("🎉 MILESTONE COMPLETE! Promoted to Creative Director (+$8,000 bonus)!");
+  } else if (state.milestone === 2 && state.cash >= 65000 && state.rep >= 70) {
+    state.milestone = 3;
+    state.cash += 15000;
+    ceoTitle = "Executive Mogul";
+    document.getElementById("hudCeo").textContent = `${ceoTitle} · ${ceoName}`;
+    document.getElementById("goalStep").textContent = "👑 LUXE EMPIRE STATUS ACHIEVED";
+    document.getElementById("goalDesc").textContent = "You lead a thriving fashion & lifestyle powerhouse!";
+    document.getElementById("goalReward").textContent = "Keep expanding your team & net worth ✨";
+    showToast("👑 CONGRATULATIONS! You are now an Executive Mogul (+$15,000 bonus)!");
+  }
+}
+
 function openDialog(title, text, actions = []) {
   dialogOpen = true;
   clickTarget = null;
+  pendingInteractTarget = null;
   moveMarker.visible = false;
   document.getElementById("dialogTitle").textContent = title;
   document.getElementById("dialogText").textContent = text;
@@ -733,6 +892,8 @@ function updateHUD() {
   if (avg > 75) { badge.textContent = "✨ Inspired"; badge.style.background = "#e7f4ea"; badge.style.color = "#3d754e"; }
   else if (avg > 45) { badge.textContent = "😊 Focused"; badge.style.background = "#fbf3e4"; badge.style.color = "#8c6936"; }
   else { badge.textContent = "🥱 Exhausted"; badge.style.background = "#fae6e6"; badge.style.color = "#a33b3b"; }
+
+  checkMilestones();
 }
 
 function showBubble(emp, text, duration = 3.5) {
@@ -755,14 +916,14 @@ function interact(target) {
       `Personality: ${emp.trait}\n\n"Hi! I was just reviewing our latest collection ideas. What's on your mind?"`, [
         {
           label: "💬 Catch up & Chat (+Social)", run: () => {
-            state.social = Math.min(100, state.social + 20);
+            state.social = Math.min(100, state.social + 22);
             updateHUD(); closeDialog();
             showBubble(emp, "✨ Love working here!");
             showToast(`You had a great chat with ${emp.name}. Social need restored!`);
           }
         },
         {
-          label: "🌟 Compliment Outfit & Work (+3 Rep)", run: () => {
+          label: "🌟 Compliment Work (+3 Rep)", run: () => {
             state.rep = Math.min(100, state.rep + 3);
             state.social = Math.min(100, state.social + 10);
             updateHUD(); closeDialog();
@@ -779,7 +940,7 @@ function interact(target) {
         {
           label: "Drink Iced Vanilla Latte (+35 Energy)", run: () => {
             state.energy = Math.min(100, state.energy + 35);
-            state.focus = Math.min(100, state.focus + 10);
+            state.focus = Math.min(100, state.focus + 12);
             updateHUD(); closeDialog();
             showToast("Delicious! Energy and Focus boosted.");
           }
@@ -791,9 +952,9 @@ function interact(target) {
     openDialog("Blush Velvet Lounge 🛋️",
       "Sink into the plush sofa for a quick power recharge.", [
         {
-          label: "Relax & Unwind (+25 Energy, +20 Focus)", run: () => {
+          label: "Relax & Unwind (+25 Energy, +25 Focus)", run: () => {
             state.energy = Math.min(100, state.energy + 25);
-            state.focus = Math.min(100, state.focus + 20);
+            state.focus = Math.min(100, state.focus + 25);
             updateHUD(); closeDialog();
             showToast("You feel refreshed and ready to lead.");
           }
@@ -827,8 +988,8 @@ function interact(target) {
         {
           label: "End Business Day & Collect Sales", run: () => {
             const moodBonus = state.energy > 50 && state.focus > 50 ? 1.25 : 0.85;
-            const unitsSold = Math.min(state.inventory, Math.floor((12 + state.rep * 0.45 + state.employees.length * 6) * moodBonus));
-            const revenue = unitsSold * 160;
+            const unitsSold = Math.min(state.inventory, Math.floor((14 + state.rep * 0.5 + state.employees.length * 7) * moodBonus));
+            const revenue = unitsSold * 175;
             const payroll = state.employees.length * 750;
             const net = revenue - payroll;
             state.inventory -= unitsSold;
@@ -869,7 +1030,6 @@ function interact(target) {
 
 function isBlocked(x, z) {
   if (x < -11.5 || x > 11.5 || z < -11.5 || z > 11.5) return true;
-  // Glass partition wall with doorway gap between z = -4.25 and z = 13
   if (Math.abs(x - (-0.5)) < 0.45 && z < -4.25) return true;
   for (const c of colliders) {
     if (x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ) return true;
@@ -890,30 +1050,47 @@ function animateCharacter(character, isMoving, time) {
     d.armL.rotation.x *= 0.8;
     d.armR.rotation.x *= 0.8;
   }
-  if (d.plumbob) {
-    d.plumbob.rotation.y = time * 1.8;
-    d.plumbob.position.y = 2.68 + Math.sin(time * 3) * 0.05;
+  if (d.jewel) {
+    d.jewel.rotation.y = time * 2.0;
+    d.jewel.position.y = 2.65 + Math.sin(time * 3.2) * 0.05;
   }
 }
 
 function updatePlayer(delta, time) {
-  let dx = 0, dz = 0;
-  if (keys.KeyW || keys.ArrowUp) dz -= 1;
-  if (keys.KeyS || keys.ArrowDown) dz += 1;
-  if (keys.KeyA || keys.ArrowLeft) dx -= 1;
-  if (keys.KeyD || keys.ArrowRight) dx += 1;
+  if (keys.KeyQ) camAngle += 1.6 * delta;
+  if (keys.KeyR) camAngle -= 1.6 * delta;
 
-  if (dx !== 0 || dz !== 0) {
+  let inputX = 0, inputZ = 0;
+  if (keys.KeyW || keys.ArrowUp) inputZ -= 1;
+  if (keys.KeyS || keys.ArrowDown) inputZ += 1;
+  if (keys.KeyA || keys.ArrowLeft) inputX -= 1;
+  if (keys.KeyD || keys.ArrowRight) inputX += 1;
+
+  let dx = 0, dz = 0;
+  if (inputX !== 0 || inputZ !== 0) {
     clickTarget = null;
+    pendingInteractTarget = null;
     moveMarker.visible = false;
+    // Rotate WASD movement relative to camera angle
+    dx = inputX * Math.cos(camAngle) + inputZ * Math.sin(camAngle);
+    dz = -inputX * Math.sin(camAngle) + inputZ * Math.cos(camAngle);
   } else if (clickTarget) {
+    // Keep updating target position if clicking a moving employee
+    if (pendingInteractTarget && pendingInteractTarget.object) {
+      clickTarget.copy(pendingInteractTarget.object.position);
+      moveMarker.position.set(clickTarget.x, 0.02, clickTarget.z);
+    }
     const dist = player.position.distanceTo(clickTarget);
-    if (dist > 0.18) {
+    const stopDist = pendingInteractTarget ? 1.85 : 0.18;
+    if (dist > stopDist) {
       dx = clickTarget.x - player.position.x;
       dz = clickTarget.z - player.position.z;
     } else {
+      const toInteract = pendingInteractTarget;
       clickTarget = null;
+      pendingInteractTarget = null;
       moveMarker.visible = false;
+      if (toInteract) interact(toInteract);
     }
   }
 
@@ -921,8 +1098,8 @@ function updatePlayer(delta, time) {
   const walking = len > 0;
   if (walking) {
     dx /= len; dz /= len;
-    const nextX = player.position.x + dx * 4.4 * delta;
-    const nextZ = player.position.z + dz * 4.4 * delta;
+    const nextX = player.position.x + dx * 4.5 * delta;
+    const nextZ = player.position.z + dz * 4.5 * delta;
     if (!isBlocked(nextX, player.position.z)) player.position.x = nextX;
     if (!isBlocked(player.position.x, nextZ)) player.position.z = nextZ;
     player.rotation.y = Math.atan2(dx, dz);
@@ -930,15 +1107,20 @@ function updatePlayer(delta, time) {
 
   animateCharacter(player, walking, time);
 
-  // Subtle Sims need decay over time
+  // Subtle Sims need decay
   state.energy = Math.max(5, state.energy - delta * 0.35);
   state.social = Math.max(5, state.social - delta * 0.25);
   state.focus = Math.max(5, state.focus - delta * 0.3);
   if (Math.random() < 0.05) updateHUD();
 
-  const desired = new THREE.Vector3(player.position.x, player.position.y + 7.2, player.position.z + 10.2);
-  camera.position.lerp(desired, 0.08);
-  camera.lookAt(player.position.x, 1.1, player.position.z - 1);
+  // Orbit Camera Follow
+  const desired = new THREE.Vector3(
+    player.position.x + Math.sin(camAngle) * camZoom,
+    player.position.y + camZoom * 0.72,
+    player.position.z + Math.cos(camAngle) * camZoom
+  );
+  camera.position.lerp(desired, 0.1);
+  camera.lookAt(player.position.x, 1.15, player.position.z);
 }
 
 const chatPhrases = ["☕ Need iced coffee!", "📈 Sales look amazing!", "👗 Loving this palette!", "✨ Big pitch today!"];
@@ -972,7 +1154,6 @@ function updateEmployees(delta, time) {
       }
     }
 
-    // Update 3D bubble screen position
     if (emp.bubbleTimer > 0) {
       emp.bubbleTimer -= delta;
       const headPos = emp.mesh.position.clone().add(new THREE.Vector3(0, 2.55, 0));
@@ -995,7 +1176,7 @@ function updateNearby() {
   const prompt = document.getElementById("prompt");
   if (nearby) {
     prompt.style.display = "block";
-    prompt.textContent = "Press E to interact with " + nearby.name;
+    prompt.textContent = "Press E (or click) to interact with " + nearby.name;
   } else {
     prompt.style.display = "none";
   }
@@ -1019,7 +1200,6 @@ function loop() {
   const time = clock.elapsedTime;
 
   if (!gameStarted) {
-    // Rotate CEO smoothly on Create-A-Sim screen
     player.rotation.y = Math.sin(time * 0.8) * 0.6;
     animateCharacter(player, false, time);
     camera.position.lerp(new THREE.Vector3(1.5, 1.85, 10.6), 0.1);
