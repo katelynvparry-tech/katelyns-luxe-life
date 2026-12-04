@@ -1,150 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Finance Solver – CampusKit</title>
-  <style>
-    * {box-sizing: border-box;}
-    body {font-family:'Georgia',serif;margin:0;background:#ffeef8;color:#ff6bc1;text-align:center;}
-    header {background:#ff69b4;color:white;padding:30px;font-size:2.1em;font-weight:bold;}
-    .card {background:white;border-radius:20px;padding:28px;margin:25px auto;max-width:620px;box-shadow:0 10px 30px rgba(255,105,180,0.3);}
-    .search-bar {padding:14px;margin:10px 0 20px;width:100%;border-radius:30px;border:2px solid #ffb6c1;font-size:16px;background:#fff0f5;color:#ff1493;}
-    .eq-section-title {color:#ff1493;border-bottom:2px dashed #ffb6c1;padding-bottom:6px;margin-top:32px;font-size:1.3em;}
-    .eq-box {background:#fff0f5;border-left:5px solid #ff1493;border-radius:16px;padding:18px;margin:16px 0;text-align:left;color:#880e4f;}
-    .eq-title {font-weight:bold;color:#ff1493;font-size:1.15em;margin-bottom:4px;}
-    .eq-formula {font-family:sans-serif;font-size:0.88em;color:#ad1457;margin-bottom:12px;}
-    .input-grid {display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:10px;margin-bottom:10px;}
-    .input-group label {display:block;font-family:sans-serif;font-size:0.78em;font-weight:600;color:#c2185b;margin-bottom:4px;}
-    .input-group input {width:100%;padding:10px 12px;border-radius:12px;border:1px solid #ffb6c1;background:white;color:#880e4f;font-size:15px;}
-    .result-box {background:white;border-radius:12px;padding:10px 14px;font-family:sans-serif;font-weight:bold;color:#ff1493;font-size:1em;border:1px dashed #ff69b4;margin-top:6px;}
-    footer {padding:30px;color:#ff8ccd;font-size:0.9em;}
-    a {color:#ff1493;text-decoration:underline;font-weight:bold;}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusKit | Interactive Finance Equations</title>
+<style>
+:root{--cream:#fffaf5;--paper:#fff;--rose:#c9829f;--deep:#98536f;--pale:#f8e8ee;--ink:#55434b;--muted:#806d75;--line:#ead8df;--gold:#b99758}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Georgia,serif}
+header{text-align:center;padding:28px 16px;background:linear-gradient(120deg,#c9829f,#b77991);color:white}
+header h1{font-size:clamp(25px,5vw,36px);margin:5px 0}
+header p{margin:0}
+main{max-width:1050px;margin:auto;padding:22px 15px 45px}
+.intro,.eq-box{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:0 9px 25px rgba(112,73,91,.07)}
+.intro{padding:20px;text-align:center;margin-bottom:22px}
+.intro h2{color:var(--deep);margin:0 0 8px}
+.intro p{color:var(--muted);line-height:1.55;margin:0}
+.search{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:28px;font-size:16px;margin:18px 0;background:white;color:var(--ink)}
+.section-title{color:var(--deep);font-size:21px;border-bottom:1px solid var(--line);padding-bottom:9px;margin:30px 0 14px}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
+.eq-box{padding:18px}
+.eq-title{font-size:17px;font-weight:bold;color:var(--deep);margin-bottom:5px}
+.eq-formula{font:12px/1.5 Arial,sans-serif;color:var(--muted);background:#fcf5f7;padding:9px 11px;border-radius:9px;margin:8px 0 12px}
+.input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+label{display:block;font:600 12px Arial,sans-serif;color:var(--muted);margin:8px 0 4px}
+input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;font-size:15px;color:var(--ink);background:#fffdfd}
+input:focus{outline:2px solid #e7bdcd;border-color:var(--rose)}
+.result-box{margin-top:12px;padding:11px 13px;border-radius:10px;background:var(--pale);color:var(--deep);font:600 13px/1.55 Arial,sans-serif;min-height:42px}
+.note{font:12px/1.5 Arial,sans-serif;color:var(--muted);margin-top:8px}
+.empty{display:none;text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;padding:25px;background:#f4e5eb;color:var(--muted);font-size:13px}
+a{color:var(--deep);font-weight:bold}
+@media(max-width:500px){main{padding:16px 11px 35px}.eq-box{padding:15px}}
+</style>
 </head>
 <body>
-  <header>Interactive Finance Solver 💖</header>
+<header>
+  <div style="font:11px Arial,sans-serif;letter-spacing:2px">CAMPUSKIT · BUSINESS & FINANCE</div>
+  <h1>Interactive Finance Equations ♡</h1>
+  <p>Enter your numbers and calculate as you go</p>
+</header>
 
-  <div class="card">
-    <p>Type any formula name to filter, then plug in your numbers to solve automatically:</p>
-    <input type="text" id="eqSearch" class="search-bar" onkeyup="filterEquations()" placeholder="Search calculator (e.g., DuPont, Bond, NPV, Quick Ratio)...">
+<main>
+<div class="intro">
+  <h2>Your Finance Formula Center</h2>
+  <p>Search for a formula, enter the requested values, and the calculator will update automatically. Ratios are shown as multiples or percentages where appropriate.</p>
+</div>
 
-    <!-- 1. FINANCIAL STATEMENTS & TAXES -->
-    <h3 class="eq-section-title">1. Financial Statements & Taxes</h3>
+<input class="search" id="eqSearch" type="search" placeholder="Search formulas (e.g. DuPont, Bond, NPV, Quick Ratio)..." oninput="filterEquations()" aria-label="Search finance equations">
 
-    <div class="eq-box">
-      <div class="eq-title">Net Working Capital (NWC)</div>
-      <div class="eq-formula">NWC = Current Assets (CA) - Current Liabilities (CL)</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Current Assets ($)</label><input type="number" id="nwc_ca" oninput="calcNWC()" placeholder="0"></div>
-        <div class="input-group"><label>Current Liabilities ($)</label><input type="number" id="nwc_cl" oninput="calcNWC()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_nwc">NWC = —</div>
-    </div>
+<h2 class="section-title">1. Financial Statements & Taxes</h2>
+<div class="eq-grid">
 
-    <div class="eq-box">
-      <div class="eq-title">Income Statement (EBIT, EBT & Net Income)</div>
-      <div class="eq-formula">EBIT = Sales - Costs - Depr | EBT = EBIT - Interest | NI = EBT x (1 - Tax%)</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Sales ($)</label><input type="number" id="is_sales" oninput="calcIS()" placeholder="0"></div>
-        <div class="input-group"><label>COGS & OpEx ($)</label><input type="number" id="is_costs" oninput="calcIS()" placeholder="0"></div>
-        <div class="input-group"><label>Depreciation ($)</label><input type="number" id="is_dep" oninput="calcIS()" placeholder="0"></div>
-        <div class="input-group"><label>Interest ($)</label><input type="number" id="is_int" oninput="calcIS()" placeholder="0"></div>
-        <div class="input-group"><label>Tax Rate (%)</label><input type="number" id="is_tax" oninput="calcIS()" placeholder="21"></div>
-      </div>
-      <div class="result-box" id="res_is">EBIT = — | EBT = — | Net Income = —</div>
-    </div>
+<div class="eq-box">
+  <div class="eq-title">Net Working Capital (NWC)</div>
+  <div class="eq-formula">NWC = Current Assets (CA) − Current Liabilities (CL)</div>
+  <div class="input-grid">
+    <div><label for="nwc_ca">Current Assets ($)</label><input id="nwc_ca" type="number" oninput="calcNWC()"></div>
+    <div><label for="nwc_cl">Current Liabilities ($)</label><input id="nwc_cl" type="number" oninput="calcNWC()"></div>
+  </div>
+  <div class="result-box" id="res_nwc">NWC = —</div>
+</div>
 
-    <div class="eq-box">
-      <div class="eq-title">Transfer to Retained Earnings</div>
-      <div class="eq-formula">Transfer to RE = Net Income - Dividends</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Net Income ($)</label><input type="number" id="re_ni" oninput="calcRE()" placeholder="0"></div>
-        <div class="input-group"><label>Dividends Paid ($)</label><input type="number" id="re_div" oninput="calcRE()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_re">Addition to RE = —</div>
-    </div>
+<div class="eq-box">
+  <div class="eq-title">Income Statement (EBIT, EBT & Net Income)</div>
+  <div class="eq-formula">EBIT = Sales − Costs − Depreciation; EBT = EBIT − Interest; NI = EBT × (1 − Tax rate)</div>
+  <div class="input-grid">
+    <div><label for="is_sales">Sales ($)</label><input id="is_sales" type="number" oninput="calcIS()"></div>
+    <div><label for="is_costs">COGS & OpEx ($)</label><input id="is_costs" type="number" oninput="calcIS()"></div>
+    <div><label for="is_dep">Depreciation ($)</label><input id="is_dep" type="number" oninput="calcIS()"></div>
+    <div><label for="is_int">Interest ($)</label><input id="is_int" type="number" oninput="calcIS()"></div>
+    <div><label for="is_tax">Tax Rate (%)</label><input id="is_tax" type="number" value="21" oninput="calcIS()"></div>
+  </div>
+  <div class="result-box" id="res_is">EBIT = — | EBT = — | Net Income = —</div>
+  <div class="note">Tax rate is entered as a percentage, such as 21 for 21%.</div>
+</div>
 
-    <!-- 2. LIQUIDITY & TURNOVER RATIOS -->
-    <h3 class="eq-section-title">2. Liquidity & Turnover Ratios</h3>
+<div class="eq-box">
+  <div class="eq-title">Transfer to Retained Earnings</div>
+  <div class="eq-formula">Addition to Retained Earnings = Net Income − Dividends</div>
+  <div class="input-grid">
+    <div><label for="re_ni">Net Income ($)</label><input id="re_ni" type="number" oninput="calcRE()"></div>
+    <div><label for="re_div">Dividends Paid ($)</label><input id="re_div" type="number" oninput="calcRE()"></div>
+  </div>
+  <div class="result-box" id="res_re">Addition to RE = —</div>
+</div>
 
-    <div class="eq-box">
-      <div class="eq-title">Current Ratio & Quick Ratio</div>
-      <div class="eq-formula">CR = CA / CL &nbsp;|&nbsp; QR = (CA - Inventory - Prepaid) / CL</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Current Assets ($)</label><input type="number" id="liq_ca" oninput="calcLiq()" placeholder="0"></div>
-        <div class="input-group"><label>Inventory ($)</label><input type="number" id="liq_inv" oninput="calcLiq()" placeholder="0"></div>
-        <div class="input-group"><label>Prepaid Exp ($)</label><input type="number" id="liq_pre" oninput="calcLiq()" placeholder="0"></div>
-        <div class="input-group"><label>Current Liab ($)</label><input type="number" id="liq_cl" oninput="calcLiq()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_liq">Current Ratio = — | Quick Ratio = —</div>
-    </div>
+</div>
 
-    <div class="eq-box">
-      <div class="eq-title">Accounts Receivable Turnover & Collection Period</div>
-      <div class="eq-formula">ART = Credit Sales / AR &nbsp;|&nbsp; ACP = 365 / ART</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Credit Sales ($)</label><input type="number" id="ar_sales" oninput="calcAR()" placeholder="0"></div>
-        <div class="input-group"><label>Accounts Rec ($)</label><input type="number" id="ar_bal" oninput="calcAR()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_ar">AR Turnover = — | Avg Collection Period = — days</div>
-    </div>
+<h2 class="section-title">2. Liquidity & Turnover Ratios</h2>
+<div class="eq-grid">
 
-    <div class="eq-box">
-      <div class="eq-title">Inventory Turnover & Days' Sales in Inventory</div>
-      <div class="eq-formula">ITR = Sales / Inventory &nbsp;|&nbsp; Days = 365 / ITR</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Sales (or COGS) ($)</label><input type="number" id="inv_sales" oninput="calcInv()" placeholder="0"></div>
-        <div class="input-group"><label>Inventory ($)</label><input type="number" id="inv_bal" oninput="calcInv()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_inv">Inventory Turnover = — | Days in Inventory = — days</div>
-    </div>
+<div class="eq-box">
+  <div class="eq-title">Current Ratio & Quick Ratio</div>
+  <div class="eq-formula">Current Ratio = CA ÷ CL; Quick Ratio = (CA − Inventory − Prepaid) ÷ CL</div>
+  <div class="input-grid">
+    <div><label for="liq_ca">Current Assets ($)</label><input id="liq_ca" type="number" oninput="calcLiq()"></div>
+    <div><label for="liq_inv">Inventory ($)</label><input id="liq_inv" type="number" oninput="calcLiq()"></div>
+    <div><label for="liq_pre">Prepaid Expenses ($)</label><input id="liq_pre" type="number" oninput="calcLiq()"></div>
+    <div><label for="liq_cl">Current Liabilities ($)</label><input id="liq_cl" type="number" oninput="calcLiq()"></div>
+  </div>
+  <div class="result-box" id="res_liq">Current Ratio = — | Quick Ratio = —</div>
+</div>
 
-    <div class="eq-box">
-      <div class="eq-title">Total Assets Turnover (TAT)</div>
-      <div class="eq-formula">TAT = Sales / Total Assets</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Sales ($)</label><input type="number" id="tat_sales" oninput="calcTAT()" placeholder="0"></div>
-        <div class="input-group"><label>Total Assets ($)</label><input type="number" id="tat_ta" oninput="calcTAT()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_tat">Total Assets Turnover = —</div>
-    </div>
+<div class="eq-box">
+  <div class="eq-title">Accounts Receivable Turnover & Collection Period</div>
+  <div class="eq-formula">ART = Credit Sales ÷ Accounts Receivable; ACP = 365 ÷ ART</div>
+  <div class="input-grid">
+    <div><label for="ar_sales">Credit Sales ($)</label><input id="ar_sales" type="number" oninput="calcAR()"></div>
+    <div><label for="ar_bal">Accounts Receivable ($)</label><input id="ar_bal" type="number" oninput="calcAR()"></div>
+  </div>
+  <div class="result-box" id="res_ar">AR Turnover = — | Average Collection Period = — days</div>
+</div>
 
-    <!-- 3. DEBT, PROFITABILITY & DUPONT -->
-    <h3 class="eq-section-title">3. Debt, Profitability & DuPont</h3>
+<div class="eq-box">
+  <div class="eq-title">Inventory Turnover & Days' Sales in Inventory</div>
+  <div class="eq-formula">Inventory Turnover = COGS ÷ Inventory; Days = 365 ÷ Turnover</div>
+  <div class="input-grid">
+    <div><label for="inv_sales">Sales / COGS ($)</label><input id="inv_sales" type="number" oninput="calcInv()"></div>
+    <div><label for="inv_bal">Inventory ($)</label><input id="inv_bal" type="number" oninput="calcInv()"></div>
+  </div>
+  <div class="result-box" id="res_inv">Inventory Turnover = — | Days in Inventory = — days</div>
+  <div class="note">Use COGS when your course formula specifies cost of goods sold.</div>
+</div>
 
-    <div class="eq-box">
-      <div class="eq-title">Debt Ratio, Debt-Equity & Equity Multiplier</div>
-      <div class="eq-formula">DR = Debt / TA &nbsp;|&nbsp; D/E = Debt / Equity &nbsp;|&nbsp; EM = TA / Equity</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Total Debt ($)</label><input type="number" id="lev_debt" oninput="calcLev()" placeholder="0"></div>
-        <div class="input-group"><label>Total Equity ($)</label><input type="number" id="lev_eq" oninput="calcLev()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_lev">Debt Ratio = — | D/E = — | Equity Multiplier = —</div>
-    </div>
+<div class="eq-box">
+  <div class="eq-title">Total Assets Turnover (TAT)</div>
+  <div class="eq-formula">TAT = Sales ÷ Total Assets</div>
+  <div class="input-grid">
+    <div><label for="tat_sales">Sales ($)</label><input id="tat_sales" type="number" oninput="calcTAT()"></div>
+    <div><label for="tat_ta">Total Assets ($)</label><input id="tat_ta" type="number" oninput="calcTAT()"></div>
+  </div>
+  <div class="result-box" id="res_tat">Total Assets Turnover = —</div>
+</div>
 
-    <div class="eq-box">
-      <div class="eq-title">Profit Margin, ROA & ROE</div>
-      <div class="eq-formula">NPM = NI / Sales &nbsp;|&nbsp; ROA = NI / TA &nbsp;|&nbsp; ROE = NI / Equity</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Net Income ($)</label><input type="number" id="prof_ni" oninput="calcProf()" placeholder="0"></div>
-        <div class="input-group"><label>Sales ($)</label><input type="number" id="prof_sales" oninput="calcProf()" placeholder="0"></div>
-        <div class="input-group"><label>Total Assets ($)</label><input type="number" id="prof_ta" oninput="calcProf()" placeholder="0"></div>
-        <div class="input-group"><label>Total Equity ($)</label><input type="number" id="prof_eq" oninput="calcProf()" placeholder="0"></div>
-      </div>
-      <div class="result-box" id="res_prof">NPM = — | ROA = — | ROE = —</div>
-    </div>
+</div>
 
-    <div class="eq-box">
-      <div class="eq-title">DuPont Identity (ROE)</div>
-      <div class="eq-formula">ROE = Net Profit Margin (%) x Total Asset Turnover x Equity Multiplier</div>
-      <div class="input-grid">
-        <div class="input-group"><label>Profit Margin (%)</label><input type="number" id="dup_npm" oninput="calcDupont()" placeholder="e.g. 10"></div>
-        <div class="input-group"><label>Asset Turnover</label><input type="number" id="dup_tat" oninput="calcDupont()" placeholder="e.g. 1.5"></div>
-        <div class="input-group"><label>Equity Multiplier</label><input type="number" id="dup_em" oninput="calcDupont()" placeholder="e.g. 2.0"></div>
-      </div>
-      <div class="result-box" id="res_dup">DuPont ROE = —</div>
-    </div>
+<h2 class="section-title">3. Debt, Profitability & DuPont</h2>
+<div class="eq-grid">
 
-    <div class="eq-box">
-      <div class="eq-title">Market Value Ratios (EPS, P/E & Market-to-Book)</div>
+<div class="eq-box">
+  <div class="eq-title">Debt Ratio, Debt-Equity & Equity Multiplier</div>
+  <div class="eq-formula">Debt Ratio = Debt ÷ Total Assets; D/E = Debt ÷ Equity; EM = Total Assets ÷ Equity</div>
+  <div class="input-grid">
+    <div><label for="lev_debt">Total Debt ($)</label><input id="lev_debt" type="number" oninput="calcLev()"></div>
+    <div><label for="lev_eq">Total Equity ($)</label><input id="lev_eq" type="number" oninput="calcLev()"></div>
+  </div>
+  <div class="result-box" id="res_lev">Debt Ratio = — | D/E = — | Equity Multiplier = —</div>
+</div>
+
+<div class="eq-box">
+  <div class="eq-title">Profit Margin, ROA & ROE</div>
+  <div class="eq-formula">NPM = NI ÷ Sales; ROA = NI ÷ Total Assets; ROE = NI ÷ Equity</div>
+  <div class="input-grid">
+    <div><label for="prof_ni">Net Income ($)</label><input id="prof_ni" type="number" oninput="calcProf()"></div>
+    <div><label for="prof_sales">Sales ($)</label><input id="prof_sales" type="number" oninput="calcProf()"></div>
+    <div><label for="prof_ta">Total Assets ($)</label><input id="prof_ta" type="number" oninput="calcProf()"></div>
+    <div><label for="prof_eq">Total Equity ($)</label><input id="prof_eq" type="number" oninput="calcProf()"></div>
+  </div>
+  <div class="result-box" id="res_prof">NPM = — | ROA = — | ROE = —</div>
+</div>
+
+<div class="eq-box">
+  <div class="eq-title">DuPont Identity (ROE)</div>
+  <div class="eq-formula">ROE = Net Profit Margin × Total Asset Turnover × Equity Multiplier</div>
+  <div class="input-grid">
+    <div><label for="dup_npm">Profit Margin (%)</label><input id="dup_npm" type="number" oninput="calcDupont()"></div>
+    <div><label for="dup_tat">Asset Turnover</label><input id="dup_tat" type="number" oninput="calcDupont()"></div>
+    <div><label for="dup_em">Equity Multiplier</label><input id="dup_em" type="number" oninput="calcDupont()"></div>
+  </div>
+  <div class="result-box" id="res_dup">DuPont ROE = —</div>
+  <div class="note">Enter profit margin as a percentage, such as 10 for 10%.</div>
+</div>
+
+</div>
+
+<h2 class="section-title">4. Market Value Ratios</h2>
+<div class="eq-grid">
+
+<div class="eq-box">
+  <div class="eq-title">Earnings Per Share (EPS)</div>
+  <div class="eq-formula">EPS = (Net Income − Preferred Dividends) ÷ Average Common Shares Outstanding</div>
+  <div class="input-grid">
+    <div><label for="eps_ni">Net Income ($)</label><input id="eps_ni" type="number" oninput="calcEPS()"></div>
+    <div><label for="eps_pd">Preferred Dividends ($)</label><input id="eps_pd" type="number" oninput="calcEPS()"></div>
+    <div><label for="eps_shares">Average Common Shares</label><input id="eps_shares" type="number" oninput="calcEPS()"></div>
+  </div>
+  <div class="result-box" id="res_eps">EPS = —</div>
+</div>
+
+<div class="eq-box">
+  <div class="eq-title">Price-to-Earnings (P/E) Ratio</div>
+  <div class="eq-formula">P/E = Market Price per Share ÷ Earnings per Share</div>
+  <div class="input-grid">
+    <div><label for="pe_price">Market Price per Share ($)</label><input id="pe_price" type="number" oninput="calcPE()"></div>
+    <div><label for="pe_eps">EPS ($)</label><input id="pe_eps" type="number" oninput="calcPE()"></div>
+  </div>
+  <div class="result-box" id="res_pe">P/E Ratio = —</div>
+</div>
+
+<div class="eq-box">
+  <div class="eq-title">Market-to-Book Ratio</div>
+  <div class="eq-formula">Market-to-Book = Market Price per Share ÷ Book Value per Share</div>
+  <div class="input-grid">
+    <div><label for="mb_price">Market Price per Share ($)</label><input id="mb_price" type="number" oninput="calcMB()"></div>
+    <div><label for="mb_book">Book Value per Share ($)</label><input id="mb_book" type="number" oninput="calcMB()"></div>
+  </div>
+  <div class="result-box" id="res_mb">Market-to-Book = —</div>
+</div>
+
+</div>
+
+<div class="intro" style="margin-top:24px">
+  <strong>Study note:</strong> This page preserves the calculator topics visible in the uploaded file. The Market Value Ratios section was cut off in that upload, so its three calculators above are completed using the standard EPS, P/E, and Market-to-Book formulas. If your class notes use a different version, follow your instructor's formula.
+</div>
+</main>
+
+<footer>
+  <a href="katelyn_app.html">← Back to CampusKit</a>
+  <p>CampusKit · Katelyn's Luxe Life ♡</p>
+</footer>
+
+<script>
+const v=id=>{const n=parseFloat(document.getElementById(id).value);return Number.isFinite(n)?n:0};
+const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ratio=(a,b)=>b===0?'Undefined (denominator is 0)':(a/b).toFixed(2);
+const pct=(a,b)=>b===0?'Undefined (denominator is 0)':(a/b*100).toFixed(2)+'%';
+const out=(id,s)=>document.getElementById(id).textContent=s;
+
+function calcNWC(){out('res_nwc','NWC = $'+fmt(v('nwc_ca')-v('nwc_cl')))}
+function calcIS(){
+  const ebit=v('is_sales')-v('is_costs')-v('is_dep');
+  const ebt=ebit-v('is_int');
+  const ni=ebt*(1-v('is_tax')/100);
+  out('res_is','EBIT = $'+fmt(ebit)+' | EBT = $'+fmt(ebt)+' | Net Income = $'+fmt(ni));
+}
+function calcRE(){out('res_re','Addition to Retained Earnings = $'+fmt(v('re_ni')-v('re_div')))}
+function calcLiq(){
+  const ca=v('liq_ca'),cl=v('liq_cl');
+  out('res_liq','Current Ratio = '+ratio(ca,cl)+' | Quick Ratio = '+ratio(ca-v('liq_inv')-v('liq_pre'),cl));
+}
+function calcAR(){
+  const t=v('ar_sales')/v('ar_bal');
+  out('res_ar','AR Turnover = '+ratio(v('ar_sales'),v('ar_bal'))+' times | Average Collection Period = '+(v('ar_sales')===0||v('ar_bal')===0?'—':(365/t).toFixed(1)+' days'));
+}
+function calcInv(){
+  const s=v('inv_sales'),b=v('inv_bal'),t=s/b;
+  out('res_inv','Inventory Turnover = '+ratio(s,b)+' times | Days in Inventory = '+(s===0||b===0?'—':(365/t).toFixed(1)+' days'));
+}
+function calcTAT(){out('res_tat','Total Assets Turnover = '+ratio(v('tat_sales'),v('tat_ta'))+' times')}
+function calcLev(){
+  const d=v('lev_debt'),e=v('lev_eq'),ta=d+e;
+  out('res_lev','Debt Ratio = '+pct(d,ta)+' | Debt-to-Equity = '+ratio(d,e)+' | Equity Multiplier = '+ratio(ta,e));
+}
+function calcProf(){
+  out('res_prof','NPM = '+pct(v('prof_ni'),v('prof_sales'))+' | ROA = '+pct(v('prof_ni'),v('prof_ta'))+' | ROE = '+pct(v('prof_ni'),v('prof_eq')));
+}
+function calcDupont(){
+  const r=v('dup_npm')/100*v('dup_tat')*v('dup_em');
+  out('res_dup','DuPont ROE = '+(r*100).toFixed(2)+'%');
+}
+function calcEPS(){
+  const shares=v('eps_shares');
+  out('res_eps','Earnings Per Share = '+(shares===0?'Undefined (shares are 0)':'$'+fmt((v('eps_ni')-v('eps_pd'))/shares)));
+}
+function calcPE(){out('res_pe','P/E Ratio = '+ratio(v('pe_price'),v('pe_eps'))+' times')}
+function calcMB(){out('res_mb','Market-to-Book Ratio = '+ratio(v('mb_price'),v('mb_book'))+' times')}
+
+function filterEquations(){
+  const q=document.getElementById('eqSearch').value.toLowerCase();
+  document.querySelectorAll('.eq-box').forEach(box=>{
+    box.style.display=box.textContent.toLowerCase().includes(q)?'':'none';
+  });
+  document.querySelectorAll('.section-title').forEach(h=>{
+    let n=h.nextElementSibling,visible=false;
+    while(n&&!n.classList.contains('section-title')&&!n.classList.contains('intro')){
+      if(n.classList.contains('eq-grid')&&[...n.querySelectorAll('.eq-box')].some(b=>b.style.display!=='none'))visible=true;
+      n=n.nextElementSibling;
+    }
+    h.style.display=visible?'':'none';
+  });
+}
+</script>
+</body>
+</html>
