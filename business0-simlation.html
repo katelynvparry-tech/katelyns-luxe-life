@@ -502,51 +502,41 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
 
   
   const hairGroup = new THREE.Group();
+
+  const hairGroup = new THREE.Group();
   headPivot.add(hairGroup);
 
-  // Smooth hair cap: sits on top of the head, away from the eyes.
+  // Hair cap sits on top of the head.
   const crown = sphere(0.245, hairMat, 0, 0.075, -0.045, hairGroup);
   crown.scale.set(1.02, 0.68, 0.90);
 
-  // Main hair volume stays behind the face.
-  const backHair = sphere(
-    0.22,
-    hairMat,
-    0,
-    -0.15,
-    -0.17,
-    hairGroup
-  );
-  backHair.scale.set(1.05, 1.45, 0.58);
+  // Main hair stays behind the face.
+  const backHair = sphere(0.22, hairMat, 0, -0.15, -0.17, hairGroup);
 
-  // Side locks sit beside the head, never across the eyes.
-  function sideLock(side, length = 0.75) {
+  // Side pieces are positioned toward the back, away from the eyes.
+  function sideLock(side, length) {
     const lock = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.065, length, 6, 12),
+      new THREE.CapsuleGeometry(0.045, length, 6, 12),
       hairMat
     );
 
-    lock.position.set(side * 0.205, -0.16, -0.075);
+    lock.position.set(side * 0.205, -0.16, -0.15);
     lock.rotation.z = side * -0.08;
-    lock.scale.set(0.85, 1, 0.75);
     lock.castShadow = true;
     hairGroup.add(lock);
   }
 
   if (hairStyle === "waves") {
-    // Long hair flowing down the back.
     backHair.scale.set(1.08, 1.75, 0.62);
     sideLock(-1, 0.95);
     sideLock(1, 0.95);
 
   } else if (hairStyle === "bob") {
-    // Short, rounded bob with a clear face.
     backHair.scale.set(1.12, 0.95, 0.68);
     sideLock(-1, 0.35);
     sideLock(1, 0.35);
 
   } else if (hairStyle === "bun") {
-    // Sleek pulled-back executive bun.
     backHair.scale.set(1.0, 1.0, 0.58);
 
     const bun = sphere(
@@ -557,39 +547,12 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
       -0.23,
       hairGroup
     );
+
     bun.scale.set(1.05, 0.95, 0.95);
   }
 
 
-  const crown = sphere(0.245, hairMat, 0, 0.06, -0.02, hairGroup);
-  crown.scale.set(1.02, 0.95, 1.02);
-
-  if (hairStyle === "waves") {
-    const wavePoints = [
-      new THREE.Vector2(0.18, -0.45),
-      new THREE.Vector2(0.28, -0.25),
-      new THREE.Vector2(0.25, 0.05),
-      new THREE.Vector2(0.00, 0.12)
-    ];
-    const waves = new THREE.Mesh(new THREE.LatheGeometry(wavePoints, 24, Math.PI * 0.65, Math.PI * 1.7), hairMat);
-    waves.position.set(0, 0.02, -0.03);
-    waves.castShadow = true;
-    hairGroup.add(waves);
-  } else if (hairStyle === "bob") {
-    const bobPoints = [
-      new THREE.Vector2(0.21, -0.18),
-      new THREE.Vector2(0.26, -0.02),
-      new THREE.Vector2(0.24, 0.12),
-      new THREE.Vector2(0.00, 0.16)
-    ];
-    const bob = new THREE.Mesh(new THREE.LatheGeometry(bobPoints, 24, Math.PI * 0.55, Math.PI * 1.9), hairMat);
-    bob.position.set(0, 0.02, -0.02);
-    hairGroup.add(bob);
-  } else if (hairStyle === "bun") {
-    const bun = sphere(0.135, hairMat, 0, 0.28, -0.09, hairGroup);
-    bun.scale.set(1.05, 0.9, 1.05);
-  }
-
+   
   function makeArm(side) {
     const armPivot = new THREE.Group();
     armPivot.position.set(side * 0.23, 1.48, 0);
