@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Empire | Business Simulation</title>
+<style>
+:root {
+  --rose:#c9829e;
+  --pink:#f4dce5;
+  --cream:#fffaf5;
+  --gold:#c5a15b;
+  --ink:#493b3e;
+  --muted:#89777b;
+  --line:#eadde0;
+  --green:#648b72;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:linear-gradient(135deg,#fffaf6,#f9edf1);
+  color:var(--ink);
+  font-family:Georgia,serif;
+}
+button,input {
+  font:inherit;
+}
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:13px;
+  padding:12px 17px;
+  background:var(--rose);
+  color:white;
+}
+button:hover {filter:brightness(.96)}
+button.secondary {
+  background:white;
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+button.gold {background:var(--gold)}
+.wrap {max-width:1200px;margin:auto;padding:22px}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:22px;
+}
+header h1 {margin:0;font-size:34px}
+small,.muted {
+  color:var(--muted);
+  font-family:Arial,sans-serif;
+  font-size:13px;
+}
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:22px;
+  box-shadow:0 12px 35px #6b4b5815;
+}
+h2 {margin-top:0}
+.hidden {display:none!important}
+.choice-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:13px;
+  margin:20px 0;
+}
+.choice {
+  background:white;
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:0;
+  overflow:hidden;
+  text-align:left;
+}
+.choice.selected {
+  outline:3px solid var(--rose);
+}
+.choice .art {
+  background:linear-gradient(135deg,#f8e6eb,#fff2df);
+  height:95px;
+  display:grid;
+  place-items:center;
+  font-size:45px;
+}
+.choice .description {padding:13px}
+.choice b {display:block;margin-bottom:6px}
+.field {margin:12px 0}
+.field label {
+  display:block;
+  font:12px Arial;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+input {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.mode {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:17px 0;
+}
+.mode button {
+  background:white;
+  color:var(--ink);
+  border:1px solid var(--line);
+  text-align:left;
+}
+.mode button.selected {border:2px solid var(--rose)}
+.mode strong {display:block;margin-bottom:7px}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:17px 0;
+}
+.stat {
+  background:white;
+  padding:15px;
+  border-radius:16px;
+  border:1px solid var(--line);
+}
+.stat span {
+  display:block;
+  color:var(--muted);
+  font:11px Arial;
+  text-transform:uppercase;
+}
+.stat b {font-size:23px;display:block;margin-top:8px}
+.layout {
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:16px;
+}
+.scene {
+  height:330px;
+  position:relative;
+  overflow:hidden;
+  border-radius:20px;
+  background:linear-gradient(#f5e2e5 0%,#fff0d9 65%,#d9c5b1 65%);
+  border:1px solid var(--line);
+}
+.window {
+  position:absolute;
+  top:30px;
+  left:8%;
+  right:8%;
+  height:150px;
+  border:10px solid white;
+  background:linear-gradient(135deg,#d8e8e7,#f7f0df);
+}
+.sun {
+  position:absolute;
+  right:15%;
+  top:45px;
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  background:#f7d58c;
+}
+.desk {
+  position:absolute;
+  left:10%;
+  right:10%;
+  bottom:70px;
+  height:50px;
+  background:#a77e65;
+  border-radius:10px;
+}
+.person {
+  position:absolute;
+  bottom:112px;
+  font-size:70px;
+}
+.ceo {left:24%}
+.staff {right:23%}
+.scene-label {
+  position:absolute;
+  bottom:12px;
+  left:15px;
+  background:#ffffffdd;
+  padding:8px 12px;
+  border-radius:20px;
+  font:11px Arial;
+}
+.tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:17px 0;
+}
+.tabs button {
+  background:white;
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+.tabs button.active {
+  background:var(--rose);
+  color:white;
+}
+.character {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  margin:10px 0;
+}
+.avatar {
+  font-size:38px;
+  background:#f9e9ed;
+  border-radius:12px;
+  padding:7px;
+}
+.character small {display:block;margin-top:5px}
+.log {
+  max-height:230px;
+  overflow:auto;
+  font:13px Arial;
+  line-height:1.5;
+}
+.log div {
+  padding:8px 0;
+  border-bottom:1px solid #f1e8e9;
+}
+.tiles {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.tile {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:15px;
+}
+.tile .emoji {font-size:30px}
+.tile p {
+  font:13px Arial;
+  color:var(--muted);
+  line-height:1.5;
+}
+footer {
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font:12px Arial;
+}
+@media(max-width:800px) {
+  .layout {grid-template-columns:1fr}
+  .stats {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:500px) {
+  .wrap {padding:12px}
+  .mode {grid-template-columns:1fr}
+  .tiles {grid-template-columns:1fr}
+  header h1 {font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <small>CAMPUSKIT PRESENTS</small>
+    <h1>✦ Luxe Empire</h1>
+    <small>Build your business. Create your empire.</small>
+  </div>
+  <button class="secondary" onclick="newGame()">＋ New Game</button>
+</header>
+
+<!-- NEW GAME SCREEN -->
+<section id="start" class="panel">
+  <h2>Welcome, future CEO! 💗</h2>
+  <p class="muted">Choose your company, create your character, and start building your business empire.</p>
+
+  <h3>Choose your starting business</h3>
+  <div class="choice-grid" id="choices"></div>
+
+  <div class="field">
+    <label>Company Name</label>
+    <input id="companyName" value="Luxe Empire">
+  </div>
+
+  <div class="field">
+    <label>CEO Name</label>
+    <input id="ceoName" value="Alex Morgan">
+  </div>
+
+  <div class="field">
+    <label>Create a custom business (optional)</label>
+    <input id="customBusiness" placeholder="Enter your own business idea">
+  </div>
+
+  <h3>Choose your game mode</h3>
+  <div class="mode">
+    <button id="careerBtn" class="selected" onclick="setMode('career')">
+      <strong>🌱 Career Mode</strong>
+      <span class="muted">Start small, earn money, and grow your company.</span>
+    </button>
+    <button id="sandboxBtn" onclick="setMode('sandbox')">
+      <strong>💎 Sandbox Mode</strong>
+      <span class="muted">Start with $1 million and build freely.</span>
+    </button>
+  </div>
+
+  <button onclick="startGame()">Open My Company →</button>
+</section>
+
+<!-- GAME SCREEN -->
+<section id="game" class="hidden">
+
+  <div class="gamehead">
+    <div>
+      <small id="modeLabel">CAREER MODE · DAY 1</small>
+      <h2 id="companyTitle">Luxe Empire</h2>
+      <span class="muted" id="businessType"></span>
+    </div>
+    <div>
+      <button class="secondary" onclick="showMeeting()">Boardroom Meeting</button>
+      <button class="gold" onclick="nextDay()">End Day →</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span>Cash Balance</span>
+      <b id="cash">$25,000</b>
+    </div>
+    <div class="stat">
+      <span>Today's Revenue</span>
+      <b id="revenue">$0</b>
+    </div>
+    <div class="stat">
+      <span>Company Value</span>
+      <b id="value">$25,000</b>
+    </div>
+    <div class="stat">
+      <span>Reputation</span>
+      <b id="rep">50/100</b>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="scene">
+        <div class="window"></div>
+        <div class="sun"></div>
+        <div class="person ceo" id="ceoAvatar">👩🏻‍💼</div>
+        <div class="person staff" id="staffAvatar">🧑🏽‍💼</div>
+        <div class="desk"></div>
+        <div class="scene-label" id="sceneName">YOUR HEADQUARTERS</div>
+      </div>
+
+      <div class="tabs">
+        <button class="active" onclick="tab('overview',this)">Overview</button>
+        <button onclick="tab('operations',this)">Operations</button>
+        <button onclick="tab('team',this)">Team</button>
+        <button onclick="tab('expansion',this)">Expansion</button>
+      </div>
+
+      <div id="tabContent"></div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>👥 Leadership Team</h3>
+        <div id="teamList"></div>
+        <button class="secondary" onclick="hire()">＋ Hire Employee · $2,000</button>
+      </div>
+
+      <div class="panel" style="margin-top:15px">
+        <h3>📋 Company Activity</h3>
+        <div class="log" id="activity"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Luxe Empire · Your business story starts here ♡</footer>
+</div>
+
+<script>
+const businesses = [
+  ['Luxury Fashion House','👗','Create collections and build a fashion label.'],
+  ['Beauty & Skincare','🧴','Develop products and build a beauty brand.'],
+  ['Restaurant Group','🍽️','Manage restaurants, menus, and employees.'],
+  ['Technology Startup','💻','Build products and grow a technology company.'],
+  ['Hotel & Hospitality','🏨','Manage hotels and guest experiences.'],
+  ['Real Estate','🏙️','Buy properties and build a real estate portfolio.'],
+  ['Marketing Agency','📸','Win clients and lead creative campaigns.'],
+  ['Garden & Lifestyle','🪴','Build a lifestyle brand with plants and décor.']
+];
+
+let selected = 0;
+let mode = 'career';
+let state = {};
+
+function renderChoices() {
+  document.getElementById('choices').innerHTML =
+    businesses.map((b,i) => `
+      <button class="choice ${i===selected?'selected':''}" onclick="selectBusiness(${i})">
+        <div class="art">${b[1]}</div>
+        <div class="description">
+          <b>${b[0]}</b>
+          <span class="muted">${b[2]}</span>
+        </div>
+      </button>
+    `).join('');
+}
+
+function selectBusiness(i) {
+  selected = i;
+  renderChoices();
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('careerBtn').classList.toggle('selected',m==='career');
+  document.getElementById('sandboxBtn').classList.toggle('selected',m==='sandbox');
+}
+
+function startGame() {
+  const custom = document.getElementById('customBusiness').value.trim();
+
+  state = {
+    name: document.getElementById('companyName').value.trim() || 'Luxe Empire',
+    ceo: document.getElementById('ceoName').value.trim() || 'Alex Morgan',
+    business: custom || businesses[selected][0],
+    emoji: businesses[selected][1],
+    mode,
+    day: 1,
+    cash: mode==='career' ? 25000 : 1000000,
+    revenue: 0,
+    value: mode==='career' ? 25000 : 1000000,
+    rep: 50,
+    inventory: 100,
+    marketing: 1000,
+    employees: [
+      {name:'Jordan Blake',role:'Operations Manager',emoji:'🧑🏽‍💼',salary:2000},
+      {name:'Taylor Reed',role:'Marketing Lead',emoji:'👩🏼‍💻',salary:1800}
+    ],
+    activity: []
+  };
+
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+
+  document.getElementById('companyTitle').textContent = state.name;
+  document.getElementById('businessType').textContent = state.business;
+  document.getElementById('staffAvatar').textContent = state.emoji;
+
+  log('Welcome, '+state.ceo+'! Your company is officially open.');
+  render();
+  tab('overview',document.querySelector('.tabs button'));
+  saveGame();
+}
+
+function newGame() {
+  if (!confirm('Start a new company? Your current game will be replaced.')) return;
+  localStorage.removeItem('luxeEmpireSave');
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('start').classList.remove('hidden');
+}
+
+function money(n) {
+  return '$'+Math.round(n).toLocaleString();
+}
+
+function log(message) {
+  state.activity.unshift('Day '+state.day+': '+message);
+  state.activity = state.activity.slice(0,30);
+  const el = document.getElementById('activity');
+  if (el) el.innerHTML = state.activity.map(x=>'<div>'+x+'</div>').join('');
+}
+
+function render() {
+  document.getElementById('modeLabel').textContent =
+    (state.mode==='career'?'CAREER MODE':'SANDBOX MODE')+' · DAY '+state.day;
+
+  document.getElementById('sceneName').textContent =
+    'HEADQUARTERS · DAY '+state.day;
+
+  document.getElementById('cash').textContent = money(state.cash);
+  document.getElementById('revenue').textContent = money(state.revenue);
+  document.getElementById('value').textContent = money(state.value);
+  document.getElementById('rep').textContent = state.rep+'/100';
+
+  document.getElementById('teamList').innerHTML =
+    state.employees.map(e=>`
+      <div class="character">
+        <div class="avatar">${e.emoji}</div>
+        <div><b>${e.name}</b>
+        <small>${e.role} · ${money(e.salary)}/day</small></div>
+      </div>
+    `).join('');
+
+  document.getElementById('activity').innerHTML =
+    state.activity.map(x=>'<div>'+x+'</div>').join('');
+}
+
+function tab(which,btn) {
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const c = document.getElementById('tabContent');
+
+  if (which==='overview') {
+    c.innerHTML = `
+      <h3>Good morning, ${state.ceo}! ✨</h3>
+      <p class="muted">Your company is ready for another day. Review your business and make your next big decision.</p>
+      <div class="tiles">
+        <div class="tile"><div class="emoji">📦</div><b>Inventory</b><p>${state.inventory} units available.</p></div>
+        <div class="tile"><div class="emoji">📣</div><b>Marketing</b><p>Budget: ${money(state.marketing)}</p></div>
+        <div class="tile"><div class="emoji">⭐</div><b>Reputation</b><p>${state.rep}/100</p></div>
+      </div>
+    `;
+  }
+
+  if (which==='operations') {
+    c.innerHTML = `
+      <h3>Daily Operations</h3>
+      <p class="muted">Choose how to invest in your business.</p>
+      <div class="tiles">
+        <div class="tile"><div class="emoji">📣</div><b>Marketing</b><p>Spend $1,000 on a campaign.</p><button onclick="investMarketing()">Launch</button></div>
+        <div class="tile"><div class="emoji">📦</div><b>Inventory</b><p>Buy 50 units for $2,500.</p><button onclick="restock()">Restock</button></div>
+        <div class="tile"><div class="emoji">💰</div><b>Pricing</b><p>Raise your prices.</p><button onclick="pricing()">Adjust</button></div>
+      </div>
+    `;
+  }
+
+  if (which==='team') {
+    c.innerHTML = `
+      <h3>Your People Make the Company</h3>
+      <p class="muted">Hire specialists as your company grows.</p>
+      <button onclick="hire()">＋ Hire Specialist · $2,000</button>
+      <p class="muted">Current employees: ${state.employees.length}</p>
+    `;
+  }
+
+  if (which==='expansion') {
+    c.innerHTML = `
+      <h3>Expand Your Empire</h3>
+      <p class="muted">Career Mode requires $75,000 company value to open a second location.</p>
+      <div class="tile">
+        <div class="emoji">🏬</div>
+        <b>Second Location</b>
+        <p>Investment: $30,000.</p>
+        <button onclick="expand()">Open Location</button>
+      </div>
+      <div class="tile" style="margin-top:10px">
+        <div class="emoji">🏢</div>
+        <b>Second Company</b>
+        <p>Investment: $100,000.</p>
+        <button onclick="secondCompany()">Launch Company</button>
+      </div>
+    `;
+  }
+}
+
+function investMarketing() {
+  if (state.cash<1000) return alert('Not enough cash.');
+  state.cash-=1000;
+  state.marketing+=500;
+  state.rep=Math.min(100,state.rep+3);
+  log('Marketing campaign launched. Brand visibility improved.');
+  render();
+  saveGame();
+  tab('operations');
+}
+
+function restock() {
+  if (state.cash<2500) return alert('Not enough cash.');
+  state.cash-=2500;
+  state.inventory+=50;
+  log('Restocked 50 units of inventory.');
+  render();
+  saveGame();
+  tab('operations');
+}
+
+function pricing() {
+  state.rep=Math.max(0,state.rep-2);
+  state.value+=1500;
+  log('You raised prices. Profit margins may improve, but some customers were unhappy.');
+  render();
+  saveGame();
+  tab('operations');
+}
+
+function hire() {
+  if (state.cash<2000) return alert('Not enough cash to hire.');
+  const names=['Morgan Ellis','Casey Parker','Riley Brooks','Avery Quinn','Jamie Carter'];
+  const roles=['Finance Director','Customer Experience Lead','Sales Manager','Product Designer','People & Culture Manager'];
+  const i=state.employees.length%names.length;
+
+  state.cash-=2000;
+  state.employees.push({
+    name:names[i],
+    role:roles[i],
+    emoji:['👩🏽‍💼','🧑🏻‍💻','👨🏾‍💼','👩🏻‍🎨'][i%4],
+    salary:2000
+  });
+
+  log('You hired '+names[i]+' as '+roles[i]+'.');
+  render();
+  saveGame();
+  tab('team');
+}
+
+function expand() {
+  if (state.mode==='career' && state.value<75000)
+    return alert('Reach a company value of $75,000 first.');
+
+  if (state.cash<30000) return alert('You need $30,000.');
+
+  state.cash-=30000;
+  state.value+=40000;
+  state.rep=Math.min(100,state.rep+5);
+  log('Congratulations! Your second location is open.');
+  render();
+  saveGame();
+  tab('expansion');
+}
+
+function secondCompany() {
+  if (state.cash<100000) return alert('You need $100,000.');
+  state.cash-=100000;
+  state.value+=125000;
+  log('You launched a second company. Your empire now has two businesses!');
+  render();
+  saveGame();
+  tab('expansion');
+}
+
+function showMeeting() {
+  const approved = confirm(
+    'BOARDROOM MEETING\n\n'+
+    'Jordan, Operations Manager:\n'+
+    '"We could invest in inventory to prepare for higher demand."\n\n'+
+    'Approve a $2,500 inventory investment?'
+  );
+
+  if (approved) {
+    restock();
+  } else {
+    log('You postponed the inventory investment after the meeting.');
+    render();
+    saveGame();
+  }
+}
+
+function nextDay() {
+  const demand = Math.max(
+    8,
+    Math.round(20+state.rep*.35+state.marketing/300)
+  );
+
+  const sold = Math.min(state.inventory,demand);
+  const income = sold*120;
+  const payroll = state.employees.reduce((a,e)=>a+e.salary,0);
+  const expenses = payroll+700+Math.round(state.marketing*.15);
+
+  state.revenue=income;
+  state.cash+=income-expenses;
+  state.inventory-=sold;
+  state.value=Math.max(
+    0,
+    state.value+(income-expenses)*1.5+sold*20
+  );
+
+  if (state.cash<0) {
+    state.rep=Math.max(0,state.rep-4);
+    log('Cash is running low. Review your expenses.');
+  } else if (income>expenses) {
+    state.rep=Math.min(100,state.rep+1);
+  }
+
+  state.day++;
+  log('You sold '+sold+' units and earned '+money(income)+'. Operating costs were '+money(expenses)+'.');
+
+  render();
+  saveGame();
+  tab('overview',document.querySelector('.tabs button'));
+}
+
+function saveGame() {
+  if (state.name) {
+    localStorage.setItem('luxeEmpireSave',JSON.stringify(state));
+  }
+}
+
+function loadGame() {
+  const saved=localStorage.getItem('luxeEmpireSave');
+  if (!saved) return;
+
+  try {
+    state=JSON.parse(saved);
+    document.getElementById('start').classList.add('hidden');
+    document.getElementById('game').classList.remove('hidden');
+    document.getElementById('companyTitle').textContent=state.name;
+    document.getElementById('businessType').textContent=state.business;
+    document.getElementById('staffAvatar').textContent=state.emoji;
+    render();
+    tab('overview',document.querySelector('.tabs button'));
+  } catch(error) {
+    localStorage.removeItem('luxeEmpireSave');
+  }
+}
+
+renderChoices();
+loadGame();
+</script>
+</body>
+</html>
+
+
