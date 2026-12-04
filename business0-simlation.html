@@ -4,6 +4,532 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Empire | Executive Life</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Georgia, serif;
+    color: #514239;
+    background: #eee6dc;
+  }
+  #game { position: fixed; inset: 0; }
+  canvas { display: block; }
+  .topbar {
+    position: fixed; top: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  .panel {
+    background: rgba(255,250,243,.94);
+    border: 1px solid #d7bd86;
+    border-radius: 14px;
+    padding: 12px 17px;
+    box-shadow: 0 5px 22px #66513a22;
+  }
+  .brand { font-size: 20px; letter-spacing: 1px; }
+  .sub { font: 11px Arial,sans-serif; color: #9b8060; margin-top: 4px; }
+  .stats { display: flex; gap: 20px; font: 13px Arial,sans-serif; }
+  .stats b { display:block; color:#9b7840; margin-top:4px; }
+  #prompt {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: #fffaf0ee; border: 1px solid #d7bd86;
+    padding: 12px 20px; border-radius: 12px;
+    font: 14px Arial,sans-serif; display: none;
+    box-shadow: 0 5px 20px #0002;
+    white-space: nowrap;
+  }
+  #toast {
+    position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+    background: #fffaf0f2; border: 1px solid #d7bd86;
+    border-radius: 12px; padding: 13px 20px;
+    font: 13px Arial,sans-serif; box-shadow: 0 5px 20px #0002;
+    max-width: 90vw; text-align: center;
+  }
+  #dialog {
+    display:none; position:fixed; inset:0; background:#30271d66;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  #dialogCard {
+    width:min(440px,95vw); background:#fffaf2;
+    border:1px solid #d4b778; border-radius:20px;
+    padding:26px; box-shadow:0 15px 50px #0004;
+  }
+  #dialog h2 { font-weight:normal; color:#987541; margin-top:0; }
+  #dialog p { font:14px/1.6 Arial,sans-serif; }
+  button {
+    border:0; border-radius:9px; padding:11px 16px;
+    background:#b99a62; color:white; cursor:pointer;
+    font:13px Arial,sans-serif; margin:5px 5px 0 0;
+  }
+  button.secondary { background:#eadfcd; color:#66533d; }
+  .help {
+    position:fixed; bottom:14px; left:14px;
+    font:11px Arial,sans-serif; color:#fff;
+    text-shadow:0 1px 4px #493a2c;
+  }
+  @media(max-width:600px) {
+    .stats { gap:8px; font-size:11px; }
+    .brand { font-size:16px; }
+    .panel { padding:9px 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div class="topbar">
+  <div class="panel">
+    <div class="brand">LUXE EMPIRE ♡</div>
+    <div class="sub">YOUR BUSINESS. YOUR WORLD.</div>
+  </div>
+  <div class="panel stats">
+    <div>COMPANY<b id="company">Luxe House</b></div>
+    <div>CASH<b id="cash">$100,000</b></div>
+    <div>DAY<b id="day">1</b></div>
+  </div>
+</div>
+
+<div id="prompt"></div>
+<div id="toast">Welcome to your new executive office. Explore with WASD and press E near people or objects.</div>
+<div class="help">WASD / ARROW KEYS: MOVE &nbsp; • &nbsp; E: INTERACT &nbsp; • &nbsp; MOUSE: LOOK AROUND</div>
+
+<div id="dialog">
+  <div id="dialogCard">
+    <h2 id="dialogTitle">Welcome</h2>
+    <p id="dialogText"></p>
+    <div id="dialogActions"></div>
+    <button class="secondary" onclick="closeDialog()">Close</button>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+const mount = document.getElementById("game");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#e8dfd2");
+scene.fog = new THREE.Fog("#e8dfd2", 22, 48);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 100);
+camera.position.set(0, 8, 12);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+mount.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight("#fff7e9","#8d7965",2));
+const sunlight = new THREE.DirectionalLight("#fff0d4",2.4);
+sunlight.position.set(-7,12,8);
+sunlight.castShadow = true;
+sunlight.shadow.mapSize.set(2048,2048);
+scene.add(sunlight);
+
+const mat = (color, roughness=.7, metalness=0) =>
+  new THREE.MeshStandardMaterial({color,roughness,metalness});
+
+const cream = mat("#f4eadc");
+const marble = mat("#e9e1d7",.3);
+const gold = mat("#c7a15b",.3,.65);
+const blush = mat("#d9a9a6");
+const wood = mat("#92765a");
+const dark = mat("#59493d");
+const glass = new THREE.MeshStandardMaterial({
+  color:"#b8d0d2", transparent:true, opacity:.38, roughness:.15
+});
+
+function box(w,h,d,material,x,y,z) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+function cylinder(rt,rb,h,material,x,y,z) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),material);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+function sphere(r,material,x,y,z) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r,24,18),material);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+// Room
+box(24,.3,24,marble,0,-.2,0);
+box(24,6,.3,cream,0,2.8,-12);
+box(.3,6,24,cream,-12,2.8,0);
+box(.3,6,24,cream,12,2.8,0);
+
+// Gold floor detailing
+for(let x=-10;x<=10;x+=5) {
+  box(.035,.012,22,gold,x,-.035,0);
+}
+for(let z=-10;z<=10;z+=5) {
+  box(22,.012,.035,gold,0,-.03,z);
+}
+
+// Windows on back wall
+for(let x=-8;x<=8;x+=5) {
+  box(3.6,3.4,.12,gold,x,3.1,-11.78);
+  box(3.35,3.15,.08,glass,x,3.1,-11.69);
+  box(.07,3.2,.08,gold,x,3.1,-11.6);
+  box(3.4,.07,.08,gold,x,3.1,-11.6);
+}
+
+// Ceiling lights
+for(let x=-6;x<=6;x+=6) {
+  cylinder(.8,.8,.08,gold,x,5.55,0);
+  sphere(.38,mat("#fff5d8",.2),x,5.35,0);
+}
+
+// Executive desk
+box(4,.25,1.7,wood,-3,1.15,-5);
+for(const x of [-4.6,-1.4]) {
+  box(.18,1.1,.18,gold,x,.55,-5.5);
+}
+box(1.2,.12,.8,dark,-3,1.34,-4.8);
+box(.9,.08,.55,mat("#33302e"),-3,1.65,-4.8);
+box(.85,.48,.035,mat("#c6b8a4"),-3,1.9,-4.77);
+box(.18,.18,.18,gold,-3,1.65,-4.5);
+
+// Desk chair
+cylinder(.55,.55,.18,dark,-3,0.65,-2.9);
+cylinder(.08,.08,.8,gold,-3,.3,-2.9);
+box(.9,1,.18,blush,-3,1.2,-2.5);
+
+// Sofa
+box(4,.65,1.2,blush,3,0.55,3);
+box(4,1.2,.35,cream,3,1.05,3.55);
+for(let x=1.6;x<=4.4;x+=1.4) {
+  box(1.15,.25,1.05,mat("#e8c8bd"),x,.98,2.9);
+}
+
+// Coffee table
+box(2,.14,1.2,gold,3,.65,1.3);
+box(1.85,.08,1.05,marble,3,.77,1.3);
+
+// Plants
+function plant(x,z) {
+  cylinder(.42,.5,.55,mat("#b58f6d"),x,.25,z);
+  for(let i=0;i<7;i++) {
+    const leaf=sphere(.22,mat("#657c60"),x+Math.sin(i*2.4)*.28,
+      .9+(i%3)*.22,z+Math.cos(i*2.4)*.28);
+    leaf.scale.set(.7,1.8,.65);
+  }
+}
+plant(-9,-8);
+plant(9,-8);
+plant(-9,8);
+plant(9,8);
+
+// Boardroom table and chairs
+box(5,.22,2.2,wood,6,.9,-5);
+box(4.8,.08,2,marble,6,1.04,-5);
+for(let x=4;x<=8;x+=2) {
+  for(const z of [-6.7,-3.3]) {
+    cylinder(.48,.48,.18,blush,x,.5,z);
+    box(.85,.7,.15,cream,x,1,z+(z< -5?-.35:.35));
+  }
+}
+const boardMarker = new THREE.Mesh(
+  new THREE.RingGeometry(1.4,1.55,48),
+  new THREE.MeshBasicMaterial({color:"#c7a15b",side:THREE.DoubleSide})
+);
+boardMarker.rotation.x=-Math.PI/2;
+boardMarker.position.set(6,.025,-5);
+scene.add(boardMarker);
+
+// Characters
+function makePerson({skin="#d9a982", outfit="#b99a62", hair="#49352c"}={}) {
+  const group = new THREE.Group();
+  const skinMat=mat(skin);
+  const outfitMat=mat(outfit);
+  const hairMat=mat(hair);
+  const legMat=mat("#55483f");
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.65,5,12),outfitMat);
+  torso.position.y=1.25;
+  torso.castShadow=true;
+  group.add(torso);
+
+  const head=sphere(.3,skinMat,0,2.05,0);
+  group.add(head);
+  const hairCap=sphere(.32,hairMat,0,2.22,-.045);
+  hairCap.scale.set(1,.7,1);
+  group.add(hairCap);
+
+  const hairBack=sphere(.27,hairMat,0,1.98,-.2);
+  hairBack.scale.set(1,1.25,.65);
+  group.add(hairBack);
+
+  const eyesMat=mat("#382b27");
+  sphere(.035,eyesMat,-.11,2.08,.27);
+  sphere(.035,eyesMat,.11,2.08,.27);
+
+  const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.55,4,8),skinMat);
+  armL.position.set(-.43,1.35,0);
+  armL.rotation.z=-.18;
+  group.add(armL);
+  const armR=armL.clone();
+  armR.position.x=.43;
+  armR.rotation.z=.18;
+  group.add(armR);
+
+  const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,8),legMat);
+  legL.position.set(-.17,.48,0);
+  group.add(legL);
+  const legR=legL.clone();
+  legR.position.x=.17;
+  group.add(legR);
+
+  group.userData={legL,legR,armL,armR,torso};
+  scene.add(group);
+  return group;
+}
+
+const player=makePerson({skin:"#c99070",outfit:"#d8b7ad",hair:"#5b392b"});
+player.position.set(0,0,6);
+
+const employee=makePerson({skin:"#9b674d",outfit:"#536d64",hair:"#292321"});
+employee.position.set(2,0,-2.5);
+employee.rotation.y=Math.PI;
+
+// Interaction points
+const targets = [
+  {name:"your employee", object:employee, type:"employee"},
+  {name:"your executive computer", position:new THREE.Vector3(-3,0,-4.5), type:"computer"},
+  {name:"the boardroom", position:new THREE.Vector3(6,0,-5), type:"boardroom"},
+  {name:"your lounge", position:new THREE.Vector3(3,0,2), type:"lounge"}
+];
+
+let cash=100000;
+let day=1;
+let nearby=null;
+let dialogOpen=false;
+const keys={};
+let walking=false;
+let clock=new THREE.Clock();
+
+function showToast(message) {
+  document.getElementById("toast").textContent=message;
+}
+function openDialog(title,text,actions=[]) {
+  dialogOpen=true;
+  document.getElementById("dialogTitle").textContent=title;
+  document.getElementById("dialogText").textContent=text;
+  const holder=document.getElementById("dialogActions");
+  holder.innerHTML="";
+  actions.forEach(action=>{
+    const button=document.createElement("button");
+    button.textContent=action.label;
+    button.onclick=()=>action.run();
+    holder.appendChild(button);
+  });
+  document.getElementById("dialog").style.display="flex";
+}
+window.closeDialog=()=>{
+  dialogOpen=false;
+  document.getElementById("dialog").style.display="none";
+};
+
+function updateStats() {
+  document.getElementById("cash").textContent=
+    "$"+cash.toLocaleString("en-US");
+  document.getElementById("day").textContent=day;
+}
+
+function interact(target) {
+  if(!target) return;
+  if(target.type==="employee") {
+    openDialog("A Conversation with Your Employee",
+      "Your employee is ready to talk. What would you like to discuss?",[
+        {label:"Ask for a business update",run:()=>{
+          closeDialog();
+          openDialog("Employee Update",
+            "Sales are steady, the team is settling in, and we have opportunities to attract more customers.");
+        }},
+        {label:"Discuss a new project",run:()=>{
+          closeDialog();
+          openDialog("New Project",
+            "Your employee suggests launching a signature product collection. It could help build the Luxe House brand.");
+        }},
+        {label:"Encourage the team",run:()=>{
+          closeDialog();
+          showToast("Your employee appreciated the encouragement. Team morale is up!");
+        }}
+      ]);
+  }
+  if(target.type==="computer") {
+    openDialog("Luxe House | Executive Computer",
+      "Welcome to your company headquarters. This is where you will manage your growing empire.",[
+        {label:"Review finances",run:()=>{
+          closeDialog();
+          openDialog("Company Finances",
+            "Available capital: $"+cash.toLocaleString()+
+            "\n\nYour next goal is to build a reliable source of revenue.");
+        }},
+        {label:"Invest $5,000 in marketing",run:()=>{
+          if(cash>=5000) {
+            cash-=5000; updateStats(); closeDialog();
+            showToast("Marketing campaign launched! Your brand is getting noticed.");
+          } else showToast("Not enough cash for this campaign.");
+        }},
+        {label:"Advance to tomorrow",run:()=>{
+          day++;
+          cash+=1200;
+          updateStats();
+          closeDialog();
+          showToast("A new business day begins. Daily business income: $1,200.");
+        }}
+      ]);
+  }
+  if(target.type==="boardroom") {
+    openDialog("The Boardroom",
+      "Your leadership team is ready for a meeting. Choose a meeting agenda.",[
+        {label:"Weekly leadership meeting",run:()=>{
+          closeDialog();
+          openDialog("Leadership Meeting",
+            "The team reviews sales, customer experience, staffing, and the company's next growth opportunity.");
+        }},
+        {label:"Plan an expansion",run:()=>{
+          closeDialog();
+          openDialog("Expansion Strategy",
+            "Your next challenge: decide which new location or business division should join the Luxe Empire.");
+        }}
+      ]);
+  }
+  if(target.type==="lounge") {
+    openDialog("Executive Lounge",
+      "Take a moment to relax, recharge, and enjoy the office. A CEO needs a little breathing room, too.");
+  }
+}
+
+function distanceTo(target) {
+  const p=target.object ? target.object.position : target.position;
+  return Math.hypot(player.position.x-p.x,player.position.z-p.z);
+}
+
+function animateCharacter(character,amount,time) {
+  const data=character.userData;
+  if(amount>.05) {
+    data.legL.rotation.x=Math.sin(time*11)*.55;
+    data.legR.rotation.x=-Math.sin(time*11)*.55;
+    data.armL.rotation.x=-Math.sin(time*11)*.25;
+    data.armR.rotation.x=Math.sin(time*11)*.25;
+  } else {
+    data.legL.rotation.x*=.8;
+    data.legR.rotation.x*=.8;
+    data.armL.rotation.x*=.8;
+    data.armR.rotation.x*=.8;
+  }
+}
+
+function updatePlayer(delta,time) {
+  let dx=0,dz=0;
+  if(keys.KeyW||keys.ArrowUp) dz-=1;
+  if(keys.KeyS||keys.ArrowDown) dz+=1;
+  if(keys.KeyA||keys.ArrowLeft) dx-=1;
+  if(keys.KeyD||keys.ArrowRight) dx+=1;
+
+  const length=Math.hypot(dx,dz);
+  walking=length>0;
+  if(length>0) {
+    dx/=length; dz/=length;
+    player.position.x+=dx*4*delta;
+    player.position.z+=dz*4*delta;
+    player.rotation.y=Math.atan2(dx,dz)+Math.PI;
+  }
+
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-10.5,10.5);
+  animateCharacter(player,walking?1:0,time);
+
+  // Smooth third-person camera follow
+  const desired=new THREE.Vector3(
+    player.position.x,
+    player.position.y+7,
+    player.position.z+10
+  );
+  camera.position.lerp(desired,.08);
+  camera.lookAt(player.position.x,1,player.position.z-1);
+}
+
+function updateNearby() {
+  nearby=null;
+  let best=2.7;
+  for(const target of targets) {
+    const distance=distanceTo(target);
+    if(distance<best) {
+      best=distance;
+      nearby=target;
+    }
+  }
+  const prompt=document.getElementById("prompt");
+  if(nearby) {
+    prompt.style.display="block";
+    prompt.textContent="Press E to interact with "+nearby.name;
+  } else {
+    prompt.style.display="none";
+  }
+}
+
+function updateEmployee(time) {
+  employee.position.y=Math.sin(time*2)*.025;
+  employee.rotation.y=Math.PI+Math.sin(time*.7)*.12;
+  animateCharacter(employee,0,time);
+}
+
+window.addEventListener("keydown",event=>{
+  keys[event.code]=true;
+  if(event.code==="KeyE"&&!dialogOpen) interact(nearby);
+});
+window.addEventListener("keyup",event=>keys[event.code]=false);
+
+window.addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+function loop() {
+  requestAnimationFrame(loop);
+  const delta=Math.min(clock.getDelta(),.05);
+  const time=clock.elapsedTime;
+  if(!dialogOpen) updatePlayer(delta,time);
+  updateEmployee(time);
+  updateNearby();
+  renderer.render(scene,camera);
+}
+updateStats();
+loop();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Luxe Empire | Business Simulation</title>
 <style>
 :root {
