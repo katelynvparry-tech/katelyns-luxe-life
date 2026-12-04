@@ -1,108 +1,278 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>CampusKit Student App – Katelyn's Campus Queens</title>
-  <link href="https://fonts.googleapis.com/css2?family=Georgia&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    * {box-sizing: border-box;}
-    body {font-family:'Georgia',serif;margin:0;background:#ffeef8;color:#ff6bc1;text-align:center;}
-    header {background:#ff69b4;color:white;padding:30px;font-size:2.4em;font-weight:bold;}
-    nav {display:flex;justify-content:center;background:#ff1493;padding:15px;gap:12px;flex-wrap:wrap;}
-    nav button {background:white;color:#ff1493;border:none;padding:10px 18px;border-radius:30px;font-weight:600;cursor:pointer;box-shadow:0 4px 15px rgba(255,20,147,0.3);width:auto;margin:0;}
-    nav button:hover {transform:scale(1.08);}
-    .screen {display:none;padding:20px 20px 60px;}
-    .active {display:block !important;}
-    .card {background:white;border-radius:20px;padding:30px;margin:20px auto;max-width:500px;box-shadow:0 10px 30px rgba(255,105,180,0.3);}
-    .feature {background:white;padding:20px;border-radius:20px;box-shadow:0 8px 25px rgba(255,105,180,0.25);margin:25px auto;max-width:420px;}
-    input, button {padding:14px;margin:10px 0;width:100%;border-radius:30px;border:none;font-size:16px;}
-    input {background:#fff0f5;color:#ff1493;}
-    button {background:#ff69b4;color:white;font-weight:600;cursor:pointer;}
-    button:hover {background:#ff1493;}
-    a {color:#ff1493;text-decoration:underline;}
-    footer {padding:40px;color:#ff8ccd;font-size:0.9em;}
-    .back-link {margin-top:30px;display:block;color:#ff69b4;font-weight:bold;}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusKit Student App – Katelyn's Campus Queens</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Georgia, serif;
+  margin: 0;
+  background: #fff5f8;
+  color: #a94f7c;
+  text-align: center;
+}
+
+header {
+  background: #d99ab4;
+  color: white;
+  padding: 28px 15px;
+  font-size: 2em;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #b86b91;
+  padding: 15px;
+}
+
+nav button {
+  background: white;
+  color: #a94f7c;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 30px;
+  font-weight: bold;
+  cursor: pointer;
+  width: auto;
+  margin: 0;
+}
+
+nav button:hover {
+  background: #ffe5ef;
+}
+
+.screen {
+  display: none;
+  padding: 20px 15px 50px;
+}
+
+.screen.active {
+  display: block;
+}
+
+.card, .feature {
+  background: white;
+  border-radius: 20px;
+  padding: 25px;
+  margin: 20px auto;
+  max-width: 520px;
+  box-shadow: 0 8px 25px rgba(180,100,140,.12);
+}
+
+.feature {
+  max-width: 430px;
+  background: #fff7fa;
+}
+
+input {
+  background: #fff0f5;
+  color: #a94f7c;
+  border: 1px solid #f0cfdd;
+  padding: 14px;
+  margin: 10px 0;
+  width: 100%;
+  border-radius: 25px;
+  font-size: 16px;
+}
+
+.action {
+  background: #d99ab4;
+  color: white;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 30px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.action:hover {
+  background: #b86b91;
+}
+
+a {
+  color: #b86b91;
+}
+
+footer {
+  padding: 30px;
+  color: #b86b91;
+  background: #f9e5ed;
+}
+
+.result {
+  font-weight: bold;
+  line-height: 1.8;
+}
+</style>
 </head>
+
 <body>
-  <header>CampusKit Student App</header>
-  <nav id="mainNav">
-    <button onclick="showScreen('home')">Home</button>
-    <button onclick="showScreen('finals')">Finals</button>
-    <button onclick="showScreen('split')">Split Bills</button>
-    <button onclick="showScreen('books')">Textbooks</button>
-    <a href="equations.html" style="text-decoration:none;"><button>Equations</button></a>
-  </nav>
 
-  <!-- Home Screen (Active by Default) -->
-  <div id="home" class="screen active">
-    <div class="card">
-      <h2>Hello, Queen! 👑</h2>
-      <p>Your ultimate sidekick for schedules, moods, and to-dos.</p>
+<header>CampusKit Student App ♡</header>
 
-      <!-- Equations Card -->
-      <div class="feature">
-        <h3>Finance Equations ✨</h3>
-        <p>Plug-and-play calculators for ratios, bonds & NPV.</p>
-        <a href="equations.html"><button>Open Finance Equations</button></a>
-      </div>
+<nav>
+  <button onclick="showScreen('home')">Home</button>
+  <button onclick="showScreen('finals')">Finals</button>
+  <button onclick="showScreen('split')">Split Bills</button>
+  <button onclick="showScreen('books')">Textbooks</button>
+  <button onclick="location.href='equations.html'">Equations</button>
+</nav>
 
-  <!-- Finals -->
-  <div id="finals" class="screen">
-    <div class="card"><h2>Finals Survival Kit</h2>
-      <ul style="text-align:left;max-width:300px;margin:0 auto">
-        <li>Calculator + pencils</li>
-        <li>Water + snack</li>
-        <li>ID + scantron</li>
-        <li>Charged laptop/phone</li>
-      </ul>
-      <a href="equations.html"><button style="margin-top:20px;">Open Finance Equations 💖</button></a>
+<!-- HOME SCREEN -->
+<section id="home" class="screen active">
+  <div class="card">
+    <h2>Hello, Queen! 👑</h2>
+    <p>Your campus companion for college life.</p>
+
+    <div class="feature">
+      <h3>Finance Equations ✨</h3>
+      <p>Plug-and-play calculators for ratios, bonds & NPV.</p>
+      <a href="equations.html">
+        <button class="action">Open Finance Equations</button>
+      </a>
+    </div>
+
+    <div class="feature">
+      <h3>Finals Survival Kit 📚</h3>
+      <p>Get organized and prepare for exam day.</p>
+      <button class="action" onclick="showScreen('finals')">
+        Open Finals Kit
+      </button>
+    </div>
+
+    <div class="feature">
+      <h3>Split Bills 💗</h3>
+      <p>Quickly divide rent, rides and shopping expenses.</p>
+      <button class="action" onclick="showScreen('split')">
+        Open Bill Splitter
+      </button>
+    </div>
+
+    <div class="feature">
+      <h3>Textbook Finder 📖</h3>
+      <p>Get ready to find more affordable textbooks.</p>
+      <button class="action" onclick="showScreen('books')">
+        Find Textbooks
+      </button>
     </div>
   </div>
+</section>
 
-  <!-- Split Bills -->
-  <div id="split" class="screen">
-    <div class="card"><h2>Split Rent / Uber / Target Run</h2>
-      <input type="number" id="amount" placeholder="Total amount">
-      <input type="number" id="people" placeholder="Number of girlies">
-      <button onclick="splitBill()">Split & Copy Venmo</button>
-      <p id="result" style="font-weight:bold"></p>
-    </div>
+<!-- FINALS SCREEN -->
+<section id="finals" class="screen">
+  <div class="card">
+    <h2>Finals Survival Kit 📚</h2>
+    <ul style="text-align:left;line-height:2">
+      <li>Calculator and pencils</li>
+      <li>Water and snack</li>
+      <li>Student ID</li>
+      <li>Charged laptop and phone</li>
+      <li>Review notes</li>
+    </ul>
   </div>
+</section>
 
-  <!-- Textbooks -->
-  <div id="books" class="screen">
-    <div class="card"><h2>Cheap Textbooks</h2>
-      <input type="text" placeholder="Book title or ISBN">
-      <button>Search Chegg / Amazon (soon!)</button>
-    </div>
+<!-- SPLIT BILLS SCREEN -->
+<section id="split" class="screen">
+  <div class="card">
+    <h2>Split Rent / Uber / Shopping 💸</h2>
+
+    <input type="number" id="amount"
+      placeholder="Total amount ($)" min="0" step="0.01">
+
+    <input type="number" id="people"
+      placeholder="Number of people" min="1" step="1">
+
+    <button class="action" onclick="splitBill()">
+      Split the Bill
+    </button>
+
+    <p id="result" class="result"></p>
   </div>
+</section>
 
-  <footer>
-    <a href="./" class="back-link">← Back to Campus Queens Hub</a><br><br>
-    Made with love by Katelyn • Class of 2028
-  </footer>
+<!-- TEXTBOOK SCREEN -->
+<section id="books" class="screen">
+  <div class="card">
+    <h2>Affordable Textbooks 📖</h2>
 
-  <script>
-    function showScreen(id) {
-      var screens = document.querySelectorAll('.screen');
-      for (var i = 0; i < screens.length; i++) {
-        screens[i].classList.remove('active');
-      }
-      document.getElementById(id).classList.add('active');
-    }
+    <input type="text" id="bookTitle"
+      placeholder="Enter book title or ISBN">
 
-    function splitBill() {
-      var amount = parseFloat(document.getElementById('amount').value);
-      var people = parseInt(document.getElementById('people').value);
-      if (!amount || !people || amount <= 0 || people <= 0) {
-        alert("Enter a valid amount and at least 1 girlie, babe!");
-        return;
-      }
-      var each = (amount / people).toFixed(2);
-      document.getElementById('result').innerHTML = 'Each pays $' + each + '<br><a href="venmo://pay?amount=' + each + '">Open Venmo</a>';
-    }
-  </script>
+    <button class="action" onclick="searchBooks()">
+      Search Google Books
+    </button>
+
+    <p id="bookResult"></p>
+  </div>
+</section>
+
+<footer>
+  <a href="./">← Back to Campus Queens Hub</a>
+  <p>Made with love by Katelyn · Class of 2028 ♡</p>
+</footer>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(screen => {
+    screen.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function splitBill() {
+  const amount = parseFloat(document.getElementById('amount').value);
+  const people = parseInt(document.getElementById('people').value);
+
+  if (!Number.isFinite(amount) || amount <= 0 ||
+      !Number.isInteger(people) || people <= 0) {
+    alert('Please enter a valid amount and number of people!');
+    return;
+  }
+
+  const each = (amount / people).toFixed(2);
+
+  document.getElementById('result').innerHTML =
+    `Each person pays $${each}<br>
+    <button class="action" onclick="copyAmount('${each}')">
+    Copy Amount
+    </button>`;
+}
+
+function copyAmount(amount) {
+  navigator.clipboard.writeText(amount)
+    .then(() => alert('Amount copied!'));
+}
+
+function searchBooks() {
+  const query = document.getElementById('bookTitle').value.trim();
+
+  if (!query) {
+    alert('Please enter a book title or ISBN!');
+    return;
+  }
+
+  window.open(
+    'https://www.google.com/search?tbm=shop&q=' +
+    encodeURIComponent(query + ' textbook'),
+    '_blank',
+    'noopener'
+  );
+}
+</script>
+
 </body>
 </html>
