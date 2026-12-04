@@ -1,106 +1,241 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luxe Empire | Executive Life</title>
+<title>Luxe Empire | 3D Life & Business Sim</title>
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; user-select: none; }
   body {
     margin: 0;
     overflow: hidden;
     font-family: Georgia, serif;
-    color: #514239;
-    background: #eee6dc;
+    color: #4b3b32;
+    background: #efe6dc;
   }
   #game { position: fixed; inset: 0; }
   canvas { display: block; }
+
+  /* CREATE-A-SIM OVERLAY */
+  #casOverlay {
+    position: fixed; inset: 0;
+    background: linear-gradient(90deg, rgba(255,250,244,0.96) 0%, rgba(255,250,244,0.88) 38%, rgba(255,250,244,0) 65%);
+    display: flex; align-items: center; padding: 30px; z-index: 20;
+  }
+  .cas-card {
+    width: min(410px, 92vw);
+    background: #fffcf7;
+    border: 1px solid #d9be88;
+    border-radius: 24px;
+    padding: 26px;
+    box-shadow: 0 18px 45px rgba(84, 62, 42, 0.16);
+    max-height: 92vh; overflow-y: auto;
+  }
+  .cas-card h1 { margin: 0 0 4px; font-size: 26px; color: #8c6936; font-weight: normal; }
+  .cas-card p { margin: 0 0 18px; font: 13px Arial, sans-serif; color: #8b7765; }
+  .cas-group { margin-bottom: 14px; }
+  .cas-group label { display: block; font: bold 11px Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.8px; color: #967850; margin-bottom: 6px; }
+  .cas-input {
+    width: 100%; padding: 10px 12px; border: 1px solid #dec79b;
+    border-radius: 10px; font: 14px Georgia, serif; color: #4b3b32; background: #fff;
+  }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; box-shadow: 0 2px 6px #0002;
+    transition: transform 0.15s;
+  }
+  .swatch.active { border-color: #4b3b32; transform: scale(1.14); }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 12px; border-radius: 20px; border: 1px solid #dec79b;
+    background: #fff; color: #69533d; font: 12px Arial, sans-serif; cursor: pointer;
+  }
+  .pill.active { background: #c59b57; color: #fff; border-color: #c59b57; }
+  .start-btn {
+    width: 100%; margin-top: 10px; padding: 14px; border: 0; border-radius: 14px;
+    background: linear-gradient(135deg, #c9889e, #b88b58); color: #fff;
+    font: bold 14px Arial, sans-serif; letter-spacing: 0.5px; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(184, 139, 88, 0.3);
+  }
+
+  /* IN-GAME HUD */
+  #hud { display: none; }
   .topbar {
     position: fixed; top: 14px; left: 14px; right: 14px;
-    display: flex; justify-content: space-between; gap: 12px;
-    pointer-events: none;
+    display: flex; justify-content: space-between; gap: 12px; pointer-events: none;
   }
   .panel {
-    background: rgba(255,250,243,.94);
+    background: rgba(255, 251, 245, 0.94);
     border: 1px solid #d7bd86;
-    border-radius: 14px;
-    padding: 12px 17px;
-    box-shadow: 0 5px 22px #66513a22;
+    border-radius: 16px;
+    padding: 11px 16px;
+    box-shadow: 0 6px 24px rgba(85, 65, 45, 0.12);
+    pointer-events: auto;
   }
-  .brand { font-size: 20px; letter-spacing: 1px; }
-  .sub { font: 11px Arial,sans-serif; color: #9b8060; margin-top: 4px; }
-  .stats { display: flex; gap: 20px; font: 13px Arial,sans-serif; }
-  .stats b { display:block; color:#9b7840; margin-top:4px; }
+  .brand { font-size: 18px; letter-spacing: 1px; color: #8c6936; }
+  .sub { font: 11px Arial, sans-serif; color: #9b8060; margin-top: 2px; }
+  .stats { display: flex; gap: 18px; font: 11px Arial, sans-serif; color: #8a735b; }
+  .stats b { display: block; color: #4b3b32; margin-top: 3px; font-size: 14px; }
+
+  /* SIMS NEEDS PANEL (BOTTOM LEFT) */
+  .needs-panel {
+    position: fixed; bottom: 16px; left: 16px; width: 250px;
+    background: rgba(255, 251, 245, 0.95);
+    border: 1px solid #d7bd86; border-radius: 18px;
+    padding: 14px 16px; box-shadow: 0 8px 28px rgba(85, 65, 45, 0.14);
+  }
+  .mood-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .mood-badge {
+    font: bold 11px Arial, sans-serif; padding: 4px 10px; border-radius: 12px;
+    background: #e7f4ea; color: #3d754e;
+  }
+  .need-row { margin-bottom: 8px; }
+  .need-row:last-child { margin-bottom: 0; }
+  .need-label { display: flex; justify-content: space-between; font: 11px Arial, sans-serif; color: #75604c; margin-bottom: 3px; }
+  .bar-bg { height: 7px; background: #ede3d5; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.3s, background 0.3s; }
+
+  /* PROMPTS & TOASTS */
   #prompt {
-    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
-    background: #fffaf0ee; border: 1px solid #d7bd86;
-    padding: 12px 20px; border-radius: 12px;
-    font: 14px Arial,sans-serif; display: none;
-    box-shadow: 0 5px 20px #0002;
-    white-space: nowrap;
+    position: fixed; bottom: 115px; left: 50%; transform: translateX(-50%);
+    background: #fffaf0f5; border: 1px solid #d7bd86;
+    padding: 10px 18px; border-radius: 20px;
+    font: bold 13px Arial, sans-serif; color: #7d5c2e; display: none;
+    box-shadow: 0 5px 20px #0002; white-space: nowrap;
   }
   #toast {
-    position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
-    background: #fffaf0f2; border: 1px solid #d7bd86;
-    border-radius: 12px; padding: 13px 20px;
-    font: 13px Arial,sans-serif; box-shadow: 0 5px 20px #0002;
-    max-width: 90vw; text-align: center;
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(255, 251, 245, 0.95); border: 1px solid #d7bd86;
+    border-radius: 14px; padding: 11px 18px;
+    font: 13px Arial, sans-serif; box-shadow: 0 5px 20px #0002;
+    max-width: 440px; text-align: center;
   }
+  .controls-hint {
+    position: fixed; bottom: 16px; right: 16px;
+    background: rgba(75, 59, 50, 0.78); color: #fff;
+    padding: 8px 13px; border-radius: 12px; font: 11px Arial, sans-serif;
+  }
+
+  /* FLOATING 3D SPEECH BUBBLES */
+  .bubble {
+    position: fixed; pointer-events: none; transform: translate(-50%, -100%);
+    background: #fffdf9; border: 1.5px solid #d4b475; border-radius: 14px;
+    padding: 4px 10px; font: 13px Arial, sans-serif; color: #524035;
+    box-shadow: 0 4px 12px #0002; white-space: nowrap; z-index: 5;
+  }
+
+  /* DIALOG MODAL */
   #dialog {
-    display:none; position:fixed; inset:0; background:#30271d66;
-    align-items:center; justify-content:center; padding:20px;
+    display: none; position: fixed; inset: 0; background: rgba(45, 34, 24, 0.45);
+    align-items: center; justify-content: center; padding: 20px; z-index: 30;
   }
   #dialogCard {
-    width:min(440px,95vw); background:#fffaf2;
-    border:1px solid #d4b778; border-radius:20px;
-    padding:26px; box-shadow:0 15px 50px #0004;
+    width: min(460px, 95vw); background: #fffcf7;
+    border: 1px solid #d4b778; border-radius: 22px;
+    padding: 26px; box-shadow: 0 20px 55px #0004;
   }
-  #dialog h2 { font-weight:normal; color:#987541; margin-top:0; }
-  #dialog p { font:14px/1.6 Arial,sans-serif; }
-  button {
-    border:0; border-radius:9px; padding:11px 16px;
-    background:#b99a62; color:white; cursor:pointer;
-    font:13px Arial,sans-serif; margin:5px 5px 0 0;
+  #dialog h2 { font-weight: normal; color: #8c6936; margin: 0 0 10px; }
+  #dialog p { font: 14px/1.6 Arial, sans-serif; white-space: pre-line; color: #5c4b3f; }
+  button.action-btn {
+    border: 0; border-radius: 10px; padding: 11px 15px;
+    background: #b99a62; color: white; cursor: pointer;
+    font: 13px Arial, sans-serif; margin: 6px 6px 0 0;
   }
-  button.secondary { background:#eadfcd; color:#66533d; }
-  .help {
-    position:fixed; bottom:14px; left:14px;
-    font:11px Arial,sans-serif; color:#fff;
-    text-shadow:0 1px 4px #493a2c;
-  }
-  @media(max-width:600px) {
-    .stats { gap:8px; font-size:11px; }
-    .brand { font-size:16px; }
-    .panel { padding:9px 11px; }
-  }
+  button.action-btn:hover { filter: brightness(0.95); }
+  button.secondary { background: #ede3d3; color: #66533d; }
 </style>
 </head>
 <body>
 <div id="game"></div>
+<div id="bubbles"></div>
 
-<div class="topbar">
-  <div class="panel">
-    <div class="brand">LUXE EMPIRE ♡</div>
-    <div class="sub">YOUR BUSINESS. YOUR WORLD.</div>
-  </div>
-  <div class="panel stats">
-    <div>COMPANY<b id="company">Luxe House</b></div>
-    <div>CASH<b id="cash">$100,000</b></div>
-    <div>DAY<b id="day">1</b></div>
+<!-- CREATE A SIM STUDIO -->
+<div id="casOverlay">
+  <div class="cas-card">
+    <h1>Create Your CEO ✨</h1>
+    <p>Customize your character and launch your empire.</p>
+
+    <div class="cas-group">
+      <label>CEO Name</label>
+      <input id="casCeoName" class="cas-input" value="Katelyn">
+    </div>
+
+    <div class="cas-group">
+      <label>Company Name</label>
+      <input id="casCompanyName" class="cas-input" value="Luxe House">
+    </div>
+
+    <div class="cas-group">
+      <label>Skin Tone</label>
+      <div class="swatches" id="skinSwatches"></div>
+    </div>
+
+    <div class="cas-group">
+      <label>Hairstyle</label>
+      <div class="pill-row" id="hairStylePills"></div>
+    </div>
+
+    <div class="cas-group">
+      <label>Hair Color</label>
+      <div class="swatches" id="hairSwatches"></div>
+    </div>
+
+    <div class="cas-group">
+      <label>Signature Blazer & Skirt</label>
+      <div class="swatches" id="outfitSwatches"></div>
+    </div>
+
+    <button class="start-btn" onclick="enterWorld()">Move Into Headquarters →</button>
   </div>
 </div>
 
-<div id="prompt"></div>
-<div id="toast">Welcome to your new executive office. Explore with WASD and press E near people or objects.</div>
-<div class="help">WASD / ARROW KEYS: MOVE &nbsp; • &nbsp; E: INTERACT &nbsp; • &nbsp; MOUSE: LOOK AROUND</div>
+<!-- IN-GAME HUD -->
+<div id="hud">
+  <div class="topbar">
+    <div class="panel">
+      <div class="brand" id="hudCompany">LUXE HOUSE ♡</div>
+      <div class="sub" id="hudCeo">CEO: Katelyn</div>
+    </div>
+    <div class="panel stats">
+      <div>CASH<b id="cash">$50,000</b></div>
+      <div>REPUTATION<b id="rep">50/100</b></div>
+      <div>INVENTORY<b id="inv">100</b></div>
+      <div>TEAM<b id="teamCount">2</b></div>
+      <div>DAY<b id="day">1</b></div>
+    </div>
+  </div>
+
+  <div class="needs-panel">
+    <div class="mood-header">
+      <strong style="font-size:13px;" id="needsTitle">Katelyn's Mood</strong>
+      <span class="mood-badge" id="moodBadge">✨ Inspired</span>
+    </div>
+    <div class="need-row">
+      <div class="need-label"><span>⚡ Energy</span><span id="valEnergy">90%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="barEnergy" style="width:90%;background:#6ba37a;"></div></div>
+    </div>
+    <div class="need-row">
+      <div class="need-label"><span>💬 Social</span><span id="valSocial">80%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="barSocial" style="width:80%;background:#c9889e;"></div></div>
+    </div>
+    <div class="need-row">
+      <div class="need-label"><span>💎 Focus</span><span id="valFocus">85%</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="barFocus" style="width:85%;background:#c59b57;"></div></div>
+    </div>
+  </div>
+
+  <div id="prompt"></div>
+  <div id="toast">Click anywhere on the floor or use WASD to walk. Press E to interact!</div>
+  <div class="controls-hint">CLICK FLOOR / WASD: Walk &nbsp;•&nbsp; E: Interact</div>
+</div>
 
 <div id="dialog">
   <div id="dialogCard">
-    <h2 id="dialogTitle">Welcome</h2>
+    <h2 id="dialogTitle">Title</h2>
     <p id="dialogText"></p>
     <div id="dialogActions"></div>
-    <button class="secondary" onclick="closeDialog()">Close</button>
+    <button class="action-btn secondary" onclick="closeDialog()">Close</button>
   </div>
 </div>
 
@@ -117,1138 +252,789 @@ import * as THREE from "three";
 
 const mount = document.getElementById("game");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#e8dfd2");
-scene.fog = new THREE.Fog("#e8dfd2", 22, 48);
+scene.background = new THREE.Color("#ece2d5");
+scene.fog = new THREE.Fog("#ece2d5", 24, 52);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 100);
-camera.position.set(0, 8, 12);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(1.5, 3.2, 10.5);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 mount.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight("#fff7e9","#8d7965",2));
-const sunlight = new THREE.DirectionalLight("#fff0d4",2.4);
-sunlight.position.set(-7,12,8);
+// Warm luxury lighting
+scene.add(new THREE.HemisphereLight("#fff9ee", "#9c856e", 1.8));
+const sunlight = new THREE.DirectionalLight("#fff1d6", 2.2);
+sunlight.position.set(-8, 14, 10);
 sunlight.castShadow = true;
-sunlight.shadow.mapSize.set(2048,2048);
+sunlight.shadow.mapSize.set(2048, 2048);
 scene.add(sunlight);
 
-const mat = (color, roughness=.7, metalness=0) =>
-  new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mat = (color, roughness = 0.65, metalness = 0) =>
+  new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
-const cream = mat("#f4eadc");
-const marble = mat("#e9e1d7",.3);
-const gold = mat("#c7a15b",.3,.65);
-const blush = mat("#d9a9a6");
-const wood = mat("#92765a");
-const dark = mat("#59493d");
+const cream = mat("#f6ede0");
+const marble = mat("#ebe3d9", 0.25);
+const gold = mat("#caa35c", 0.28, 0.7);
+const blush = mat("#dca9ac");
+const roseVelvet = mat("#c98296", 0.85);
+const wood = mat("#8a6d52");
+const darkWood = mat("#4e3d30");
 const glass = new THREE.MeshStandardMaterial({
-  color:"#b8d0d2", transparent:true, opacity:.38, roughness:.15
+  color: "#cde0e2", transparent: true, opacity: 0.34, roughness: 0.1
 });
 
-function box(w,h,d,material,x,y,z) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-  mesh.position.set(x,y,z);
+const colliders = [];
+let floorMesh;
+
+function box(w, h, d, material, x, y, z, solid = false) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  if (solid) {
+    colliders.push({
+      minX: x - w / 2 - 0.38,
+      maxX: x + w / 2 + 0.38,
+      minZ: z - d / 2 - 0.38,
+      maxZ: z + d / 2 + 0.38
+    });
+  }
+  return mesh;
+}
+
+function cylinder(rt, rb, h, material, x, y, z) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24), material);
+  mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   scene.add(mesh);
   return mesh;
 }
-function cylinder(rt,rb,h,material,x,y,z) {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),material);
-  mesh.position.set(x,y,z);
-  mesh.castShadow = true;
-  scene.add(mesh);
-  return mesh;
-}
-function sphere(r,material,x,y,z) {
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r,24,18),material);
-  mesh.position.set(x,y,z);
+
+function sphere(r, material, x, y, z) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), material);
+  mesh.position.set(x, y, z);
   mesh.castShadow = true;
   scene.add(mesh);
   return mesh;
 }
 
-// Room
-box(24,.3,24,marble,0,-.2,0);
-box(24,6,.3,cream,0,2.8,-12);
-box(.3,6,24,cream,-12,2.8,0);
-box(.3,6,24,cream,12,2.8,0);
+// --- LUXURY HEADQUARTERS ARCHITECTURE ---
+floorMesh = box(26, 0.3, 26, marble, 0, -0.15, 0);
+box(26, 6.2, 0.35, cream, 0, 2.95, -13);
+box(0.35, 6.2, 26, cream, -13, 2.95, 0);
+box(0.35, 6.2, 26, cream, 13, 2.95, 0);
 
-// Gold floor detailing
-for(let x=-10;x<=10;x+=5) {
-  box(.035,.012,22,gold,x,-.035,0);
-}
-for(let z=-10;z<=10;z+=5) {
-  box(22,.012,.035,gold,0,-.03,z);
-}
+// Gold marble floor grid
+for (let x = -10; x <= 10; x += 5) box(0.04, 0.01, 24, gold, x, 0.005, 0);
+for (let z = -10; z <= 10; z += 5) box(24, 0.01, 0.04, gold, 0, 0.005, z);
 
-// Windows on back wall
-for(let x=-8;x<=8;x+=5) {
-  box(3.6,3.4,.12,gold,x,3.1,-11.78);
-  box(3.35,3.15,.08,glass,x,3.1,-11.69);
-  box(.07,3.2,.08,gold,x,3.1,-11.6);
-  box(3.4,.07,.08,gold,x,3.1,-11.6);
+// Floor-to-ceiling panoramic windows
+for (let x = -8; x <= 8; x += 5.3) {
+  box(4.2, 4.4, 0.14, gold, x, 2.7, -12.75);
+  box(3.95, 4.15, 0.08, glass, x, 2.7, -12.66);
+  box(0.08, 4.2, 0.1, gold, x, 2.7, -12.6);
+  box(4.0, 0.08, 0.1, gold, x, 2.7, -12.6);
 }
 
-// Ceiling lights
-for(let x=-6;x<=6;x+=6) {
-  cylinder(.8,.8,.08,gold,x,5.55,0);
-  sphere(.38,mat("#fff5d8",.2),x,5.35,0);
-}
+// Glass Partition Wall separating CEO Suite (Left) from Main Office (Right)
+box(0.12, 4.2, 8.5, glass, -0.5, 2.1, -8.5);
+box(0.18, 4.3, 0.18, gold, -0.5, 2.15, -12.7);
+box(0.18, 4.3, 0.18, gold, -0.5, 2.15, -4.25);
+box(0.18, 0.18, 8.6, gold, -0.5, 4.25, -8.5);
 
-// Executive desk
-box(4,.25,1.7,wood,-3,1.15,-5);
-for(const x of [-4.6,-1.4]) {
-  box(.18,1.1,.18,gold,x,.55,-5.5);
-}
-box(1.2,.12,.8,dark,-3,1.34,-4.8);
-box(.9,.08,.55,mat("#33302e"),-3,1.65,-4.8);
-box(.85,.48,.035,mat("#c6b8a4"),-3,1.9,-4.77);
-box(.18,.18,.18,gold,-3,1.65,-4.5);
+// --- CEO PRIVATE SUITE (LEFT) ---
+// Plush blush rug
+cylinder(3.2, 3.2, 0.02, mat("#f2d8da", 0.9), -6.5, 0.01, -7.5);
+// Executive Desk
+box(4.2, 0.22, 1.8, darkWood, -6.5, 1.15, -8.5, true);
+box(0.2, 1.1, 1.6, gold, -8.3, 0.55, -8.5);
+box(0.2, 1.1, 1.6, gold, -4.7, 0.55, -8.5);
+// Sleek Laptop & Gold Lamp
+box(0.95, 0.05, 0.65, mat("#d8d2c9", 0.3, 0.6), -6.5, 1.29, -8.3);
+box(0.95, 0.55, 0.04, mat("#d8d2c9", 0.3, 0.6), -6.5, 1.56, -8.6);
+box(0.86, 0.46, 0.02, mat("#fff2e2", 0.2), -6.5, 1.56, -8.57);
+// CEO Velvet Chair
+cylinder(0.55, 0.55, 0.18, roseVelvet, -6.5, 0.65, -6.8);
+cylinder(0.08, 0.08, 0.6, gold, -6.5, 0.3, -6.8);
+box(0.95, 1.05, 0.18, roseVelvet, -6.5, 1.2, -6.35);
 
-// Desk chair
-cylinder(.55,.55,.18,dark,-3,0.65,-2.9);
-cylinder(.08,.08,.8,gold,-3,.3,-2.9);
-box(.9,1,.18,blush,-3,1.2,-2.5);
+// --- ESPRESSO & LOUNGE BAR (FRONT LEFT) ---
+box(3.4, 1.05, 1.1, cream, -7.5, 0.52, 4.5, true);
+box(3.5, 0.1, 1.2, gold, -7.5, 1.08, 4.5);
+// Espresso Machine
+box(0.75, 0.65, 0.55, mat("#3a3330", 0.3, 0.7), -7.8, 1.45, 4.5);
+cylinder(0.12, 0.12, 0.25, gold, -7.1, 1.25, 4.5);
 
-// Sofa
-box(4,.65,1.2,blush,3,0.55,3);
-box(4,1.2,.35,cream,3,1.05,3.55);
-for(let x=1.6;x<=4.4;x+=1.4) {
-  box(1.15,.25,1.05,mat("#e8c8bd"),x,.98,2.9);
-}
+// --- LOUNGE AREA (FRONT RIGHT) ---
+cylinder(3.4, 3.4, 0.02, mat("#f5eadc", 0.9), 5.5, 0.01, 4.5);
+box(4.2, 0.65, 1.3, roseVelvet, 5.5, 0.45, 6.2, true);
+box(4.2, 1.25, 0.35, cream, 5.5, 0.95, 6.75);
+box(2.2, 0.12, 1.2, gold, 5.5, 0.55, 4.2, true);
+box(2.05, 0.06, 1.05, marble, 5.5, 0.63, 4.2);
 
-// Coffee table
-box(2,.14,1.2,gold,3,.65,1.3);
-box(1.85,.08,1.05,marble,3,.77,1.3);
-
-// Plants
-function plant(x,z) {
-  cylinder(.42,.5,.55,mat("#b58f6d"),x,.25,z);
-  for(let i=0;i<7;i++) {
-    const leaf=sphere(.22,mat("#657c60"),x+Math.sin(i*2.4)*.28,
-      .9+(i%3)*.22,z+Math.cos(i*2.4)*.28);
-    leaf.scale.set(.7,1.8,.65);
+// --- BOARDROOM (BACK RIGHT) ---
+box(5.4, 0.2, 2.3, wood, 6.2, 0.95, -7.5, true);
+box(5.2, 0.06, 2.1, marble, 6.2, 1.07, -7.5);
+for (let x = 4.2; x <= 8.2; x += 2) {
+  for (const z of [-9.2, -5.8]) {
+    cylinder(0.45, 0.45, 0.16, blush, x, 0.52, z);
+    box(0.8, 0.68, 0.14, cream, x, 0.98, z + (z < -7.5 ? -0.32 : 0.32));
   }
 }
-plant(-9,-8);
-plant(9,-8);
-plant(-9,8);
-plant(9,8);
 
-// Boardroom table and chairs
-box(5,.22,2.2,wood,6,.9,-5);
-box(4.8,.08,2,marble,6,1.04,-5);
-for(let x=4;x<=8;x+=2) {
-  for(const z of [-6.7,-3.3]) {
-    cylinder(.48,.48,.18,blush,x,.5,z);
-    box(.85,.7,.15,cream,x,1,z+(z< -5?-.35:.35));
+// Framed Gold Wall Art
+function wallArt(x, y, z, rotY, color) {
+  const g = new THREE.Group();
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.8, 0.1), gold);
+  const canvasMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.5, 0.12), mat(color));
+  g.add(frame, canvasMesh);
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  scene.add(g);
+}
+wallArt(-12.75, 2.8, -2, Math.PI / 2, "#ebd0d3");
+wallArt(-12.75, 2.8, 4.5, Math.PI / 2, "#e5d5bc");
+wallArt(12.75, 2.8, -2, -Math.PI / 2, "#ebd0d3");
+wallArt(12.75, 2.8, 4.5, -Math.PI / 2, "#d8e2dc");
+
+// Potted Fiddle-Leaf Plants
+function plant(x, z) {
+  cylinder(0.45, 0.35, 0.65, gold, x, 0.32, z);
+  cylinder(0.06, 0.08, 1.2, wood, x, 0.9, z);
+  for (let i = 0; i < 8; i++) {
+    const leaf = sphere(0.28, mat("#5e7a5a"), x + Math.sin(i * 2.1) * 0.32, 1.25 + (i % 3) * 0.25, z + Math.cos(i * 2.1) * 0.32);
+    leaf.scale.set(0.8, 1.4, 0.6);
   }
 }
-const boardMarker = new THREE.Mesh(
-  new THREE.RingGeometry(1.4,1.55,48),
-  new THREE.MeshBasicMaterial({color:"#c7a15b",side:THREE.DoubleSide})
-);
-boardMarker.rotation.x=-Math.PI/2;
-boardMarker.position.set(6,.025,-5);
-scene.add(boardMarker);
+plant(-11.2, -11.2); plant(11.2, -11.2); plant(-11.2, 10.5); plant(11.2, 10.5);
 
-// Characters
-function makePerson({skin="#d9a982", outfit="#b99a62", hair="#49352c"}={}) {
+// --- EXPRESSIVE SIMS-STYLE CHARACTER BUILDER ---
+function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226", hairStyle = "waves", isCeo = false } = {}) {
   const group = new THREE.Group();
-  const skinMat=mat(skin);
-  const outfitMat=mat(outfit);
-  const hairMat=mat(hair);
-  const legMat=mat("#55483f");
-  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.65,5,12),outfitMat);
-  torso.position.y=1.25;
-  torso.castShadow=true;
+  const skinMat = mat(skin, 0.55);
+  const outfitMat = mat(outfit, 0.65);
+  const hairMat = mat(hair, 0.6);
+  const heelMat = mat("#3b2f2a", 0.3);
+
+  // Tailored Blazer Torso + Peplum Skirt
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.62, 16), outfitMat);
+  torso.position.y = 1.32;
+  torso.castShadow = true;
   group.add(torso);
 
-  const head=sphere(.3,skinMat,0,2.05,0);
-  group.add(head);
-  const hairCap=sphere(.32,hairMat,0,2.22,-.045);
-  hairCap.scale.set(1,.7,1);
-  group.add(hairCap);
+  // White silk blouse V-neck detail
+  const blouse = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 12), cream);
+  blouse.position.set(0, 1.48, 0.16);
+  blouse.rotation.x = Math.PI;
+  group.add(blouse);
 
-  const hairBack=sphere(.27,hairMat,0,1.98,-.2);
-  hairBack.scale.set(1,1.25,.65);
-  group.add(hairBack);
+  // Pencil Skirt
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.26, 0.48, 16), outfitMat);
+  skirt.position.y = 0.82;
+  skirt.castShadow = true;
+  group.add(skirt);
 
-  const eyesMat=mat("#382b27");
-  sphere(.035,eyesMat,-.11,2.08,.27);
-  sphere(.035,eyesMat,.11,2.08,.27);
+  // Head & Neck
+  const neck = cylinder(0.09, 0.1, 0.18, skinMat, 0, 1.68, 0);
+  const head = sphere(0.26, skinMat, 0, 1.94, 0);
+  head.scale.set(0.95, 1.05, 0.96);
 
-  const armL=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.55,4,8),skinMat);
-  armL.position.set(-.43,1.35,0);
-  armL.rotation.z=-.18;
-  group.add(armL);
-  const armR=armL.clone();
-  armR.position.x=.43;
-  armR.rotation.z=.18;
-  group.add(armR);
+  // Expressive Eyes & Blush
+  const eyeWhite = mat("#ffffff", 0.2);
+  const iris = mat("#3b2b23", 0.2);
+  const lipMat = mat("#c76b78", 0.4);
 
-  const legL=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,8),legMat);
-  legL.position.set(-.17,.48,0);
-  group.add(legL);
-  const legR=legL.clone();
-  legR.position.x=.17;
-  group.add(legR);
+  for (const side of [-1, 1]) {
+    const ew = sphere(0.045, eyeWhite, side * 0.095, 1.96, 0.21);
+    ew.scale.set(1.1, 0.85, 0.6);
+    sphere(0.026, iris, side * 0.095, 1.96, 0.232);
+    // Subtle cheek blush
+    const cheek = sphere(0.04, mat("#e3969b", 0.8), side * 0.14, 1.89, 0.19);
+    cheek.scale.set(1, 0.6, 0.4);
+  }
+  const lips = sphere(0.036, lipMat, 0, 1.83, 0.235);
+  lips.scale.set(1.35, 0.55, 0.5);
 
-  group.userData={legL,legR,armL,armR,torso};
+  // Hairstyles
+  const hairGroup = new THREE.Group();
+  const cap = sphere(0.275, hairMat, 0, 2.02, -0.02);
+  cap.scale.set(1.02, 0.95, 1.04);
+  hairGroup.add(cap);
+
+  if (hairStyle === "waves") {
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.68, 16), hairMat);
+    back.position.set(0, 1.72, -0.1);
+    hairGroup.add(back);
+  } else if (hairStyle === "bob") {
+    const bob = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.29, 0.36, 16), hairMat);
+    bob.position.set(0, 1.86, -0.05);
+    hairGroup.add(bob);
+  } else if (hairStyle === "bun") {
+    const bun = sphere(0.15, hairMat, 0, 2.28, -0.08);
+    hairGroup.add(bun);
+  }
+  group.add(hairGroup);
+
+  // Articulated Arms (Sleeves + Hands)
+  function makeArm(side) {
+    const armPivot = new THREE.Group();
+    armPivot.position.set(side * 0.31, 1.56, 0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 8), outfitMat);
+    sleeve.position.y = -0.14;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.24, 4, 8), skinMat);
+    forearm.position.y = -0.36;
+    armPivot.add(sleeve, forearm);
+    armPivot.rotation.z = side * 0.14;
+    group.add(armPivot);
+    return armPivot;
+  }
+  const armL = makeArm(-1);
+  const armR = makeArm(1);
+
+  // Articulated Legs + Heels
+  function makeLeg(side) {
+    const legPivot = new THREE.Group();
+    legPivot.position.set(side * 0.11, 0.62, 0);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.45, 4, 8), skinMat);
+    leg.position.y = -0.26;
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.22), heelMat);
+    shoe.position.set(0, -0.56, 0.04);
+    legPivot.add(leg, shoe);
+    group.add(legPivot);
+    return legPivot;
+  }
+  const legL = makeLeg(-1);
+  const legR = makeLeg(1);
+
+  // Rotating Sims Plumbob above CEO!
+  let plumbob = null;
+  if (isCeo) {
+    plumbob = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.16, 0),
+      new THREE.MeshStandardMaterial({
+        color: "#69d187", emissive: "#2f7a46", emissiveIntensity: 0.4, roughness: 0.2
+      })
+    );
+    plumbob.scale.set(0.75, 1.35, 0.75);
+    plumbob.position.y = 2.68;
+    group.add(plumbob);
+  }
+
+  group.userData = { armL, armR, legL, legR, plumbob, torso, hairGroup, skinMat, outfitMat, hairMat };
   scene.add(group);
   return group;
 }
 
-const player=makePerson({skin:"#c99070",outfit:"#d8b7ad",hair:"#5b392b"});
-player.position.set(0,0,6);
-
-const employee=makePerson({skin:"#9b674d",outfit:"#536d64",hair:"#292321"});
-employee.position.set(2,0,-2.5);
-employee.rotation.y=Math.PI;
-
-// Interaction points
-const targets = [
-  {name:"your employee", object:employee, type:"employee"},
-  {name:"your executive computer", position:new THREE.Vector3(-3,0,-4.5), type:"computer"},
-  {name:"the boardroom", position:new THREE.Vector3(6,0,-5), type:"boardroom"},
-  {name:"your lounge", position:new THREE.Vector3(3,0,2), type:"lounge"}
-];
-
-let cash=100000;
-let day=1;
-let nearby=null;
-let dialogOpen=false;
-const keys={};
-let walking=false;
-let clock=new THREE.Clock();
-
-function showToast(message) {
-  document.getElementById("toast").textContent=message;
-}
-function openDialog(title,text,actions=[]) {
-  dialogOpen=true;
-  document.getElementById("dialogTitle").textContent=title;
-  document.getElementById("dialogText").textContent=text;
-  const holder=document.getElementById("dialogActions");
-  holder.innerHTML="";
-  actions.forEach(action=>{
-    const button=document.createElement("button");
-    button.textContent=action.label;
-    button.onclick=()=>action.run();
-    holder.appendChild(button);
-  });
-  document.getElementById("dialog").style.display="flex";
-}
-window.closeDialog=()=>{
-  dialogOpen=false;
-  document.getElementById("dialog").style.display="none";
+// --- CREATE-A-SIM LIVE PREVIEW LOGIC ---
+const casConfig = {
+  skin: "#dba684",
+  hair: "#4a3226",
+  hairStyle: "waves",
+  outfit: "#c98296"
 };
 
-function updateStats() {
-  document.getElementById("cash").textContent=
-    "$"+cash.toLocaleString("en-US");
-  document.getElementById("day").textContent=day;
+let player = buildCharacter({ ...casConfig, isCeo: true });
+player.position.set(2.5, 0, 7.5);
+
+function rebuildPlayer() {
+  const pos = player.position.clone();
+  const rot = player.rotation.y;
+  scene.remove(player);
+  player = buildCharacter({ ...casConfig, isCeo: true });
+  player.position.copy(pos);
+  player.rotation.y = rot;
+}
+
+const skinPalette = ["#f5d0b5", "#e3b391", "#c9906b", "#9e6849", "#69412d"];
+const hairPalette = ["#241c19", "#4a3226", "#8c583a", "#d6b072", "#b85d52"];
+const outfitPalette = ["#c98296", "#f4eadc", "#4c6b63", "#383436", "#c59b57"];
+const hairStyles = [
+  { id: "waves", label: "Long Waves" },
+  { id: "bob", label: "Chic Bob" },
+  { id: "bun", label: "Executive Bun" }
+];
+
+function initSwatches(containerId, colors, key) {
+  const el = document.getElementById(containerId);
+  colors.forEach(c => {
+    const btn = document.createElement("div");
+    btn.className = "swatch" + (casConfig[key] === c ? " active" : "");
+    btn.style.background = c;
+    btn.onclick = () => {
+      casConfig[key] = c;
+      el.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      btn.classList.add("active");
+      rebuildPlayer();
+    };
+    el.appendChild(btn);
+  });
+}
+
+initSwatches("skinSwatches", skinPalette, "skin");
+initSwatches("hairSwatches", hairPalette, "hair");
+initSwatches("outfitSwatches", outfitPalette, "outfit");
+
+const styleEl = document.getElementById("hairStylePills");
+hairStyles.forEach(st => {
+  const pill = document.createElement("button");
+  pill.className = "pill" + (casConfig.hairStyle === st.id ? " active" : "");
+  pill.textContent = st.label;
+  pill.onclick = () => {
+    casConfig.hairStyle = st.id;
+    styleEl.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    rebuildPlayer();
+  };
+  styleEl.appendChild(pill);
+});
+
+let gameStarted = false;
+window.enterWorld = () => {
+  const ceoName = document.getElementById("casCeoName").value.trim() || "Katelyn";
+  const compName = document.getElementById("casCompanyName").value.trim() || "Luxe House";
+  document.getElementById("hudCeo").textContent = "CEO: " + ceoName;
+  document.getElementById("hudCompany").textContent = compName.toUpperCase() + " ♡";
+  document.getElementById("needsTitle").textContent = ceoName + "'s Mood";
+  document.getElementById("casOverlay").style.display = "none";
+  document.getElementById("hud").style.display = "block";
+  gameStarted = true;
+};
+
+// --- GAME STATE, SIMS NEEDS & EMPLOYEES ---
+const state = {
+  cash: 50000,
+  rep: 50,
+  inventory: 100,
+  day: 1,
+  energy: 90,
+  social: 80,
+  focus: 85,
+  employees: []
+};
+
+const targets = [
+  { name: "your executive laptop", position: new THREE.Vector3(-6.5, 0, -6.5), type: "computer" },
+  { name: "the espresso bar", position: new THREE.Vector3(-7.5, 0, 3.2), type: "espresso" },
+  { name: "the boardroom table", position: new THREE.Vector3(6.2, 0, -5.5), type: "boardroom" },
+  { name: "the velvet lounge", position: new THREE.Vector3(5.5, 0, 4.8), type: "lounge" }
+];
+
+function spawnEmployee(name, role, trait, skin, outfit, hair, hairStyle, x, z) {
+  const mesh = buildCharacter({ skin, outfit, hair, hairStyle, isCeo: false });
+  mesh.position.set(x, 0, z);
+  const bubbleEl = document.createElement("div");
+  bubbleEl.className = "bubble";
+  bubbleEl.style.display = "none";
+  document.getElementById("bubbles").appendChild(bubbleEl);
+
+  const emp = {
+    name, role, trait, mesh, bubbleEl,
+    targetPos: new THREE.Vector3(x, 0, z),
+    waitTimer: 1 + Math.random() * 2,
+    bubbleTimer: 0
+  };
+  state.employees.push(emp);
+  targets.push({ name: `${name} (${role})`, object: mesh, type: "employee", emp });
+  updateHUD();
+}
+
+spawnEmployee("Jordan Blake", "Operations Lead", "Ambitious", "#a87152", "#4c6b63", "#241c19", "bun", 3.5, -3.5);
+spawnEmployee("Sienna Park", "Creative Stylist", "Bubbly", "#f0c8ad", "#e5c39c", "#4a3226", "bob", 2.5, 1.5);
+
+// Click-to-move marker ring
+const moveMarker = new THREE.Mesh(
+  new THREE.RingGeometry(0.28, 0.38, 32),
+  new THREE.MeshBasicMaterial({ color: "#c98296", side: THREE.DoubleSide })
+);
+moveMarker.rotation.x = -Math.PI / 2;
+moveMarker.position.y = 0.02;
+moveMarker.visible = false;
+scene.add(moveMarker);
+
+let clickTarget = null;
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  if (!gameStarted || dialogOpen) return;
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObject(floorMesh);
+  if (hits.length > 0) {
+    const pt = hits[0].point;
+    if (!isBlocked(pt.x, pt.z)) {
+      clickTarget = new THREE.Vector3(pt.x, 0, pt.z);
+      moveMarker.position.set(pt.x, 0.02, pt.z);
+      moveMarker.visible = true;
+    }
+  }
+});
+
+let nearby = null;
+let dialogOpen = false;
+const keys = {};
+const clock = new THREE.Clock();
+
+function showToast(msg) {
+  document.getElementById("toast").textContent = msg;
+}
+
+function openDialog(title, text, actions = []) {
+  dialogOpen = true;
+  clickTarget = null;
+  moveMarker.visible = false;
+  document.getElementById("dialogTitle").textContent = title;
+  document.getElementById("dialogText").textContent = text;
+  const holder = document.getElementById("dialogActions");
+  holder.innerHTML = "";
+  actions.forEach(a => {
+    const btn = document.createElement("button");
+    btn.className = "action-btn";
+    btn.textContent = a.label;
+    btn.onclick = () => a.run();
+    holder.appendChild(btn);
+  });
+  document.getElementById("dialog").style.display = "flex";
+}
+
+window.closeDialog = () => {
+  dialogOpen = false;
+  document.getElementById("dialog").style.display = "none";
+};
+
+function updateHUD() {
+  document.getElementById("cash").textContent = "$" + state.cash.toLocaleString();
+  document.getElementById("rep").textContent = state.rep + "/100";
+  document.getElementById("inv").textContent = state.inventory;
+  document.getElementById("teamCount").textContent = state.employees.length;
+  document.getElementById("day").textContent = state.day;
+
+  const setBar = (id, val, color) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(val)));
+    document.getElementById("val" + id).textContent = clamped + "%";
+    const bar = document.getElementById("bar" + id);
+    bar.style.width = clamped + "%";
+    bar.style.background = clamped < 30 ? "#d96b6b" : color;
+  };
+  setBar("Energy", state.energy, "#6ba37a");
+  setBar("Social", state.social, "#c9889e");
+  setBar("Focus", state.focus, "#c59b57");
+
+  const avg = (state.energy + state.social + state.focus) / 3;
+  const badge = document.getElementById("moodBadge");
+  if (avg > 75) { badge.textContent = "✨ Inspired"; badge.style.background = "#e7f4ea"; badge.style.color = "#3d754e"; }
+  else if (avg > 45) { badge.textContent = "😊 Focused"; badge.style.background = "#fbf3e4"; badge.style.color = "#8c6936"; }
+  else { badge.textContent = "🥱 Exhausted"; badge.style.background = "#fae6e6"; badge.style.color = "#a33b3b"; }
+}
+
+function showBubble(emp, text, duration = 3.5) {
+  emp.bubbleEl.textContent = text;
+  emp.bubbleEl.style.display = "block";
+  emp.bubbleTimer = duration;
 }
 
 function interact(target) {
-  if(!target) return;
-  if(target.type==="employee") {
-    openDialog("A Conversation with Your Employee",
-      "Your employee is ready to talk. What would you like to discuss?",[
-        {label:"Ask for a business update",run:()=>{
-          closeDialog();
-          openDialog("Employee Update",
-            "Sales are steady, the team is settling in, and we have opportunities to attract more customers.");
-        }},
-        {label:"Discuss a new project",run:()=>{
-          closeDialog();
-          openDialog("New Project",
-            "Your employee suggests launching a signature product collection. It could help build the Luxe House brand.");
-        }},
-        {label:"Encourage the team",run:()=>{
-          closeDialog();
-          showToast("Your employee appreciated the encouragement. Team morale is up!");
-        }}
+  if (!target) return;
+
+  if (target.type === "employee") {
+    const emp = target.emp;
+    emp.mesh.rotation.y = Math.atan2(
+      player.position.x - emp.mesh.position.x,
+      player.position.z - emp.mesh.position.z
+    );
+    showBubble(emp, "💗 Hey boss!");
+    openDialog(`${emp.name} · ${emp.role}`,
+      `Personality: ${emp.trait}\n\n"Hi! I was just reviewing our latest collection ideas. What's on your mind?"`, [
+        {
+          label: "💬 Catch up & Chat (+Social)", run: () => {
+            state.social = Math.min(100, state.social + 20);
+            updateHUD(); closeDialog();
+            showBubble(emp, "✨ Love working here!");
+            showToast(`You had a great chat with ${emp.name}. Social need restored!`);
+          }
+        },
+        {
+          label: "🌟 Compliment Outfit & Work (+3 Rep)", run: () => {
+            state.rep = Math.min(100, state.rep + 3);
+            state.social = Math.min(100, state.social + 10);
+            updateHUD(); closeDialog();
+            showBubble(emp, "🥰 Thank you!!");
+            showToast(`${emp.name} is beaming! Company reputation increased.`);
+          }
+        }
       ]);
   }
-  if(target.type==="computer") {
-    openDialog("Luxe House | Executive Computer",
-      "Welcome to your company headquarters. This is where you will manage your growing empire.",[
-        {label:"Review finances",run:()=>{
-          closeDialog();
-          openDialog("Company Finances",
-            "Available capital: $"+cash.toLocaleString()+
-            "\n\nYour next goal is to build a reliable source of revenue.");
-        }},
-        {label:"Invest $5,000 in marketing",run:()=>{
-          if(cash>=5000) {
-            cash-=5000; updateStats(); closeDialog();
-            showToast("Marketing campaign launched! Your brand is getting noticed.");
-          } else showToast("Not enough cash for this campaign.");
-        }},
-        {label:"Advance to tomorrow",run:()=>{
-          day++;
-          cash+=1200;
-          updateStats();
-          closeDialog();
-          showToast("A new business day begins. Daily business income: $1,200.");
-        }}
+
+  if (target.type === "espresso") {
+    openDialog("Luxury Espresso Bar ☕",
+      "A gleaming gold espresso station stocked with oat milk lattes and macarons.", [
+        {
+          label: "Drink Iced Vanilla Latte (+35 Energy)", run: () => {
+            state.energy = Math.min(100, state.energy + 35);
+            state.focus = Math.min(100, state.focus + 10);
+            updateHUD(); closeDialog();
+            showToast("Delicious! Energy and Focus boosted.");
+          }
+        }
       ]);
   }
-  if(target.type==="boardroom") {
-    openDialog("The Boardroom",
-      "Your leadership team is ready for a meeting. Choose a meeting agenda.",[
-        {label:"Weekly leadership meeting",run:()=>{
-          closeDialog();
-          openDialog("Leadership Meeting",
-            "The team reviews sales, customer experience, staffing, and the company's next growth opportunity.");
-        }},
-        {label:"Plan an expansion",run:()=>{
-          closeDialog();
-          openDialog("Expansion Strategy",
-            "Your next challenge: decide which new location or business division should join the Luxe Empire.");
-        }}
+
+  if (target.type === "lounge") {
+    openDialog("Blush Velvet Lounge 🛋️",
+      "Sink into the plush sofa for a quick power recharge.", [
+        {
+          label: "Relax & Unwind (+25 Energy, +20 Focus)", run: () => {
+            state.energy = Math.min(100, state.energy + 25);
+            state.focus = Math.min(100, state.focus + 20);
+            updateHUD(); closeDialog();
+            showToast("You feel refreshed and ready to lead.");
+          }
+        }
       ]);
   }
-  if(target.type==="lounge") {
-    openDialog("Executive Lounge",
-      "Take a moment to relax, recharge, and enjoy the office. A CEO needs a little breathing room, too.");
+
+  if (target.type === "computer") {
+    openDialog("Executive Laptop 💻",
+      `Cash: $${state.cash.toLocaleString()}  |  Inventory: ${state.inventory} units\nReputation: ${state.rep}/100  |  Focus: ${Math.round(state.focus)}%`, [
+        {
+          label: "Launch PR Campaign (-$2,000, -15 Focus)", run: () => {
+            if (state.cash < 2000) return showToast("Not enough cash!");
+            if (state.focus < 15) return showToast("Too tired to focus! Grab an espresso or lounge first.");
+            state.cash -= 2000;
+            state.focus -= 15;
+            state.rep = Math.min(100, state.rep + 6);
+            updateHUD(); closeDialog();
+            showToast("PR campaign went viral! Brand reputation jumped +6.");
+          }
+        },
+        {
+          label: "Order 50 Luxury Units (-$2,500)", run: () => {
+            if (state.cash < 2500) return showToast("Not enough cash!");
+            state.cash -= 2500;
+            state.inventory += 50;
+            updateHUD(); closeDialog();
+            showToast("50 units delivered to stock!");
+          }
+        },
+        {
+          label: "End Business Day & Collect Sales", run: () => {
+            const moodBonus = state.energy > 50 && state.focus > 50 ? 1.25 : 0.85;
+            const unitsSold = Math.min(state.inventory, Math.floor((12 + state.rep * 0.45 + state.employees.length * 6) * moodBonus));
+            const revenue = unitsSold * 160;
+            const payroll = state.employees.length * 750;
+            const net = revenue - payroll;
+            state.inventory -= unitsSold;
+            state.cash += net;
+            state.day++;
+            state.energy = 85;
+            updateHUD(); closeDialog();
+            showToast(`Day ${state.day}: Sold ${unitsSold} units ($${revenue.toLocaleString()}) - $${payroll.toLocaleString()} payroll = ${net >= 0 ? "+" : ""}$${net.toLocaleString()}`);
+          }
+        }
+      ]);
+  }
+
+  if (target.type === "boardroom") {
+    openDialog("Boardroom | Expand Your Team 👑",
+      "Hire talented specialists to walk the floor and boost daily sales.", [
+        {
+          label: "Hire Brand Director (-$4,000)", run: () => {
+            if (state.cash < 4000) return showToast("Not enough cash!");
+            state.cash -= 4000;
+            spawnEmployee("Camille Laurent", "Brand Director", "Chic", "#d9a282", "#383436", "#8c583a", "waves", 5, -3);
+            closeDialog();
+            showToast("Camille Laurent joined Luxe House!");
+          }
+        },
+        {
+          label: "Hire VIP Client Lead (-$4,500)", run: () => {
+            if (state.cash < 4500) return showToast("Not enough cash!");
+            state.cash -= 4500;
+            spawnEmployee("Maya Lin", "VIP Client Lead", "Charismatic", "#ecc4a8", "#c59b57", "#241c19", "bun", -2, 2);
+            closeDialog();
+            showToast("Maya Lin joined Luxe House!");
+          }
+        }
+      ]);
   }
 }
 
-function distanceTo(target) {
-  const p=target.object ? target.object.position : target.position;
-  return Math.hypot(player.position.x-p.x,player.position.z-p.z);
+function isBlocked(x, z) {
+  if (x < -11.5 || x > 11.5 || z < -11.5 || z > 11.5) return true;
+  // Glass partition wall with doorway gap between z = -4.25 and z = 13
+  if (Math.abs(x - (-0.5)) < 0.45 && z < -4.25) return true;
+  for (const c of colliders) {
+    if (x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ) return true;
+  }
+  return false;
 }
 
-function animateCharacter(character,amount,time) {
-  const data=character.userData;
-  if(amount>.05) {
-    data.legL.rotation.x=Math.sin(time*11)*.55;
-    data.legR.rotation.x=-Math.sin(time*11)*.55;
-    data.armL.rotation.x=-Math.sin(time*11)*.25;
-    data.armR.rotation.x=Math.sin(time*11)*.25;
+function animateCharacter(character, isMoving, time) {
+  const d = character.userData;
+  if (isMoving) {
+    d.legL.rotation.x = Math.sin(time * 11) * 0.55;
+    d.legR.rotation.x = -Math.sin(time * 11) * 0.55;
+    d.armL.rotation.x = -Math.sin(time * 11) * 0.3;
+    d.armR.rotation.x = Math.sin(time * 11) * 0.3;
   } else {
-    data.legL.rotation.x*=.8;
-    data.legR.rotation.x*=.8;
-    data.armL.rotation.x*=.8;
-    data.armR.rotation.x*=.8;
+    d.legL.rotation.x *= 0.8;
+    d.legR.rotation.x *= 0.8;
+    d.armL.rotation.x *= 0.8;
+    d.armR.rotation.x *= 0.8;
+  }
+  if (d.plumbob) {
+    d.plumbob.rotation.y = time * 1.8;
+    d.plumbob.position.y = 2.68 + Math.sin(time * 3) * 0.05;
   }
 }
 
-function updatePlayer(delta,time) {
-  let dx=0,dz=0;
-  if(keys.KeyW||keys.ArrowUp) dz-=1;
-  if(keys.KeyS||keys.ArrowDown) dz+=1;
-  if(keys.KeyA||keys.ArrowLeft) dx-=1;
-  if(keys.KeyD||keys.ArrowRight) dx+=1;
+function updatePlayer(delta, time) {
+  let dx = 0, dz = 0;
+  if (keys.KeyW || keys.ArrowUp) dz -= 1;
+  if (keys.KeyS || keys.ArrowDown) dz += 1;
+  if (keys.KeyA || keys.ArrowLeft) dx -= 1;
+  if (keys.KeyD || keys.ArrowRight) dx += 1;
 
-  const length=Math.hypot(dx,dz);
-  walking=length>0;
-  if(length>0) {
-    dx/=length; dz/=length;
-    player.position.x+=dx*4*delta;
-    player.position.z+=dz*4*delta;
-    player.rotation.y=Math.atan2(dx,dz)+Math.PI;
+  if (dx !== 0 || dz !== 0) {
+    clickTarget = null;
+    moveMarker.visible = false;
+  } else if (clickTarget) {
+    const dist = player.position.distanceTo(clickTarget);
+    if (dist > 0.18) {
+      dx = clickTarget.x - player.position.x;
+      dz = clickTarget.z - player.position.z;
+    } else {
+      clickTarget = null;
+      moveMarker.visible = false;
+    }
   }
 
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);
-  player.position.z=THREE.MathUtils.clamp(player.position.z,-10.5,10.5);
-  animateCharacter(player,walking?1:0,time);
+  const len = Math.hypot(dx, dz);
+  const walking = len > 0;
+  if (walking) {
+    dx /= len; dz /= len;
+    const nextX = player.position.x + dx * 4.4 * delta;
+    const nextZ = player.position.z + dz * 4.4 * delta;
+    if (!isBlocked(nextX, player.position.z)) player.position.x = nextX;
+    if (!isBlocked(player.position.x, nextZ)) player.position.z = nextZ;
+    player.rotation.y = Math.atan2(dx, dz);
+  }
 
-  // Smooth third-person camera follow
-  const desired=new THREE.Vector3(
-    player.position.x,
-    player.position.y+7,
-    player.position.z+10
-  );
-  camera.position.lerp(desired,.08);
-  camera.lookAt(player.position.x,1,player.position.z-1);
+  animateCharacter(player, walking, time);
+
+  // Subtle Sims need decay over time
+  state.energy = Math.max(5, state.energy - delta * 0.35);
+  state.social = Math.max(5, state.social - delta * 0.25);
+  state.focus = Math.max(5, state.focus - delta * 0.3);
+  if (Math.random() < 0.05) updateHUD();
+
+  const desired = new THREE.Vector3(player.position.x, player.position.y + 7.2, player.position.z + 10.2);
+  camera.position.lerp(desired, 0.08);
+  camera.lookAt(player.position.x, 1.1, player.position.z - 1);
+}
+
+const chatPhrases = ["☕ Need iced coffee!", "📈 Sales look amazing!", "👗 Loving this palette!", "✨ Big pitch today!"];
+
+function updateEmployees(delta, time) {
+  for (const emp of state.employees) {
+    const dist = emp.mesh.position.distanceTo(emp.targetPos);
+    if (dist > 0.22) {
+      const dir = new THREE.Vector3().subVectors(emp.targetPos, emp.mesh.position).normalize();
+      const nextX = emp.mesh.position.x + dir.x * 1.7 * delta;
+      const nextZ = emp.mesh.position.z + dir.z * 1.7 * delta;
+      if (!isBlocked(nextX, nextZ)) {
+        emp.mesh.position.x = nextX;
+        emp.mesh.position.z = nextZ;
+        emp.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+        animateCharacter(emp.mesh, true, time);
+      } else {
+        emp.targetPos.copy(emp.mesh.position);
+      }
+    } else {
+      animateCharacter(emp.mesh, false, time);
+      emp.waitTimer -= delta;
+      if (emp.waitTimer <= 0) {
+        emp.waitTimer = 3 + Math.random() * 4;
+        if (Math.random() < 0.35) {
+          showBubble(emp, chatPhrases[Math.floor(Math.random() * chatPhrases.length)], 3);
+        }
+        const rx = (Math.random() - 0.5) * 18;
+        const rz = (Math.random() - 0.5) * 18;
+        if (!isBlocked(rx, rz)) emp.targetPos.set(rx, 0, rz);
+      }
+    }
+
+    // Update 3D bubble screen position
+    if (emp.bubbleTimer > 0) {
+      emp.bubbleTimer -= delta;
+      const headPos = emp.mesh.position.clone().add(new THREE.Vector3(0, 2.55, 0));
+      headPos.project(camera);
+      emp.bubbleEl.style.left = ((headPos.x * 0.5 + 0.5) * innerWidth) + "px";
+      emp.bubbleEl.style.top = ((-headPos.y * 0.5 + 0.5) * innerHeight) + "px";
+      if (emp.bubbleTimer <= 0) emp.bubbleEl.style.display = "none";
+    }
+  }
 }
 
 function updateNearby() {
-  nearby=null;
-  let best=2.7;
-  for(const target of targets) {
-    const distance=distanceTo(target);
-    if(distance<best) {
-      best=distance;
-      nearby=target;
-    }
+  nearby = null;
+  let best = 2.8;
+  for (const t of targets) {
+    const p = t.object ? t.object.position : t.position;
+    const d = Math.hypot(player.position.x - p.x, player.position.z - p.z);
+    if (d < best) { best = d; nearby = t; }
   }
-  const prompt=document.getElementById("prompt");
-  if(nearby) {
-    prompt.style.display="block";
-    prompt.textContent="Press E to interact with "+nearby.name;
+  const prompt = document.getElementById("prompt");
+  if (nearby) {
+    prompt.style.display = "block";
+    prompt.textContent = "Press E to interact with " + nearby.name;
   } else {
-    prompt.style.display="none";
+    prompt.style.display = "none";
   }
 }
 
-function updateEmployee(time) {
-  employee.position.y=Math.sin(time*2)*.025;
-  employee.rotation.y=Math.PI+Math.sin(time*.7)*.12;
-  animateCharacter(employee,0,time);
-}
-
-window.addEventListener("keydown",event=>{
-  keys[event.code]=true;
-  if(event.code==="KeyE"&&!dialogOpen) interact(nearby);
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (e.code === "KeyE" && gameStarted && !dialogOpen) interact(nearby);
 });
-window.addEventListener("keyup",event=>keys[event.code]=false);
+window.addEventListener("keyup", e => keys[e.code] = false);
 
-window.addEventListener("resize",()=>{
-  camera.aspect=innerWidth/innerHeight;
+window.addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+  renderer.setSize(innerWidth, innerHeight);
 });
 
 function loop() {
   requestAnimationFrame(loop);
-  const delta=Math.min(clock.getDelta(),.05);
-  const time=clock.elapsedTime;
-  if(!dialogOpen) updatePlayer(delta,time);
-  updateEmployee(time);
-  updateNearby();
-  renderer.render(scene,camera);
+  const delta = Math.min(clock.getDelta(), 0.05);
+  const time = clock.elapsedTime;
+
+  if (!gameStarted) {
+    // Rotate CEO smoothly on Create-A-Sim screen
+    player.rotation.y = Math.sin(time * 0.8) * 0.6;
+    animateCharacter(player, false, time);
+    camera.position.lerp(new THREE.Vector3(1.5, 1.85, 10.6), 0.1);
+    camera.lookAt(1.85, 1.35, 7.5);
+  } else if (!dialogOpen) {
+    updatePlayer(delta, time);
+    updateEmployees(delta, time);
+    updateNearby();
+  }
+
+  renderer.render(scene, camera);
 }
-updateStats();
+
+updateHUD();
 loop();
 </script>
 </body>
 </html>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luxe Empire | Business Simulation</title>
-<style>
-:root {
-  --rose:#c9829e;
-  --pink:#f4dce5;
-  --cream:#fffaf5;
-  --gold:#c5a15b;
-  --ink:#493b3e;
-  --muted:#89777b;
-  --line:#eadde0;
-  --green:#648b72;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:linear-gradient(135deg,#fffaf6,#f9edf1);
-  color:var(--ink);
-  font-family:Georgia,serif;
-}
-button,input {
-  font:inherit;
-}
-button {
-  cursor:pointer;
-  border:0;
-  border-radius:13px;
-  padding:12px 17px;
-  background:var(--rose);
-  color:white;
-}
-button:hover {filter:brightness(.96)}
-button.secondary {
-  background:white;
-  color:var(--ink);
-  border:1px solid var(--line);
-}
-button.gold {background:var(--gold)}
-.wrap {max-width:1200px;margin:auto;padding:22px}
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:22px;
-}
-header h1 {margin:0;font-size:34px}
-small,.muted {
-  color:var(--muted);
-  font-family:Arial,sans-serif;
-  font-size:13px;
-}
-.panel {
-  background:white;
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding:22px;
-  box-shadow:0 12px 35px #6b4b5815;
-}
-h2 {margin-top:0}
-.hidden {display:none!important}
-.choice-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:13px;
-  margin:20px 0;
-}
-.choice {
-  background:white;
-  color:var(--ink);
-  border:1px solid var(--line);
-  padding:0;
-  overflow:hidden;
-  text-align:left;
-}
-.choice.selected {
-  outline:3px solid var(--rose);
-}
-.choice .art {
-  background:linear-gradient(135deg,#f8e6eb,#fff2df);
-  height:95px;
-  display:grid;
-  place-items:center;
-  font-size:45px;
-}
-.choice .description {padding:13px}
-.choice b {display:block;margin-bottom:6px}
-.field {margin:12px 0}
-.field label {
-  display:block;
-  font:12px Arial;
-  color:var(--muted);
-  margin-bottom:6px;
-}
-input {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--line);
-  border-radius:12px;
-}
-.mode {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-  margin:17px 0;
-}
-.mode button {
-  background:white;
-  color:var(--ink);
-  border:1px solid var(--line);
-  text-align:left;
-}
-.mode button.selected {border:2px solid var(--rose)}
-.mode strong {display:block;margin-bottom:7px}
-.stats {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
-  margin:17px 0;
-}
-.stat {
-  background:white;
-  padding:15px;
-  border-radius:16px;
-  border:1px solid var(--line);
-}
-.stat span {
-  display:block;
-  color:var(--muted);
-  font:11px Arial;
-  text-transform:uppercase;
-}
-.stat b {font-size:23px;display:block;margin-top:8px}
-.layout {
-  display:grid;
-  grid-template-columns:1.2fr .8fr;
-  gap:16px;
-}
-.scene {
-  height:330px;
-  position:relative;
-  overflow:hidden;
-  border-radius:20px;
-  background:linear-gradient(#f5e2e5 0%,#fff0d9 65%,#d9c5b1 65%);
-  border:1px solid var(--line);
-}
-.window {
-  position:absolute;
-  top:30px;
-  left:8%;
-  right:8%;
-  height:150px;
-  border:10px solid white;
-  background:linear-gradient(135deg,#d8e8e7,#f7f0df);
-}
-.sun {
-  position:absolute;
-  right:15%;
-  top:45px;
-  width:55px;
-  height:55px;
-  border-radius:50%;
-  background:#f7d58c;
-}
-.desk {
-  position:absolute;
-  left:10%;
-  right:10%;
-  bottom:70px;
-  height:50px;
-  background:#a77e65;
-  border-radius:10px;
-}
-.person {
-  position:absolute;
-  bottom:112px;
-  font-size:70px;
-}
-.ceo {left:24%}
-.staff {right:23%}
-.scene-label {
-  position:absolute;
-  bottom:12px;
-  left:15px;
-  background:#ffffffdd;
-  padding:8px 12px;
-  border-radius:20px;
-  font:11px Arial;
-}
-.tabs {
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin:17px 0;
-}
-.tabs button {
-  background:white;
-  color:var(--ink);
-  border:1px solid var(--line);
-}
-.tabs button.active {
-  background:var(--rose);
-  color:white;
-}
-.character {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  background:white;
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:12px;
-  margin:10px 0;
-}
-.avatar {
-  font-size:38px;
-  background:#f9e9ed;
-  border-radius:12px;
-  padding:7px;
-}
-.character small {display:block;margin-top:5px}
-.log {
-  max-height:230px;
-  overflow:auto;
-  font:13px Arial;
-  line-height:1.5;
-}
-.log div {
-  padding:8px 0;
-  border-bottom:1px solid #f1e8e9;
-}
-.tiles {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-}
-.tile {
-  background:white;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:15px;
-}
-.tile .emoji {font-size:30px}
-.tile p {
-  font:13px Arial;
-  color:var(--muted);
-  line-height:1.5;
-}
-footer {
-  text-align:center;
-  padding:25px;
-  color:var(--muted);
-  font:12px Arial;
-}
-@media(max-width:800px) {
-  .layout {grid-template-columns:1fr}
-  .stats {grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:500px) {
-  .wrap {padding:12px}
-  .mode {grid-template-columns:1fr}
-  .tiles {grid-template-columns:1fr}
-  header h1 {font-size:26px}
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-
-<header>
-  <div>
-    <small>CAMPUSKIT PRESENTS</small>
-    <h1>✦ Luxe Empire</h1>
-    <small>Build your business. Create your empire.</small>
-  </div>
-  <button class="secondary" onclick="newGame()">＋ New Game</button>
-</header>
-
-<!-- NEW GAME SCREEN -->
-<section id="start" class="panel">
-  <h2>Welcome, future CEO! 💗</h2>
-  <p class="muted">Choose your company, create your character, and start building your business empire.</p>
-
-  <h3>Choose your starting business</h3>
-  <div class="choice-grid" id="choices"></div>
-
-  <div class="field">
-    <label>Company Name</label>
-    <input id="companyName" value="Luxe Empire">
-  </div>
-
-  <div class="field">
-    <label>CEO Name</label>
-    <input id="ceoName" value="Alex Morgan">
-  </div>
-
-  <div class="field">
-    <label>Create a custom business (optional)</label>
-    <input id="customBusiness" placeholder="Enter your own business idea">
-  </div>
-
-  <h3>Choose your game mode</h3>
-  <div class="mode">
-    <button id="careerBtn" class="selected" onclick="setMode('career')">
-      <strong>🌱 Career Mode</strong>
-      <span class="muted">Start small, earn money, and grow your company.</span>
-    </button>
-    <button id="sandboxBtn" onclick="setMode('sandbox')">
-      <strong>💎 Sandbox Mode</strong>
-      <span class="muted">Start with $1 million and build freely.</span>
-    </button>
-  </div>
-
-  <button onclick="startGame()">Open My Company →</button>
-</section>
-
-<!-- GAME SCREEN -->
-<section id="game" class="hidden">
-
-  <div class="gamehead">
-    <div>
-      <small id="modeLabel">CAREER MODE · DAY 1</small>
-      <h2 id="companyTitle">Luxe Empire</h2>
-      <span class="muted" id="businessType"></span>
-    </div>
-    <div>
-      <button class="secondary" onclick="showMeeting()">Boardroom Meeting</button>
-      <button class="gold" onclick="nextDay()">End Day →</button>
-    </div>
-  </div>
-
-  <div class="stats">
-    <div class="stat">
-      <span>Cash Balance</span>
-      <b id="cash">$25,000</b>
-    </div>
-    <div class="stat">
-      <span>Today's Revenue</span>
-      <b id="revenue">$0</b>
-    </div>
-    <div class="stat">
-      <span>Company Value</span>
-      <b id="value">$25,000</b>
-    </div>
-    <div class="stat">
-      <span>Reputation</span>
-      <b id="rep">50/100</b>
-    </div>
-  </div>
-
-  <div class="layout">
-    <div class="panel">
-      <div class="scene">
-        <div class="window"></div>
-        <div class="sun"></div>
-        <div class="person ceo" id="ceoAvatar">👩🏻‍💼</div>
-        <div class="person staff" id="staffAvatar">🧑🏽‍💼</div>
-        <div class="desk"></div>
-        <div class="scene-label" id="sceneName">YOUR HEADQUARTERS</div>
-      </div>
-
-      <div class="tabs">
-        <button class="active" onclick="tab('overview',this)">Overview</button>
-        <button onclick="tab('operations',this)">Operations</button>
-        <button onclick="tab('team',this)">Team</button>
-        <button onclick="tab('expansion',this)">Expansion</button>
-      </div>
-
-      <div id="tabContent"></div>
-    </div>
-
-    <div>
-      <div class="panel">
-        <h3>👥 Leadership Team</h3>
-        <div id="teamList"></div>
-        <button class="secondary" onclick="hire()">＋ Hire Employee · $2,000</button>
-      </div>
-
-      <div class="panel" style="margin-top:15px">
-        <h3>📋 Company Activity</h3>
-        <div class="log" id="activity"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>Luxe Empire · Your business story starts here ♡</footer>
-</div>
-
-<script>
-const businesses = [
-  ['Luxury Fashion House','👗','Create collections and build a fashion label.'],
-  ['Beauty & Skincare','🧴','Develop products and build a beauty brand.'],
-  ['Restaurant Group','🍽️','Manage restaurants, menus, and employees.'],
-  ['Technology Startup','💻','Build products and grow a technology company.'],
-  ['Hotel & Hospitality','🏨','Manage hotels and guest experiences.'],
-  ['Real Estate','🏙️','Buy properties and build a real estate portfolio.'],
-  ['Marketing Agency','📸','Win clients and lead creative campaigns.'],
-  ['Garden & Lifestyle','🪴','Build a lifestyle brand with plants and décor.']
-];
-
-let selected = 0;
-let mode = 'career';
-let state = {};
-
-function renderChoices() {
-  document.getElementById('choices').innerHTML =
-    businesses.map((b,i) => `
-      <button class="choice ${i===selected?'selected':''}" onclick="selectBusiness(${i})">
-        <div class="art">${b[1]}</div>
-        <div class="description">
-          <b>${b[0]}</b>
-          <span class="muted">${b[2]}</span>
-        </div>
-      </button>
-    `).join('');
-}
-
-function selectBusiness(i) {
-  selected = i;
-  renderChoices();
-}
-
-function setMode(m) {
-  mode = m;
-  document.getElementById('careerBtn').classList.toggle('selected',m==='career');
-  document.getElementById('sandboxBtn').classList.toggle('selected',m==='sandbox');
-}
-
-function startGame() {
-  const custom = document.getElementById('customBusiness').value.trim();
-
-  state = {
-    name: document.getElementById('companyName').value.trim() || 'Luxe Empire',
-    ceo: document.getElementById('ceoName').value.trim() || 'Alex Morgan',
-    business: custom || businesses[selected][0],
-    emoji: businesses[selected][1],
-    mode,
-    day: 1,
-    cash: mode==='career' ? 25000 : 1000000,
-    revenue: 0,
-    value: mode==='career' ? 25000 : 1000000,
-    rep: 50,
-    inventory: 100,
-    marketing: 1000,
-    employees: [
-      {name:'Jordan Blake',role:'Operations Manager',emoji:'🧑🏽‍💼',salary:2000},
-      {name:'Taylor Reed',role:'Marketing Lead',emoji:'👩🏼‍💻',salary:1800}
-    ],
-    activity: []
-  };
-
-  document.getElementById('start').classList.add('hidden');
-  document.getElementById('game').classList.remove('hidden');
-
-  document.getElementById('companyTitle').textContent = state.name;
-  document.getElementById('businessType').textContent = state.business;
-  document.getElementById('staffAvatar').textContent = state.emoji;
-
-  log('Welcome, '+state.ceo+'! Your company is officially open.');
-  render();
-  tab('overview',document.querySelector('.tabs button'));
-  saveGame();
-}
-
-function newGame() {
-  if (!confirm('Start a new company? Your current game will be replaced.')) return;
-  localStorage.removeItem('luxeEmpireSave');
-  document.getElementById('game').classList.add('hidden');
-  document.getElementById('start').classList.remove('hidden');
-}
-
-function money(n) {
-  return '$'+Math.round(n).toLocaleString();
-}
-
-function log(message) {
-  state.activity.unshift('Day '+state.day+': '+message);
-  state.activity = state.activity.slice(0,30);
-  const el = document.getElementById('activity');
-  if (el) el.innerHTML = state.activity.map(x=>'<div>'+x+'</div>').join('');
-}
-
-function render() {
-  document.getElementById('modeLabel').textContent =
-    (state.mode==='career'?'CAREER MODE':'SANDBOX MODE')+' · DAY '+state.day;
-
-  document.getElementById('sceneName').textContent =
-    'HEADQUARTERS · DAY '+state.day;
-
-  document.getElementById('cash').textContent = money(state.cash);
-  document.getElementById('revenue').textContent = money(state.revenue);
-  document.getElementById('value').textContent = money(state.value);
-  document.getElementById('rep').textContent = state.rep+'/100';
-
-  document.getElementById('teamList').innerHTML =
-    state.employees.map(e=>`
-      <div class="character">
-        <div class="avatar">${e.emoji}</div>
-        <div><b>${e.name}</b>
-        <small>${e.role} · ${money(e.salary)}/day</small></div>
-      </div>
-    `).join('');
-
-  document.getElementById('activity').innerHTML =
-    state.activity.map(x=>'<div>'+x+'</div>').join('');
-}
-
-function tab(which,btn) {
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-
-  const c = document.getElementById('tabContent');
-
-  if (which==='overview') {
-    c.innerHTML = `
-      <h3>Good morning, ${state.ceo}! ✨</h3>
-      <p class="muted">Your company is ready for another day. Review your business and make your next big decision.</p>
-      <div class="tiles">
-        <div class="tile"><div class="emoji">📦</div><b>Inventory</b><p>${state.inventory} units available.</p></div>
-        <div class="tile"><div class="emoji">📣</div><b>Marketing</b><p>Budget: ${money(state.marketing)}</p></div>
-        <div class="tile"><div class="emoji">⭐</div><b>Reputation</b><p>${state.rep}/100</p></div>
-      </div>
-    `;
-  }
-
-  if (which==='operations') {
-    c.innerHTML = `
-      <h3>Daily Operations</h3>
-      <p class="muted">Choose how to invest in your business.</p>
-      <div class="tiles">
-        <div class="tile"><div class="emoji">📣</div><b>Marketing</b><p>Spend $1,000 on a campaign.</p><button onclick="investMarketing()">Launch</button></div>
-        <div class="tile"><div class="emoji">📦</div><b>Inventory</b><p>Buy 50 units for $2,500.</p><button onclick="restock()">Restock</button></div>
-        <div class="tile"><div class="emoji">💰</div><b>Pricing</b><p>Raise your prices.</p><button onclick="pricing()">Adjust</button></div>
-      </div>
-    `;
-  }
-
-  if (which==='team') {
-    c.innerHTML = `
-      <h3>Your People Make the Company</h3>
-      <p class="muted">Hire specialists as your company grows.</p>
-      <button onclick="hire()">＋ Hire Specialist · $2,000</button>
-      <p class="muted">Current employees: ${state.employees.length}</p>
-    `;
-  }
-
-  if (which==='expansion') {
-    c.innerHTML = `
-      <h3>Expand Your Empire</h3>
-      <p class="muted">Career Mode requires $75,000 company value to open a second location.</p>
-      <div class="tile">
-        <div class="emoji">🏬</div>
-        <b>Second Location</b>
-        <p>Investment: $30,000.</p>
-        <button onclick="expand()">Open Location</button>
-      </div>
-      <div class="tile" style="margin-top:10px">
-        <div class="emoji">🏢</div>
-        <b>Second Company</b>
-        <p>Investment: $100,000.</p>
-        <button onclick="secondCompany()">Launch Company</button>
-      </div>
-    `;
-  }
-}
-
-function investMarketing() {
-  if (state.cash<1000) return alert('Not enough cash.');
-  state.cash-=1000;
-  state.marketing+=500;
-  state.rep=Math.min(100,state.rep+3);
-  log('Marketing campaign launched. Brand visibility improved.');
-  render();
-  saveGame();
-  tab('operations');
-}
-
-function restock() {
-  if (state.cash<2500) return alert('Not enough cash.');
-  state.cash-=2500;
-  state.inventory+=50;
-  log('Restocked 50 units of inventory.');
-  render();
-  saveGame();
-  tab('operations');
-}
-
-function pricing() {
-  state.rep=Math.max(0,state.rep-2);
-  state.value+=1500;
-  log('You raised prices. Profit margins may improve, but some customers were unhappy.');
-  render();
-  saveGame();
-  tab('operations');
-}
-
-function hire() {
-  if (state.cash<2000) return alert('Not enough cash to hire.');
-  const names=['Morgan Ellis','Casey Parker','Riley Brooks','Avery Quinn','Jamie Carter'];
-  const roles=['Finance Director','Customer Experience Lead','Sales Manager','Product Designer','People & Culture Manager'];
-  const i=state.employees.length%names.length;
-
-  state.cash-=2000;
-  state.employees.push({
-    name:names[i],
-    role:roles[i],
-    emoji:['👩🏽‍💼','🧑🏻‍💻','👨🏾‍💼','👩🏻‍🎨'][i%4],
-    salary:2000
-  });
-
-  log('You hired '+names[i]+' as '+roles[i]+'.');
-  render();
-  saveGame();
-  tab('team');
-}
-
-function expand() {
-  if (state.mode==='career' && state.value<75000)
-    return alert('Reach a company value of $75,000 first.');
-
-  if (state.cash<30000) return alert('You need $30,000.');
-
-  state.cash-=30000;
-  state.value+=40000;
-  state.rep=Math.min(100,state.rep+5);
-  log('Congratulations! Your second location is open.');
-  render();
-  saveGame();
-  tab('expansion');
-}
-
-function secondCompany() {
-  if (state.cash<100000) return alert('You need $100,000.');
-  state.cash-=100000;
-  state.value+=125000;
-  log('You launched a second company. Your empire now has two businesses!');
-  render();
-  saveGame();
-  tab('expansion');
-}
-
-function showMeeting() {
-  const approved = confirm(
-    'BOARDROOM MEETING\n\n'+
-    'Jordan, Operations Manager:\n'+
-    '"We could invest in inventory to prepare for higher demand."\n\n'+
-    'Approve a $2,500 inventory investment?'
-  );
-
-  if (approved) {
-    restock();
-  } else {
-    log('You postponed the inventory investment after the meeting.');
-    render();
-    saveGame();
-  }
-}
-
-function nextDay() {
-  const demand = Math.max(
-    8,
-    Math.round(20+state.rep*.35+state.marketing/300)
-  );
-
-  const sold = Math.min(state.inventory,demand);
-  const income = sold*120;
-  const payroll = state.employees.reduce((a,e)=>a+e.salary,0);
-  const expenses = payroll+700+Math.round(state.marketing*.15);
-
-  state.revenue=income;
-  state.cash+=income-expenses;
-  state.inventory-=sold;
-  state.value=Math.max(
-    0,
-    state.value+(income-expenses)*1.5+sold*20
-  );
-
-  if (state.cash<0) {
-    state.rep=Math.max(0,state.rep-4);
-    log('Cash is running low. Review your expenses.');
-  } else if (income>expenses) {
-    state.rep=Math.min(100,state.rep+1);
-  }
-
-  state.day++;
-  log('You sold '+sold+' units and earned '+money(income)+'. Operating costs were '+money(expenses)+'.');
-
-  render();
-  saveGame();
-  tab('overview',document.querySelector('.tabs button'));
-}
-
-function saveGame() {
-  if (state.name) {
-    localStorage.setItem('luxeEmpireSave',JSON.stringify(state));
-  }
-}
-
-function loadGame() {
-  const saved=localStorage.getItem('luxeEmpireSave');
-  if (!saved) return;
-
-  try {
-    state=JSON.parse(saved);
-    document.getElementById('start').classList.add('hidden');
-    document.getElementById('game').classList.remove('hidden');
-    document.getElementById('companyTitle').textContent=state.name;
-    document.getElementById('businessType').textContent=state.business;
-    document.getElementById('staffAvatar').textContent=state.emoji;
-    render();
-    tab('overview',document.querySelector('.tabs button'));
-  } catch(error) {
-    localStorage.removeItem('luxeEmpireSave');
-  }
-}
-
-renderChoices();
-loadGame();
-</script>
-</body>
-</html>
-
-
