@@ -500,8 +500,66 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
   const lips = sphere(0.032, lipMat, 0, -0.09, 0.205, headPivot);
   lips.scale.set(1.3, 0.5, 0.45);
 
+  
   const hairGroup = new THREE.Group();
   headPivot.add(hairGroup);
+
+  // Smooth hair cap: sits on top of the head, away from the eyes.
+  const crown = sphere(0.245, hairMat, 0, 0.075, -0.045, hairGroup);
+  crown.scale.set(1.02, 0.68, 0.90);
+
+  // Main hair volume stays behind the face.
+  const backHair = sphere(
+    0.22,
+    hairMat,
+    0,
+    -0.15,
+    -0.17,
+    hairGroup
+  );
+  backHair.scale.set(1.05, 1.45, 0.58);
+
+  // Side locks sit beside the head, never across the eyes.
+  function sideLock(side, length = 0.75) {
+    const lock = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.065, length, 6, 12),
+      hairMat
+    );
+
+    lock.position.set(side * 0.205, -0.16, -0.075);
+    lock.rotation.z = side * -0.08;
+    lock.scale.set(0.85, 1, 0.75);
+    lock.castShadow = true;
+    hairGroup.add(lock);
+  }
+
+  if (hairStyle === "waves") {
+    // Long hair flowing down the back.
+    backHair.scale.set(1.08, 1.75, 0.62);
+    sideLock(-1, 0.95);
+    sideLock(1, 0.95);
+
+  } else if (hairStyle === "bob") {
+    // Short, rounded bob with a clear face.
+    backHair.scale.set(1.12, 0.95, 0.68);
+    sideLock(-1, 0.35);
+    sideLock(1, 0.35);
+
+  } else if (hairStyle === "bun") {
+    // Sleek pulled-back executive bun.
+    backHair.scale.set(1.0, 1.0, 0.58);
+
+    const bun = sphere(
+      0.13,
+      hairMat,
+      0,
+      0.27,
+      -0.23,
+      hairGroup
+    );
+    bun.scale.set(1.05, 0.95, 0.95);
+  }
+
 
   const crown = sphere(0.245, hairMat, 0, 0.06, -0.02, hairGroup);
   crown.scale.set(1.02, 0.95, 1.02);
