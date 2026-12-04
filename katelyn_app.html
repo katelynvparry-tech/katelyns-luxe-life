@@ -123,6 +123,7 @@ footer {
 
 <nav>
   <button onclick="showScreen('home')">Home</button>
+  <button onclick="showScreen('business')">Business Tools</button>
   <button onclick="showScreen('finals')">Finals</button>
   <button onclick="showScreen('split')">Split Bills</button>
   <button onclick="showScreen('books')">Textbooks</button>
@@ -131,10 +132,20 @@ footer {
 
 <!-- HOME SCREEN -->
 <section id="home" class="screen active">
+  div class="intro">
+    <h2>Your everyday toolkit, with a business-minded twist ✨</h2>
+    <p>Use quick calculators for everyday decisions, practice your business skills, and keep your campus essentials together. The business simulation game can be added here as a future feature.</p>
+  </div>
   <div class="card">
     <h2>Hello, Queen! 👑</h2>
     <p>Your campus companion for college life.</p>
-
+</div>
+  <div class="home-grid">
+     <article class="feature">
+      <div class="emoji">🧮</div><h3>Everyday Business Calculators</h3>
+      <p>Work out revenue, profit, pricing, taxes, payroll, budgets, and more.</p>
+      <button class="action" onclick="showScreen('business')">Open Business Tools</button>
+    </article>
     <div class="feature">
       <h3>Finance Equations ✨</h3>
       <p>Plug-and-play calculators for ratios, bonds & NPV.</p>
@@ -168,6 +179,94 @@ footer {
     </div>
   </div>
 </section>
+<!-- Everyday Business Calculators -->
+  <section id="business" class="screen">
+  <div class="intro">
+    <h2>Everyday Business Calculators 🧮</h2>
+    <p>Enter your numbers and your results update automatically. These are practical planning tools; actual business profit may also depend on fees, taxes, financing, and other costs.</p>
+  </div>
+  <div class="calc-grid">
+    <article class="calc-card">
+      <h3>1. Revenue Calculator</h3><div class="formula">Revenue = Selling price × Units sold</div>
+      <label for="revPrice">Selling price per item ($)</label><input id="revPrice" type="number" min="0" step="0.01" placeholder="e.g. 25" oninput="calcRevenue()">
+      <label for="revUnits">Units sold</label><input id="revUnits" type="number" min="0" step="1" placeholder="e.g. 40" oninput="calcRevenue()">
+      <div class="result" id="revResult" aria-live="polite">Revenue: —</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>2. Profit & Loss Calculator</h3><div class="formula">Profit / Loss = Revenue − Total expenses</div>
+      <label for="plRevenue">Revenue ($)</label><input id="plRevenue" type="number" step="0.01" placeholder="e.g. 2000" oninput="calcPL()">
+      <label for="plExpenses">Total expenses ($)</label><input id="plExpenses" type="number" step="0.01" placeholder="e.g. 1350" oninput="calcPL()">
+      <div class="result" id="plResult" aria-live="polite">Net result: —</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>3. Expense Total Calculator</h3><div class="formula">Total expenses = Add all expense categories</div>
+      <label for="expRent">Rent / workspace ($)</label><input id="expRent" type="number" min="0" step=".01" placeholder="0" oninput="calcExpenses()">
+      <label for="expSupplies">Supplies / inventory ($)</label><input id="expSupplies" type="number" min="0" step=".01" placeholder="0" oninput="calcExpenses()">
+      <label for="expOther">Other expenses ($)</label><input id="expOther" type="number" min="0" step=".01" placeholder="0" oninput="calcExpenses()">
+      <div class="result" id="expResult" aria-live="polite">Total expenses: —</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>4. Product Pricing Calculator</h3><div class="formula">Selling price = Unit cost × (1 + markup %)</div>
+      <label for="priceCost">Cost to make / buy one item ($)</label><input id="priceCost" type="number" min="0" step=".01" placeholder="e.g. 12" oninput="calcPricing()">
+      <label for="priceMarkup">Markup (%)</label><input id="priceMarkup" type="number" min="0" step=".01" placeholder="e.g. 50" oninput="calcPricing()">
+      <div class="result" id="priceResult" aria-live="polite">Suggested price: —</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>5. Discount Calculator</h3><div class="formula">Sale price = Original price − Discount</div>
+      <label for="discOriginal">Original price ($)</label><input id="discOriginal" type="number" min="0" step=".01" placeholder="e.g. 80" oninput="calcDiscount()">
+      <label for="discPercent">Discount (%)</label><input id="discPercent" type="number" min="0" max="100" step=".01" placeholder="e.g. 20" oninput="calcDiscount()">
+      <div class="result" id="discResult" aria-live="polite">Sale price: —</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>6. Sales Tax Calculator</h3><div class="formula">Total = Price + (Price × Tax rate)</div>
+      <label for="taxPrice">Price before tax ($)</label><input id="taxPrice" type="number" min="0" step=".01" placeholder="e.g. 50" oninput="calcTax()">
+      <label for="taxRate">Sales tax rate (%)</label><input id="taxRate" type="number" min="0" step=".001" placeholder="Enter applicable rate" oninput="calcTax()">
+      <div class="result" id="taxResult" aria-live="polite">Tax and total: —</div>
+      <div class="note">Enter the tax rate that applies to your location and purchase.</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>7. Payroll Calculator</h3><div class="formula">Gross pay = Hours worked × Hourly rate</div>
+      <label for="payHours">Hours worked</label><input id="payHours" type="number" min="0" step=".01" placeholder="e.g. 32" oninput="calcPayroll()">
+      <label for="payRate">Hourly rate ($)</label><input id="payRate" type="number" min="0" step=".01" placeholder="e.g. 18" oninput="calcPayroll()">
+      <div class="result" id="payResult" aria-live="polite">Estimated gross pay: —</div>
+      <div class="note">Basic estimate before overtime rules, deductions, and taxes.</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>8. Break-Even Calculator</h3><div class="formula">Break-even units = Fixed costs ÷ (Price − Variable cost per unit)</div>
+      <label for="beFixed">Fixed costs ($)</label><input id="beFixed" type="number" min="0" step=".01" placeholder="e.g. 1000" oninput="calcBreakEven()">
+      <label for="bePrice">Selling price per unit ($)</label><input id="bePrice" type="number" min="0" step=".01" placeholder="e.g. 30" oninput="calcBreakEven()">
+      <label for="beVariable">Variable cost per unit ($)</label><input id="beVariable" type="number" min="0" step=".01" placeholder="e.g. 12" oninput="calcBreakEven()">
+      <div class="result" id="beResult" aria-live="polite">Break-even point: —</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>9. Profit Margin Calculator</h3><div class="formula">Profit margin = (Profit ÷ Revenue) × 100</div>
+      <label for="marginProfit">Profit ($)</label><input id="marginProfit" type="number" step=".01" placeholder="e.g. 500" oninput="calcMargin()">
+      <label for="marginRevenue">Revenue ($)</label><input id="marginRevenue" type="number" min="0" step=".01" placeholder="e.g. 2000" oninput="calcMargin()">
+      <div class="result" id="marginResult" aria-live="polite">Profit margin: —</div>
+    </article>
+
+    <article class="calc-card">
+      <h3>10. Monthly Business Budget</h3><div class="formula">Remaining cash = Monthly income − Planned expenses</div>
+      <label for="budgetIncome">Monthly income ($)</label><input id="budgetIncome" type="number" min="0" step=".01" placeholder="e.g. 5000" oninput="calcBudget()">
+      <label for="budgetExpenses">Monthly expenses ($)</label><input id="budgetExpenses" type="number" min="0" step=".01" placeholder="e.g. 3700" oninput="calcBudget()">
+      <div class="result" id="budgetResult" aria-live="polite">Remaining cash: —</div>
+    </article>
+  </div>
+  <div class="card">
+    <h2>Want the finance formulas too?</h2>
+    <p>Your separate Finance Equations page is intended for financial statements, liquidity and turnover ratios, debt, profitability, and DuPont calculations.</p>
+    <a href="equations.html">Open Finance Equations →</a>
+  </div>
+</section>
+
 
 <!-- FINALS SCREEN -->
 <section id="finals" class="screen">
