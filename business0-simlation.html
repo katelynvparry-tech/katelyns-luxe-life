@@ -1196,6 +1196,321 @@ function loop() {
   renderer.render(scene, camera);
 }
 
+// ==========================================
+// KATELYN'S LUXE LIFE — EMPIRE SHOP SYSTEM
+// This code runs inside the existing 3D module.
+// ==========================================
+
+state.ownedBusinesses = state.ownedBusinesses || ["Luxe Life Shop"];
+state.activeBusiness = state.activeBusiness || "Luxe Life Shop";
+state.buildItems = state.buildItems || [];
+
+const empireStyle = document.createElement("style");
+empireStyle.textContent = `
+#empireButton {
+  position:fixed;right:18px;bottom:18px;z-index:100;
+  background:linear-gradient(135deg,#fff8ed,#edcbd5);
+  color:#795c39;border:1px solid #c9a56b;
+  border-radius:14px;padding:14px 19px;
+  font-weight:bold;cursor:pointer;
+  box-shadow:0 5px 20px #0003;
+}
+#empirePanel {
+  display:none;position:fixed;z-index:110;
+  inset:3%;overflow-y:auto;padding:24px;
+  background:#fffaf4;color:#70553c;
+  border:2px solid #c9a56b;border-radius:20px;
+  box-shadow:0 15px 55px #0005;
+  font-family:Georgia,serif;
+}
+#empirePanel h2,#empirePanel h3 {color:#a47b49}
+#empirePanel .empireGrid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:13px;margin:15px 0;
+}
+#empirePanel .empireCard {
+  background:white;border:1px solid #ead9c6;
+  border-radius:13px;padding:15px;
+}
+#empirePanel .empireCard p {
+  font:13px/1.5 Arial;min-height:42px;
+}
+#empirePanel button {
+  background:#b99562;color:white;border:0;
+  padding:10px 13px;border-radius:9px;
+  cursor:pointer;font-weight:bold;
+}
+#empirePanel button:disabled {opacity:.45}
+#empirePanel .empireClose {
+  float:right;background:#eadde0;color:#76552f;
+}
+#empirePanel .empireSection {
+  border-top:1px solid #ead9c6;
+  margin-top:20px;padding-top:12px;
+}
+#empireBalance {
+  font:14px Arial;color:#a47783;
+}
+`;
+
+document.head.appendChild(empireStyle);
+
+const empireButton = document.createElement("button");
+empireButton.id = "empireButton";
+empireButton.textContent = "🏛️ Empire & Shopping";
+document.body.appendChild(empireButton);
+
+const empirePanel = document.createElement("div");
+empirePanel.id = "empirePanel";
+
+empirePanel.innerHTML = `
+  <button class="empireClose" id="empireClose">Close ✕</button>
+  <h2>♡ Katelyn's Luxe Life Empire</h2>
+  <p id="empireBalance"></p>
+
+  <div class="empireSection">
+    <h3>🏢 Purchase Properties</h3>
+    <div class="empireGrid">
+      <div class="empireCard">
+        <h3>♡ Luxe Life Shop</h3>
+        <p>Fashion, beauty, skincare, jewelry and lifestyle products.</p>
+        <button id="empireEnterShop">Manage Shop</button>
+      </div>
+
+      <div class="empireCard">
+        <h3>🐾 Pet Café</h3>
+        <p>A pet-friendly café with treats, play areas and pet supplies.</p>
+        <button id="empireBuyPet">Purchase · $22,000</button>
+      </div>
+
+      <div class="empireCard">
+        <h3>🍣 Sushi Café</h3>
+        <p>Sushi, sashimi, edible flowers and floral teas.</p>
+        <button id="empireBuySushi">Purchase · $30,000</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="empireSection">
+    <h3>🏬 Your Businesses</h3>
+    <div id="empireOwned" class="empireGrid"></div>
+  </div>
+
+  <div class="empireSection">
+    <h3>🛍️ Furniture & Equipment Store</h3>
+    <p>Purchase items to add to your current 3D headquarters.</p>
+    <div class="empireGrid" id="empireCatalog"></div>
+  </div>
+`;
+
+document.body.appendChild(empirePanel);
+
+const empireProducts = [
+  {id:"display",name:"Display Table",price:1200,description:"A luxury product display."},
+  {id:"checkout",name:"Checkout Counter",price:1800,description:"A customer checkout station."},
+  {id:"plant",name:"Luxury Plant",price:250,description:"Decorate your business."},
+  {id:"lamp",name:"Gold Floor Lamp",price:450,description:"Elegant lighting."},
+  {id:"beauty",name:"Beauty Station",price:2400,description:"Beauty service equipment."},
+  {id:"pet",name:"Pet Care Station",price:1600,description:"Equipment for your Pet Café.",business:"Pet Café"},
+  {id:"sushi",name:"Sushi Preparation Station",price:3200,description:"Equipment for your Sushi Café.",business:"Sushi Café"},
+  {id:"stock",name:"25 Units of Inventory",price:1000,description:"Restock your products."}
+];
+
+function empireMessage(message) {
+  showToast(message);
+}
+
+function empireRefresh() {
+  document.getElementById("empireBalance").textContent =
+    "Active business: " + state.activeBusiness +
+    "  ·  Business cash: $" + state.cash.toLocaleString();
+
+  const owned = document.getElementById("empireOwned");
+  owned.innerHTML = "";
+
+  state.ownedBusinesses.forEach(name => {
+    const card = document.createElement("div");
+    card.className = "empireCard";
+
+    const heading = document.createElement("h3");
+    heading.textContent = name;
+
+    const button = document.createElement("button");
+    button.textContent =
+      name === state.activeBusiness ? "Currently Managing" : "Manage Business";
+    button.disabled = name === state.activeBusiness;
+
+    button.onclick = () => {
+      state.activeBusiness = name;
+      empireRefresh();
+      empireMessage("You are now managing " + name + ".");
+    };
+
+    card.append(heading,button);
+    owned.appendChild(card);
+  });
+
+  document.getElementById("empireBuyPet").disabled =
+    state.ownedBusinesses.includes("Pet Café");
+
+  document.getElementById("empireBuySushi").disabled =
+    state.ownedBusinesses.includes("Sushi Café");
+}
+
+function empireFurniture(type) {
+  const group = new THREE.Group();
+
+  const goldMat = new THREE.MeshStandardMaterial({
+    color:0xc6a36a,metalness:.55,roughness:.35
+  });
+  const creamMat = new THREE.MeshStandardMaterial({color:0xf0e5d5});
+  const pinkMat = new THREE.MeshStandardMaterial({color:0xd9a7b4});
+  const greenMat = new THREE.MeshStandardMaterial({color:0x63866a});
+
+  function part(geometry,material,x,y,z) {
+    const mesh = new THREE.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  if(type === "display" || type === "checkout") {
+    part(new THREE.BoxGeometry(1.8,.18,1),creamMat,0,.95,0);
+
+    [-.78,.78].forEach(x => {
+      [-.38,.38].forEach(z => {
+        part(new THREE.BoxGeometry(.12,.9,.12),goldMat,x,.45,z);
+      });
+    });
+
+    if(type === "checkout") {
+      part(new THREE.BoxGeometry(.35,.22,.28),pinkMat,.35,1.15,0);
+    }
+  }
+
+  if(type === "plant") {
+    part(new THREE.CylinderGeometry(.22,.28,.42,12),pinkMat,0,.21,0);
+    part(new THREE.SphereGeometry(.48,12,10),greenMat,0,.85,0);
+    part(new THREE.SphereGeometry(.32,12,10),greenMat,.25,1.12,.05);
+  }
+
+  if(type === "lamp") {
+    part(new THREE.CylinderGeometry(.06,.08,1.7,10),goldMat,0,.85,0);
+    part(new THREE.SphereGeometry(.28,12,10),pinkMat,0,1.75,0);
+  }
+
+  if(["beauty","pet","sushi"].includes(type)) {
+    part(new THREE.BoxGeometry(1.5,.9,.8),creamMat,0,.45,0);
+    part(new THREE.BoxGeometry(1.6,.12,.9),goldMat,0,.95,0);
+    part(new THREE.BoxGeometry(.25,.35,.25),pinkMat,0,1.17,0);
+  }
+
+  return group;
+}
+
+function empirePurchaseBusiness(name,cost) {
+  if(state.ownedBusinesses.includes(name)) return;
+
+  if(state.cash < cost) {
+    empireMessage("You need more business cash for this property!");
+    return;
+  }
+
+  state.cash -= cost;
+  state.ownedBusinesses.push(name);
+
+  updateHUD();
+  empireRefresh();
+
+  empireMessage("Congratulations! You purchased " + name + "!");
+}
+
+function empirePurchaseItem(product) {
+  if(state.cash < product.price) {
+    empireMessage("Not enough business cash!");
+    return;
+  }
+
+  if(product.business &&
+     !state.ownedBusinesses.includes(product.business)) {
+    empireMessage("Purchase the " + product.business + " first!");
+    return;
+  }
+
+  state.cash -= product.price;
+
+  if(product.id === "stock") {
+    state.inventory += 25;
+    empireMessage("Your delivery arrived! 25 inventory units added.");
+  } else {
+    const object = empireFurniture(product.id);
+    const index = state.buildItems.length;
+
+    object.position.set(
+      -5 + (index % 4) * 2.5,
+      0,
+      -2 + Math.floor(index / 4) * 2.2
+    );
+
+    scene.add(object);
+
+    state.buildItems.push({
+      name:product.name,
+      type:product.id,
+      business:state.activeBusiness,
+      object:object
+    });
+
+    empireMessage(product.name + " added to your 3D world!");
+  }
+
+  updateHUD();
+  empireRefresh();
+}
+
+empireProducts.forEach(product => {
+  const card = document.createElement("div");
+  card.className = "empireCard";
+
+  const heading = document.createElement("h3");
+  heading.textContent = product.name;
+
+  const description = document.createElement("p");
+  description.textContent = product.description;
+
+  const button = document.createElement("button");
+  button.textContent = "Purchase · $" + product.price.toLocaleString();
+  button.onclick = () => empirePurchaseItem(product);
+
+  card.append(heading,description,button);
+  document.getElementById("empireCatalog").appendChild(card);
+});
+
+empireButton.onclick = () => {
+  empirePanel.style.display = "block";
+  empireRefresh();
+};
+
+document.getElementById("empireClose").onclick = () => {
+  empirePanel.style.display = "none";
+};
+
+document.getElementById("empireBuyPet").onclick = () =>
+  empirePurchaseBusiness("Pet Café",22000);
+
+document.getElementById("empireBuySushi").onclick = () =>
+  empirePurchaseBusiness("Sushi Café",30000);
+
+document.getElementById("empireEnterShop").onclick = () => {
+  state.activeBusiness = "Luxe Life Shop";
+  empireRefresh();
+  empireMessage("You are managing Luxe Life Shop!");
+};
+
+empireRefresh();
+
 updateHUD();
 loop();
 </script>
