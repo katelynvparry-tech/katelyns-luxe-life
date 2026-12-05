@@ -504,10 +504,9 @@ function buildCharacter({ skin = "#dba684", outfit = "#c98296", hair = "#4a3226"
   const hairGroup = new THREE.Group();
   headPivot.add(hairGroup);
 
-  // Hair cap sits on top of the head.
-// Fuller hair cap covering the entire top of the head
-const crown = sphere(0.255, hairMat, 0, 0.105, -0.015, hairGroup);
-crown.scale.set(1.12, 0.90, 1.08);
+// Full hair cap: covers the top without covering the eyes
+const crown = sphere(0.255, hairMat, 0, 0.15, -0.075, hairGroup);
+crown.scale.set(1.08, 0.78, 0.95);
 
   // Main hair stays behind the face.
   const backHair = sphere(0.22, hairMat, 0, -0.15, -0.17, hairGroup);
