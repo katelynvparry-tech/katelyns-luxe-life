@@ -351,25 +351,38 @@ export function renderCreature2D5D(creature, options = {}) {
   const hasJelly = species.includes("jellyfish") || species.includes("anemone") || appearance.bodyShape === "bell" || appendageTypes.includes("tendrils");
   const hasFungi = species.includes("fungi") || appendageTypes.includes("spore-caps") || !!appearance.freckles;
   const hasPlants = species.includes("plants") || appendageTypes.includes("leaves") || !!appearance.leafVeins;
-  const [light, mid, deep] = appearance.palette.colors;
+  // Derive the visible palette from inherited biology, not an old saved cosmetic preset.
+  // This lets legacy Peach Blossom saves reveal their jellyfish/fungi/plant lineage
+  // without changing the saved companion record.
+  const biologicalPalette = createBiologicalPalette(species);
+  const [light, mid, deep] = biologicalPalette.colors;
   const stage = creature.growth?.stage || "baby";
   const stageScale = stage === "baby" ? 0.82 : stage === "juvenile" ? 0.93 : 1;
   const name = safeText(creature.name || "Your Little Luxe");
   const id = "creature-" + safeText(creature.id || "preview").replace(/[^a-zA-Z0-9_-]/g, "");
   const appendages = [];
   const evolution = deriveBiologicalEvolution(creature);
-  const count = Math.max(4, Math.min(8, Number(appearance.appendageCount) || 5));
-  // Biological identity is authoritative, including for older saved companions.
-  if (hasJelly) for (let i=0;i<count;i++) {
-    const side=i%2===0?-1:1, offset=Math.floor(i/2), x=150+side*(34+offset*13), y=154+offset*8;
-    appendages.push('<path d="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'" fill="none" stroke="'+mid+'" stroke-width="'+(i%2?5:7)+'" stroke-linecap="round" opacity=".9"><animate attributeName="d" dur="'+(2.7+offset*.22)+'s" repeatCount="indefinite" values="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+';M150 151 C'+(x+side*12)+' '+(y+12)+', '+(x-side*15)+' '+(y+38)+', '+(x-side*7)+' '+(y+68)+';M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'"/></path>');
+  const count = Math.max(6, Math.min(10, Number(appearance.appendageCount) || 8));
+  // Jellyfish tentacles begin at separate points along the bell rim.
+  // This avoids the old overlapping pair that looked like two dangling legs.
+  if (hasJelly) {
+    const positions = [91, 112, 132, 168, 188, 209, 101, 199, 122, 178].slice(0, count);
+    positions.forEach((x, i) => {
+      const center = (x - 150) / 59;
+      const endX = x + center * (13 + (i % 3) * 5);
+      const endY = 226 + (i % 3) * 5;
+      const startY = 139 + Math.abs(center) * 7;
+      const curveX = x + center * 15;
+      appendages.push('<path d="M'+x+' '+startY+' C'+(x-7)+' 169, '+curveX+' 195, '+endX+' '+endY+'" fill="none" stroke="'+(i%2===0?mid:deep)+'" stroke-width="'+(i%3===0?5:3.5)+'" stroke-linecap="round" opacity=".88"><animate attributeName="d" dur="'+(2.5+(i%4)*.3)+'s" repeatCount="indefinite" values="M'+x+' '+startY+' C'+(x-7)+' 169, '+curveX+' 195, '+endX+' '+endY+';M'+x+' '+startY+' C'+(x+8)+' 170, '+(curveX-9)+' 195, '+(endX-5)+' '+(endY-3)+';M'+x+' '+startY+' C'+(x-7)+' 169, '+curveX+' 195, '+endX+' '+endY+'"/></path>');
+    });
   }
   const botanicalAppendages = hasPlants
     ? '<g stroke="' + deep + '" stroke-width="2" stroke-linejoin="round"><path d="M91 143 Q62 147 58 178 Q83 181 101 153Z M209 143 Q238 147 242 178 Q217 181 199 153Z" fill="' + mid + '" fill-opacity=".84"/><path d="M94 148 Q78 161 65 174 M206 148 Q222 161 235 174" fill="none" stroke-width="2"/></g>'
     : "";
+  // Keep the companion expressive, but let the biological silhouette lead.
   const eyes = appearance.eyeStyle === "spark"
-    ? '<path d="M121 124 l3 5 5 1 -5 2 -3 5 -2 -5 -5 -2 5 -1z M175 124 l3 5 5 1 -5 2 -3 5 -2 -5 -5 -2 5 -1z" fill="#49394d" opacity=".9"/>'
-    : '<ellipse cx="124" cy="128" rx="4.5" ry="6.5" fill="#49394d"/><ellipse cx="176" cy="128" rx="4.5" ry="6.5" fill="#49394d"/><circle cx="125" cy="126" r="1.5" fill="#fff"/><circle cx="177" cy="126" r="1.5" fill="#fff"/>';
+    ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".82"/>'
+    : '<ellipse cx="126" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><circle cx="127" cy="119.5" r="1.1" fill="#fff"/><circle cx="175" cy="119.5" r="1.1" fill="#fff"/>';
 
   let body;
   const biologicalBodyShape = hasJelly ? "bell" : primary === "plants" ? "pod" : primary === "fungi" ? "cluster" : appearance.bodyShape;
