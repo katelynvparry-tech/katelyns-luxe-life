@@ -12,14 +12,79 @@ The returned visual is layered SVG with gradients, depth,
 soft shadows, and subtle motion: a lightweight 2.5D style.
 */
 
-const PALETTES = [
-  { name: "Rosewater", colors: ["#f6b9cf", "#d98eae", "#fff0f5"] },
-  { name: "Moonlit Aqua", colors: ["#a8e5e5", "#65b9c2", "#e4ffff"] },
-  { name: "Lavender Mist", colors: ["#c9b9f1", "#9481c9", "#f2edff"] },
-  { name: "Peach Blossom", colors: ["#ffc6a8", "#e99b83", "#fff0df"] },
-  { name: "Celestial Gold", colors: ["#f3d58a", "#c99b42", "#fff4ce"] },
-  { name: "Sage Garden", colors: ["#b9d8ad", "#7fa77b", "#eff8df"] }
-];
+const BIOLOGICAL_PALETTES = {
+  jellyfish: {
+    name: "Oceanic",
+    colors: ["#A8E5E5", "#65B9C2", "#E4FFFF"]
+  },
+  fungi: {
+    name: "Mycelium",
+    colors: ["#C9B9F1", "#9481C9", "#F2EDFF"]
+  },
+  plants: {
+    name: "Botanical",
+    colors: ["#B9D8AD", "#7FA77B", "#EFF8DF"]
+  },
+  anemone: {
+    name: "Reef",
+    colors: ["#F4A9B8", "#D87591", "#FFE5EC"]
+  }
+};
+
+function hexToRgb(hex) {
+  const value = hex.replace("#", "");
+  return [
+    parseInt(value.slice(0, 2), 16),
+    parseInt(value.slice(2, 4), 16),
+    parseInt(value.slice(4, 6), 16)
+  ];
+}
+
+function rgbToHex(rgb) {
+  return "#" + rgb.map(value =>
+    Math.round(Math.max(0, Math.min(255, value)))
+      .toString(16).padStart(2, "0")
+  ).join("");
+}
+
+// Blend real species palettes. Primary biology has twice the
+// influence of each secondary species; no random preset is chosen.
+function createBiologicalPalette(influences) {
+  const valid = influences
+    .map(id => BIOLOGICAL_PALETTES[id])
+    .filter(Boolean);
+
+  if (!valid.length) {
+    return {
+      name: "Natural",
+      colors: ["#D8C9D8", "#A995B0", "#F8EFF8"]
+    };
+  }
+
+  const colors = [0, 1, 2].map(colorIndex => {
+    const rgbValues = valid.map(palette =>
+      hexToRgb(palette.colors[colorIndex])
+    );
+
+    const blended = [0, 1, 2].map(channel => {
+      const total = rgbValues.reduce(
+        (sum, rgb, index) =>
+          sum + rgb[channel] * (index === 0 ? 2 : 1),
+        0
+      );
+      return total / (rgbValues.length + 1);
+    });
+
+    return rgbToHex(blended);
+  });
+
+  return {
+    name: valid.length === 1
+      ? valid[0].name
+      : valid.map(palette => palette.name).join(" + "),
+    colors
+  };
+}
 
 const EYE_STYLES = ["moon", "oval", "spark"];
 const BODY_SHAPES = ["orb", "bell", "pod", "cluster"];
@@ -101,9 +166,9 @@ export function createCreatureFromEgg(egg, options = {}) {
   const ids = getInfluenceIds(egg);
   const seed = String(options.seed || egg.seed || egg.createdAt || "luxe-companion");
   const random = seededRandom(seed + ":companion");
-  const palette = choose(PALETTES, random, PALETTES[0]);
   const primary = ids.primary.toLowerCase();
   const influences = [primary, ...ids.secondary.map(id => id.toLowerCase())];
+  const palette = createBiologicalPalette(influences);
 
   const traits = {
     movement: unique(egg.behavior?.movement || []),
@@ -115,11 +180,23 @@ export function createCreatureFromEgg(egg, options = {}) {
   };
 
   const shapeSource = String(egg.shell?.architecture?.baseShape || "").toLowerCase();
+
+  // The primary species determines the recognizable core body plan.
+  // Secondary species contribute structural features through appendages,
+  // textures, growth patterns and markings below.
   let bodyShape = "orb";
-  if (shapeSource.includes("bell") || primary === "jellyfish") bodyShape = "bell";
-  else if (shapeSource.includes("pod") || shapeSource.includes("teardrop") || primary === "plants") bodyShape = "pod";
-  else if (shapeSource.includes("cluster") || primary === "fungi") bodyShape = "cluster";
-  else if (shapeSource.includes("dome") || shapeSource.includes("round")) bodyShape = "orb";
+  if (primary === "jellyfish" || primary === "anemone") {
+    bodyShape = "bell";
+  } else if (primary === "plants") {
+    bodyShape = "pod";
+  } else if (primary === "fungi") {
+    bodyShape = "cluster";
+  }
+
+  // Retain explicit egg architecture when it carries a distinct form.
+  if (shapeSource.includes("cluster")) bodyShape = "cluster";
+  else if (shapeSource.includes("pod") || shapeSource.includes("teardrop")) bodyShape = "pod";
+  else if (shapeSource.includes("bell")) bodyShape = "bell";
 
   const appendageTypes = [];
   if (influences.includes("jellyfish") || influences.includes("anemone")) {
