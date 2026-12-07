@@ -1,741 +1,292 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luxe Lens | Virtual Try-On ♡</title>
-
+<title>Luxe Lens | Virtual Try-On & Companion Couture</title>
 <style>
-:root {
-  --gold: #c9a45c;
-  --rose: #e8a0b0;
-  --cream: #fbf7f2;
-  --ink: #49413f;
-  --muted: #958783;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Georgia, serif;
-  background: var(--cream);
-  color: var(--ink);
-}
-
-header {
-  padding: 25px 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #eadfd8;
-  background: #fffdfb;
-}
-
-.logo {
-  font-size: 25px;
-  letter-spacing: 2px;
-  color: #a98749;
-}
-
-.logo small {
-  display: block;
-  font-family: Arial, sans-serif;
-  font-size: 9px;
-  letter-spacing: 4px;
-  margin-top: 6px;
-  color: var(--muted);
-}
-
-nav { display: flex; gap: 12px; flex-wrap: wrap; }
-
-button {
-  cursor: pointer;
-  border: 1px solid #e5d5cb;
-  background: white;
-  color: var(--ink);
-  padding: 11px 17px;
-  border-radius: 25px;
-  font-size: 12px;
-  transition: .25s;
-}
-
-button:hover, button.active {
-  background: #e8d6d0;
-  border-color: var(--rose);
-  transform: translateY(-2px);
-}
-
-.hero {
-  text-align: center;
-  padding: 35px 15px 20px;
-}
-
-.hero h1 {
-  font-size: clamp(30px, 5vw, 43px);
-  font-weight: normal;
-  margin-bottom: 8px;
-}
-
-.hero p {
-  color: var(--muted);
-  font-family: Arial, sans-serif;
-  font-size: 12px;
-  letter-spacing: 2px;
-}
-
-.studio {
-  max-width: 1250px;
-  margin: 20px auto;
-  padding: 20px;
-  display: grid;
-  grid-template-columns: 1fr 310px;
-  gap: 25px;
-}
-
-.mirror {
-  position: relative;
-  background: #e9dfda;
-  border-radius: 22px;
-  min-height: 490px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 5px solid white;
-  box-shadow: 0 8px 30px #9a827322;
-}
-
-#camera {
-  width: 100%;
-  height: 100%;
-  min-height: 490px;
-  object-fit: cover;
-  display: none;
-  position: absolute;
-}
-
-.mirror-placeholder {
-  text-align: center;
-  padding: 30px;
-  z-index: 2;
-}
-
-.mirror-placeholder .icon {
-  font-size: 65px;
-  margin-bottom: 15px;
-}
-
-.mirror-placeholder h2 {
-  font-weight: normal;
-  font-size: 25px;
-}
-
-.mirror-placeholder p {
-  font-family: Arial, sans-serif;
-  color: #887c76;
-  font-size: 13px;
-}
-
-.live {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  background: #fffdf0;
-  color: #a58a50;
-  border-radius: 20px;
-  padding: 9px 15px;
-  font: 11px Arial;
-  letter-spacing: 2px;
-  z-index: 4;
-}
-
-.live::before {
-  content: "● ";
-  color: #d98a8a;
-}
-
-.camera-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  transition: .3s;
-}
-
-.camera-label {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #fffdf0dd;
-  padding: 10px 20px;
-  border-radius: 20px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.camera-controls {
-  position: absolute;
-  bottom: 65px;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  z-index: 5;
-}
-
-.camera-controls button {
-  background: #fffdf0eF;
-}
-
-.panel {
-  background: white;
-  padding: 22px;
-  border-radius: 20px;
-  box-shadow: 0 5px 25px #9a827315;
-  align-self: start;
-}
-
-.panel h2 {
-  font-size: 22px;
-  font-weight: normal;
-  margin-top: 0;
-}
-
-.panel h3 {
-  font-size: 13px;
-  letter-spacing: 1px;
-  margin-top: 24px;
-  color: #a98749;
-}
-
-.panel p {
-  font: 12px Arial, sans-serif;
-  color: var(--muted);
-}
-
-.categories {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-}
-
-.category {
-  padding: 14px 7px;
-  border-radius: 12px;
-  background: #fcf8f5;
-  border: 1px solid #eee2db;
-  font-size: 12px;
-}
-
-.products {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-}
-
-.product {
-  min-height: 95px;
-  border-radius: 12px;
-  background: linear-gradient(140deg,#f7eae6,#fff9f3);
-  border: 1px solid #eee2db;
-  padding: 12px 5px;
-  text-align: center;
-}
-
-.product span {
-  display: block;
-  font-size: 27px;
-  margin-bottom: 7px;
-}
-
-.product small {
-  font-size: 11px;
-}
-
-.product.selected {
-  border: 2px solid var(--gold);
-  background: #fbf2e5;
-}
-
-.colors {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.color {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid white;
-  box-shadow: 0 0 0 1px #ddd;
-  padding: 0;
-}
-
-.actions {
-  max-width: 1250px;
-  margin: 10px auto 40px;
-  padding: 0 20px;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.actions button {
-  min-width: 130px;
-  padding: 14px 20px;
-}
-
-.primary {
-  background: #c8a66a;
-  color: white;
-  border-color: #c8a66a;
-}
-
-footer {
-  text-align: center;
-  padding: 25px;
-  font-size: 12px;
-  color: #a3948c;
-  border-top: 1px solid #eadfd8;
-}
-
-@media(max-width:850px) {
-  .studio { grid-template-columns: 1fr; }
-  .mirror { min-height: 420px; }
-  #camera { min-height: 420px; }
-  header { flex-direction: column; gap: 18px; }
-}
+:root{--gold:#c49b58;--rose:#d99eae;--cream:#fffaf5;--ink:#705e60;--plum:#806579}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0%,#fff 0%,transparent 55%),linear-gradient(145deg,#fffaf5,#f8e8ed 58%,#f5efdf)}
+button,select{font:inherit}
+.page{width:min(1120px,94%);margin:auto;padding:30px 0 60px}
+header{text-align:center;margin-bottom:24px}
+.eyebrow{letter-spacing:.25em;text-transform:uppercase;font:11px Arial,sans-serif;color:var(--gold)}
+h1{font-size:clamp(36px,6vw,58px);font-weight:400;margin:10px 0;color:#876b57}
+.sub{font:14px/1.7 Arial,sans-serif;color:#9a8188}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:22px;align-items:start}
+.panel{background:#ffffffd9;border:1px solid #c49b583d;border-radius:25px;padding:22px;box-shadow:0 12px 35px #80576112}
+.panel h2{font-size:25px;font-weight:400;margin:0 0 6px;color:#876b57}
+.muted{font:13px/1.6 Arial,sans-serif;color:#927f83}
+.stage{min-height:420px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(ellipse,#fff 0%,#faedf1 70%,transparent 100%);overflow:hidden;margin-top:18px}
+#character{width:min(100%,430px);min-height:300px;display:grid;place-items:center;position:relative}
+#character .luxe-companion-card{max-width:420px!important;width:100%;position:relative}
+#character svg{display:block;width:100%;height:auto;overflow:visible}
+.empty{max-width:390px;text-align:center;padding:30px}
+.primary,.secondary,.chip{border:0;border-radius:999px;padding:12px 18px;cursor:pointer;transition:.2s}
+.primary{background:linear-gradient(110deg,#d7b56d,#d99eae);color:white;font:600 13px Arial,sans-serif;letter-spacing:.04em}
+.secondary{background:#fff;border:1px solid #e8d4d9;color:#806579;font:13px Arial,sans-serif}
+.primary:hover,.secondary:hover,.chip:hover{transform:translateY(-1px);filter:brightness(.98)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{background:#fff6f7;border:1px solid #efdce1;color:#806579;font:12px Arial,sans-serif}
+.chip.active{background:#806579;color:white;border-color:#806579}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.field{display:grid;gap:7px}
+.field label{font:11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9a8188}
+select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;background:#fff;color:#705e60}
+.swatches{display:flex;flex-wrap:wrap;gap:9px}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #dfcbd1;cursor:pointer}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--plum)}
+.collection{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.item{border:1px solid #efdee2;border-radius:15px;background:#fff;padding:12px;text-align:left;cursor:pointer;color:#806579}
+.item strong{display:block;font-size:14px;font-weight:400;margin-bottom:4px}
+.item small{font:11px Arial,sans-serif;color:#a18d91}
+.item.selected{border-color:#c49b58;background:#fffaf1;box-shadow:0 0 0 1px #c49b58}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.status{min-height:20px;margin-top:12px;font:12px Arial,sans-serif;color:#927f83}
+.note{border-radius:14px;background:#fff8ef;padding:12px;margin-top:16px;font:12px/1.6 Arial,sans-serif;color:#927f83}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stage{min-height:350px}.controls{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-
 <body>
-
+<div class="page">
 <header>
-  <div class="logo">
-    LUXE LENS ♡
-    <small>SMART LUXURY LIFESTYLE</small>
-  </div>
-
-  <nav>
-    <button onclick="location.href='index.html'">⌂ Home</button>
-    <button onclick="history.back()">← Back</button>
-  </nav>
+ <div class="eyebrow">Luxe Lens · Virtual Try-On & Companion Couture</div>
+ <h1>Virtual Try-On · Your Little Luxe</h1>
+ <p class="sub">Try every look on your one-of-a-kind living companion — no camera required.</p>
 </header>
-
-<section class="hero">
-  <h1>Virtual Try-On ♡</h1>
-  <p>YOUR PERSONAL DIGITAL BEAUTY & STYLE STUDIO</p>
-  <p>Live AR Mirror • Camera Active • Real-Time Preview</p>
-</section>
-
-<main class="studio">
-
-  <!-- LIVE MIRROR -->
-
-  <section class="mirror">
-
-    <div class="live" id="liveStatus">STUDIO READY</div>
-
-    <video id="camera" autoplay playsinline muted></video>
-
-    <div class="camera-overlay" id="visualOverlay"></div>
-
-    <div class="mirror-placeholder" id="placeholder">
-      <div class="icon">✧</div>
-      <h2>Your Beauty, Your Canvas</h2>
-      <p>Activate your camera to enter the Luxe Mirror.</p>
-      <button class="primary" onclick="startCamera()">
-        ✧ Activate Live Mirror
-      </button>
-    </div>
-
-    <div class="camera-controls">
-      <button onclick="flipCamera()">↻ Flip Camera</button>
-      <button onclick="stopCamera()">■ Stop Camera</button>
-    </div>
-
-    <div class="camera-label" id="lookLabel">
-      Your Luxe Look Awaits ♡
-    </div>
-
-  </section>
-
-  <!-- STYLING PANEL -->
-
-  <aside class="panel">
-
-    <h2>Make Your Look ✧</h2>
-    <p>Explore your personal style.</p>
-
-    <h3>01 — EXPLORE COLLECTIONS</h3>
-
-    <div class="categories">
-      <button class="category active" onclick="showCategory('makeup',this)">
-        💄 Makeup Studio
-      </button>
-
-      <button class="category" onclick="showCategory('wardrobe',this)">
-        👗 Wardrobe
-      </button>
-
-      <button class="category" onclick="showCategory('jewelry',this)">
-        ♡ Jewelry & Accessories
-      </button>
-    </div>
-
-    <h3 id="collectionTitle">02 — MAKEUP STUDIO</h3>
-
-    <div class="products" id="products">
-
-      <button class="product" onclick="selectProduct('Rose Lipstick','💋',this)">
-        <span>💋</span>
-        <small>Rose Lipstick</small>
-      </button>
-
-      <button class="product" onclick="selectProduct('Soft Eyeshadow','👁️',this)">
-        <span>👁️</span>
-        <small>Eyeshadow</small>
-      </button>
-
-      <button class="product" onclick="selectProduct('Rosy Blush','🌸',this)">
-        <span>🌸</span>
-        <small>Blush</small>
-      </button>
-
-      <button class="product" onclick="selectProduct('Golden Glow','✨',this)">
-        <span>✨</span>
-        <small>Golden Glow</small>
-      </button>
-
-    </div>
-
-    <h3>03 — CHOOSE YOUR SHADE</h3>
-
-    <div class="colors">
-      <button class="color" style="background:#a94d63"
-        onclick="chooseColor('#a94d63')"></button>
-
-      <button class="color" style="background:#d88998"
-        onclick="chooseColor('#d88998')"></button>
-
-      <button class="color" style="background:#b47c69"
-        onclick="chooseColor('#b47c69')"></button>
-
-      <button class="color" style="background:#c5a36d"
-        onclick="chooseColor('#c5a36d')"></button>
-
-      <button class="color" style="background:#8f647c"
-        onclick="chooseColor('#8f647c')"></button>
-
-      <button class="color" style="background:#e8b6aa"
-        onclick="chooseColor('#e8b6aa')"></button>
-    </div>
-
-    <h3>04 — PRODUCT CAROUSEL</h3>
-    <p>Discover more looks and inspiration.</p>
-
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <button onclick="moveCarousel(-1)">←</button>
-      <span id="carouselName" style="font-size:13px">
-        The Rose Collection
-      </span>
-      <button onclick="moveCarousel(1)">→</button>
-    </div>
-
-  </aside>
-
-</main>
-
-<div class="actions">
-  <button class="primary" onclick="saveLook()">♡ SAVE LOOK</button>
-  <button onclick="shareLook()">↗ SHARE</button>
-  <button onclick="resetLook()">↺ RESET LOOK</button>
-  <button onclick="location.href='index.html'">← BACK</button>
+<div class="layout">
+ <section class="panel">
+  <h2>Your personal companion</h2>
+  <p class="muted">Your companion is the character you style in Luxe Lens. Its biological identity stays its own while you experiment with fashion.</p>
+  <div class="stage"><div id="character"><div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Load your saved companion or create one from your biological egg.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div></div></div>
+  <div class="actions">
+   <button class="secondary" id="resetOutfit">Remove outfit</button>
+   <button class="primary" id="saveOutfit">Save this look</button>
+  </div>
+  <div class="status" id="status" role="status"></div>
+  <div class="note">Your companion's biology and saved egg are not changed by styling. Looks are saved separately on this device for this companion.</div>
+ </section>
+ <section class="panel">
+  <h2>The wardrobe</h2>
+  <p class="muted">Choose a piece, then customize its color. Each piece adapts to the companion's body plan and inherited biological features.</p>
+  <div class="tabs" id="categoryTabs">
+   <button class="chip active" data-category="outfits">👚 Clothing</button>
+   <button class="chip" data-category="footwear">👟 Footwear</button>
+   <button class="chip" data-category="accessories">💎 Accessories</button>
+  </div>
+  <div id="outfitCollection" class="collection">
+   <button class="item selected" data-item="tshirt"><strong><span style="font-size:22px;margin-right:7px">👕</span>T-Shirt</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="womens"><strong><span style="font-size:22px;margin-right:7px">👚</span>Woman's Clothes</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="tie"><strong><span style="font-size:22px;margin-right:7px">👔</span>Necktie</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="coat"><strong><span style="font-size:22px;margin-right:7px">🧥</span>Coat</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="labcoat"><strong><span style="font-size:22px;margin-right:7px">🥼</span>Lab Coat</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="vest"><strong><span style="font-size:22px;margin-right:7px">🦺</span>Safety Vest</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="jeans"><strong><span style="font-size:22px;margin-right:7px">👖</span>Jeans</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="shorts"><strong><span style="font-size:22px;margin-right:7px">🩳</span>Shorts</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="dress"><strong><span style="font-size:22px;margin-right:7px">👗</span>Dress</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="kimono"><strong><span style="font-size:22px;margin-right:7px">👘</span>Kimono</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="sari"><strong><span style="font-size:22px;margin-right:7px">🥻</span>Sari</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="swimsuit"><strong><span style="font-size:22px;margin-right:7px">🩱</span>One-Piece Swimsuit</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="briefs"><strong><span style="font-size:22px;margin-right:7px">🩲</span>Briefs</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="bikini"><strong><span style="font-size:22px;margin-right:7px">👙</span>Bikini</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="none"><strong>✧ No clothing</strong><small>Show natural form</small></button>
+  </div>
+  <div id="footwearCollection" class="collection" hidden>
+   <button class="item selected" data-item="mens-shoe"><strong><span style="font-size:22px;margin-right:7px">👞</span>Man's Shoe</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="running-shoe"><strong><span style="font-size:22px;margin-right:7px">👟</span>Running Shoe</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="hiking-boot"><strong><span style="font-size:22px;margin-right:7px">🥾</span>Hiking Boot</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="flat"><strong><span style="font-size:22px;margin-right:7px">🥿</span>Flat Shoe</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="heel"><strong><span style="font-size:22px;margin-right:7px">👠</span>High-Heeled Shoe</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="sandal"><strong><span style="font-size:22px;margin-right:7px">👡</span>Woman's Sandal</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="ballet"><strong><span style="font-size:22px;margin-right:7px">🩰</span>Ballet Shoes</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="boot"><strong><span style="font-size:22px;margin-right:7px">👢</span>Woman's Boot</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="thong-sandal"><strong><span style="font-size:22px;margin-right:7px">🩴</span>Thong Sandal</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="socks"><strong><span style="font-size:22px;margin-right:7px">🧦</span>Socks</strong><small>Try on your companion</small></button>
+   <button class="item" data-item="none"><strong>✧ No footwear</strong><small>Show natural form</small></button>
+  </div>
+  <div id="accessoryCollection" class="collection" hidden>
+   <button class="item" data-item="crown"><strong>👑 Star crown</strong><small>Little celestial sparkle</small></button>
+   <button class="item" data-item="bow"><strong>🎀 Silk bow</strong><small>Sweet finishing detail</small></button>
+   <button class="item" data-item="necklace"><strong>📿 Charm necklace</strong><small>Golden charm</small></button>
+   <button class="item" data-item="none"><strong>✧ No accessory</strong><small>Keep it simple</small></button>
+  </div>
+  <div class="controls">
+   <div class="field"><label for="fabric">Fabric finish</label><select id="fabric"><option value="silk">Silk satin</option><option value="velvet">Soft velvet</option><option value="sheer">Sheer shimmer</option><option value="knit">Cozy knit</option></select></div>
+   <div class="field"><label for="fit">Fit</label><select id="fit"><option value="relaxed">Relaxed</option><option value="fitted">Fitted</option><option value="flowing">Flowing</option></select></div>
+  </div>
+  <div class="field" style="margin-top:18px"><label>Color palette</label><div class="swatches" id="swatches">
+   <button class="swatch" style="background:#d99eae" data-color="#d99eae" aria-label="Rose" aria-pressed="true"></button>
+   <button class="swatch" style="background:#c49b58" data-color="#c49b58" aria-label="Gold" aria-pressed="false"></button>
+   <button class="swatch" style="background:#b8c9df" data-color="#b8c9df" aria-label="Blue" aria-pressed="false"></button>
+   <button class="swatch" style="background:#a8c49d" data-color="#a8c49d" aria-label="Sage" aria-pressed="false"></button>
+   <button class="swatch" style="background:#b9a7d6" data-color="#b9a7d6" aria-label="Lavender" aria-pressed="false"></button>
+   <button class="swatch" style="background:#f1e5d1" data-color="#f1e5d1" aria-label="Pearl" aria-pressed="false"></button>
+   <button class="swatch" style="background:#6d536d" data-color="#6d536d" aria-label="Plum" aria-pressed="false"></button>
+  </div></div>
+  <div class="actions"><button class="secondary" id="randomLook">Surprise me</button><button class="primary" id="saveLook">Save outfit</button></div>
+  <div class="status" id="wardrobeStatus" role="status"></div>
+ </section>
 </div>
+</div>
+<script type="module">
+import { deserializeCreature, renderCreature2D5D } from "./luxe-biology-engine/creature-generator.js";
 
-<footer>
-  Katelyn's Luxe Life ♡ &nbsp; | &nbsp; Beauty • Fashion • Confidence
-</footer>
+const COMPANION_KEY = "luxe-life-companion-v1";
+const FASHION_KEY = "luxe-life-fashion-v1";
+const $ = id => document.getElementById(id);
+const state = { category:"outfits", item:"tshirt", footwear:"none", accessory:"none", color:"#d99eae", fabric:"silk", fit:"relaxed", companion:null, saved:{} };
+const colors = ["#d99eae","#c49b58","#b8c9df","#a8c49d","#b9a7d6","#f1e5d1","#6d536d"];
 
-<script>
-
-let stream = null;
-let facingMode = "user";
-let selectedProduct = "Your Luxe Look";
-let selectedEmoji = "✧";
-let selectedColor = "#d88998";
-let currentCategory = "makeup";
-let carouselIndex = 0;
-
-const video = document.getElementById("camera");
-const overlay = document.getElementById("visualOverlay");
-const label = document.getElementById("lookLabel");
-
-const collections = {
-  makeup: {
-    title: "MAKEUP STUDIO",
-    items: [
-      ["Rose Lipstick","💋"],
-      ["Soft Eyeshadow","👁️"],
-      ["Rosy Blush","🌸"],
-      ["Golden Glow","✨"],
-      ["Glossy Lips","💄"],
-      ["Evening Glam","💎"]
-    ]
-  },
-
-  wardrobe: {
-    title: "WARDROBE COLLECTION",
-    items: [
-      ["Elegant Dress","👗"],
-      ["Chic Outfit","👚"],
-      ["Luxury Set","🤍"],
-      ["Classic Blazer","🧥"],
-      ["Summer Style","🌷"],
-      ["Evening Look","✨"]
-    ]
-  },
-
-  jewelry: {
-    title: "JEWELRY & ACCESSORIES",
-    items: [
-      ["Gold Necklace","📿"],
-      ["Diamond Earrings","💎"],
-      ["Luxury Glasses","🕶️"],
-      ["Designer Bag","👜"],
-      ["Hair Accessories","🎀"],
-      ["Golden Bracelet","✨"]
-    ]
+function readSaved(){
+ try { const all=JSON.parse(localStorage.getItem(FASHION_KEY)||"{}"); return all && typeof all==="object" ? all : {}; }
+ catch { return {}; }
+}
+function writeSaved(){ localStorage.setItem(FASHION_KEY,JSON.stringify(state.saved)); }
+function loadCompanion(){
+ const raw=localStorage.getItem(COMPANION_KEY);
+ if(!raw) return null;
+ try { return deserializeCreature(raw); } catch(error){ console.warn("Saved companion couldn't be read",error); return null; }
+}
+function anatomyProfile(){
+ const a=state.companion?.appearance||{};
+ const identity=state.companion?.biologicalIdentity||{};
+ const primary=String(identity.primary||"").toLowerCase();
+ const secondary=(identity.secondary||[]).map(x=>String(x).toLowerCase());
+ return {shape:a.bodyShape||"orb",primary,species:[primary,...secondary],
+  leaves:(a.appendageTypes||[]).includes("leaves")||a.leafVeins,
+  tendrils:(a.appendageTypes||[]).includes("tendrils"),
+  fungal:(a.appendageTypes||[]).includes("spore-caps")||a.freckles,
+  translucent:!!a.translucent};
+}
+function garmentSvg(){
+ const bio=anatomyProfile(), fill=state.color;
+ const stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
+ const opacity=state.fabric==="sheer"?.48:state.fabric==="velvet"?.97:.88;
+ const width=state.fit==="fitted"?.91:state.fit==="flowing"?1.13:1;
+ let path="", detail="";
+ if(state.item==="dress"||state.item==="tunic"){
+  if(bio.shape==="bell"){
+   path=state.item==="tunic"?"M105 132 Q150 145 195 132 L190 171 Q150 183 110 171 Z":"M112 137 Q150 151 188 137 Q202 160 211 183 Q150 205 89 183 Q98 160 112 137Z";
+   detail='<path d="M112 145 Q150 160 188 145" fill="none"/>';
+  }else if(bio.shape==="pod"){
+   path=state.item==="tunic"?"M116 116 Q150 128 184 116 L178 174 Q150 191 122 174 Z":"M119 119 Q150 133 181 119 Q194 151 181 184 Q150 204 119 184 Q106 151 119 119Z";
+   detail='<path d="M150 130 Q143 157 150 188" fill="none"/>';
+  }else if(bio.shape==="cluster"){
+   path=state.item==="tunic"?"M112 126 Q150 137 188 126 L180 165 Q150 179 120 165 Z":"M116 130 Q150 144 184 130 Q195 151 187 174 Q150 190 113 174 Q105 151 116 130Z";
+   detail='<path d="M119 145 Q150 158 181 145" fill="none"/>';
+  }else{
+   path=state.item==="tunic"?"M112 128 Q150 140 188 128 L181 177 Q150 190 119 177 Z":"M115 132 Q150 146 185 132 Q199 162 190 188 Q150 204 110 188 Q101 162 115 132Z";
+   detail='<path d="M150 143 Q143 165 150 193" fill="none"/>';
   }
-};
-
-async function startCamera() {
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Camera access requires HTTPS or localhost.");
-    }
-
-    if (stream) stopCamera();
-
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: facingMode,
-        width: { ideal: 3840 },
-        height: { ideal: 2160 }
-      }
-    });
-
-    video.srcObject = stream;
-    video.style.display = "block";
-
-    await video.play();
-
-    document.getElementById("placeholder").style.display = "none";
-    document.getElementById("liveStatus").textContent = "LIVE";
-    label.textContent = "Live Luxe Mirror ♡";
-
-  } catch(error) {
-    alert("Unable to access your camera. Please allow camera permissions and try again.\n" + error.message);
-  }
+ }else if(state.item==="cape"){
+  path=bio.shape==="bell"?"M105 112 Q150 139 195 112 L222 176 Q150 196 78 176Z":bio.shape==="cluster"?"M111 112 Q150 133 189 112 L205 181 Q150 202 95 181Z":"M112 112 Q150 133 188 112 L205 194 Q150 211 95 194Z";
+  if(bio.tendrils) path=path.replace("194","176").replace("211","190");
+  detail='<path d="M150 128 Q139 158 150 190" fill="none"/>';
+ }else if(state.item==="collar"){
+  path="M104 112 Q150 151 196 112";
+ }else if(state.item==="shoes"){
+  path="M112 190 Q128 183 139 194 Q137 205 115 205Z M161 194 Q172 183 188 190 L185 205 Q163 205 161 194Z";
+ }
+ if(state.item==="none") return "";
+ if(state.item==="collar") return '<path d="'+path+'" fill="none" stroke="'+fill+'" stroke-width="'+(bio.shape==="cluster"?9:7)+'" stroke-linecap="round"/>';
+ const transform="translate(150 150) scale("+width+" 1) translate(-150 -150)";
+ const material=state.fabric==="silk"?'<path d="M150 145 Q137 165 150 190" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2"/>':state.fabric==="knit"?'<path d="M120 151 Q150 160 180 151 M118 164 Q150 173 182 164" fill="none" stroke="'+stroke+'" stroke-opacity=".4" stroke-width="1.4"/>':"";
+ const biologicalDetail=bio.leaves?'<path d="M112 153 Q125 142 136 151 M164 151 Q176 140 188 153" fill="none" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round"/>':bio.fungal?'<circle cx="132" cy="160" r="2.2" fill="#fff" opacity=".8"/><circle cx="169" cy="171" r="2.2" fill="#fff" opacity=".8"/>':"";
+ return '<g transform="'+transform+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/>'+detail+material+biologicalDetail+'</g>';
 }
-
-function stopCamera() {
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
-
-  video.srcObject = null;
-  video.style.display = "none";
-  document.getElementById("placeholder").style.display = "block";
-  document.getElementById("liveStatus").textContent = "STUDIO READY";
+function footwearSvg(){
+ const item=state.footwear, c=state.color, bio=anatomyProfile();
+ if(!item||item==="none") return "";
+ const shoeShape=item==="heel"||item==="sandal"||item==="thong-sandal"||item==="ballet"?"M0 0 Q12 -7 23 0 L21 12 Q10 16 2 10Z":
+  item==="hiking-boot"||item==="boot"?"M0 -5 Q13 -9 23 -4 L22 15 L2 15Z":
+  item==="socks"?"M2 -9 Q12 -5 20 -9 L19 13 Q10 17 2 12Z":"M0 0 Q11 -8 24 -1 L23 10 Q12 16 1 10Z";
+ const symbols=item==="heel"?"✦":item==="running-shoe"?"〰":item==="ballet"?"♡":item==="socks"?"": "✧";
+ return '<g transform="translate(150 195)" fill="'+c+'" stroke="#8c6579" stroke-width="1.5" stroke-linejoin="round"><path d="'+shoeShape+'" transform="translate(-29 0)"/><path d="'+shoeShape+'" transform="translate(6 0)"/><text x="0" y="8" text-anchor="middle" font-size="7" fill="#fff" stroke="none">'+symbols+'</text></g>';
 }
-
-async function flipCamera() {
-  facingMode = facingMode === "user" ? "environment" : "user";
-  if (stream) await startCamera();
+function accessorySvg(){
+ const bio=anatomyProfile(), c=state.color;
+ const crown=bio.fungal?"M111 77 Q126 57 140 73 Q150 57 160 73 Q176 54 190 77":"M112 83 L126 62 L145 80 L160 56 L178 80 L193 63 L202 86";
+ if(state.accessory==="crown") return '<g fill="none" stroke="'+c+'" stroke-width="4" stroke-linejoin="round"><path d="'+crown+' Z"/><circle cx="160" cy="54" r="4" fill="'+c+'"/></g>';
+ if(state.accessory==="bow"){
+  const y=bio.leaves?104:91;
+  return '<g transform="translate(0 '+(y-91)+')" fill="'+c+'" stroke="#fff" stroke-width="1.5"><path d="M150 90 Q125 65 119 88 Q125 108 150 96 Q175 108 181 88 Q175 65 150 90Z"/><circle cx="150" cy="91" r="6"/></g>';
+ }
+ if(state.accessory==="necklace"){
+  const y=bio.shape==="pod"?170:bio.shape==="cluster"?158:164;
+  return '<g fill="none" stroke="'+c+'" stroke-width="3"><path d="M119 '+(y-12)+' Q150 '+(y+18)+' 181 '+(y-12)+'"/><circle cx="150" cy="'+(y+7)+'" r="6" fill="'+c+'"/></g>';
+ }
+ return "";
 }
-
-function showCategory(category, button) {
-  currentCategory = category;
-
-  document.querySelectorAll(".category").forEach(b => {
-    b.classList.remove("active");
-  });
-
-  button.classList.add("active");
-
-  const collection = collections[category];
-
-  document.getElementById("collectionTitle").textContent =
-    "02 — " + collection.title;
-
-  const container = document.getElementById("products");
-  container.innerHTML = "";
-
-  collection.items.forEach(item => {
-    const product = document.createElement("button");
-    product.className = "product";
-    product.innerHTML =
-      `<span>${item[1]}</span><small>${item[0]}</small>`;
-
-    product.onclick = () => selectProduct(item[0], item[1], product);
-
-    container.appendChild(product);
-  });
-
-  selectedProduct = "Your Luxe Look";
-  selectedEmoji = "✧";
-  label.textContent = "Explore " + collection.title;
-  updateOverlay();
+function draw(){
+ const root=$("character");
+ if(!state.companion){ root.innerHTML='<div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Hatch your biological egg first, then come back here to style your companion.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div>'; return; }
+ root.innerHTML=renderCreature2D5D(state.companion);
+ const svg=root.querySelector("svg");
+ if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+accessorySvg()); }
 }
-
-function selectProduct(name, emoji, button) {
-  selectedProduct = name;
-  selectedEmoji = emoji;
-
-  document.querySelectorAll(".product").forEach(p => {
-    p.classList.remove("selected");
-  });
-
-  button.classList.add("selected");
-
-  label.textContent = emoji + " " + name;
-  updateOverlay();
+function chooseItem(item){
+ if(state.category==="outfits") state.item=item; else if(state.category==="footwear") state.footwear=item; else state.accessory=item;
+ document.querySelectorAll("#outfitCollection .item,#footwearCollection .item,#accessoryCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===item && btn.closest("[hidden]")===null));
+ draw();
 }
-
-function chooseColor(color) {
-  selectedColor = color;
-  updateOverlay();
+function setCategory(category){
+ state.category=category;
+ $("outfitCollection").hidden=category!=="outfits";
+ $("footwearCollection").hidden=category!=="footwear";
+ $("accessoryCollection").hidden=category!=="accessories";
+ document.querySelectorAll("[data-category]").forEach(btn=>btn.classList.toggle("active",btn.dataset.category===category));
 }
-
-function updateOverlay() {
-  overlay.style.background = "transparent";
-  overlay.innerHTML = "";
-
-  // A subtle color preview for makeup selections.
-  if (currentCategory === "makeup") {
-    overlay.style.background =
-      `radial-gradient(ellipse at 50% 65%, ${selectedColor}22, transparent 65%)`;
-  }
-
-  const visual = document.createElement("div");
-  visual.style.cssText = `
-    position:absolute;
-    bottom:105px;
-    right:25px;
-    font-size:36px;
-    opacity:.9;
-    text-shadow:0 2px 8px #0003;
-  `;
-
-  visual.textContent = selectedEmoji;
-  overlay.appendChild(visual);
+function save(){
+ if(!state.companion){ $("wardrobeStatus").textContent="Create or hatch your companion before saving an outfit."; return; }
+ state.saved[state.companion.id]={...(state.saved[state.companion.id]||{}),outfit:{item:state.item,footwear:state.footwear,accessory:state.accessory,color:state.color,fabric:state.fabric,fit:state.fit},updatedAt:new Date().toISOString()};
+ writeSaved();
+ $("wardrobeStatus").textContent="Your look has been saved for "+state.companion.name+".";
 }
-
-const carousel = [
-  "The Rose Collection",
-  "Golden Hour Glam",
-  "Soft Girl Aesthetic",
-  "Classic Elegance",
-  "Modern Muse",
-  "The Luxe Edit"
-];
-
-function moveCarousel(direction) {
-  carouselIndex =
-    (carouselIndex + direction + carousel.length) % carousel.length;
-
-  document.getElementById("carouselName").textContent =
-    carousel[carouselIndex];
-
-  selectedProduct = carousel[carouselIndex];
-  label.textContent = selectedProduct + " ♡";
+function applySaved(){
+ if(!state.companion) return;
+ const saved=state.saved[state.companion.id]?.outfit;
+ if(!saved) return;
+ Object.assign(state,saved);
+ $("fabric").value=state.fabric; $("fit").value=state.fit;
+ document.querySelectorAll(".swatch").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.color===state.color)));
+ document.querySelectorAll("#outfitCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.item));
+ document.querySelectorAll("#footwearCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.footwear));
+ document.querySelectorAll("#accessoryCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.accessory));
 }
+state.saved=readSaved();
+state.companion=loadCompanion();
+applySaved();
+draw();
 
-function saveLook() {
-  if (!stream || video.readyState < 2) {
-    alert("Please activate your Live Mirror before saving your look.");
-    return;
-  }
-
-  const canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-
-  const ctx = canvas.getContext("2d");
-
-  if (facingMode === "user") {
-    ctx.translate(canvas.width, 0);
-    ctx.scale(-1, 1);
-  }
-
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = selectedColor;
-  ctx.globalAlpha = 0.18;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 48px Georgia";
-  ctx.fillText("Luxe Lens ♡", 45, canvas.height - 90);
-
-  ctx.font = "30px Georgia";
-  ctx.fillText(selectedProduct, 45, canvas.height - 40);
-
-  const link = document.createElement("a");
-  link.download = "My-Luxe-Look.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-}
-
-async function shareLook() {
-  const text = "Check out my Luxe Lens look! ♡ " + selectedProduct;
-
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: "My Luxe Look",
-        text: text,
-        url: location.href
-      });
-    } catch(error) {
-      if (error.name !== "AbortError") {
-        alert("Sharing is unavailable right now.");
-      }
-    }
-  } else {
-    try {
-      await navigator.clipboard.writeText(text + "\n" + location.href);
-      alert("Your look details have been copied!");
-    } catch(error) {
-      alert(text);
-    }
-  }
-}
-
-function resetLook() {
-  selectedProduct = "Your Luxe Look";
-  selectedEmoji = "✧";
-  selectedColor = "#d88998";
-  label.textContent = "Your Luxe Look Awaits ♡";
-  updateOverlay();
-
-  document.querySelectorAll(".product").forEach(p => {
-    p.classList.remove("selected");
-  });
-}
-
+document.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.category)));
+document.querySelectorAll("#outfitCollection .item,#accessoryCollection .item").forEach(btn=>btn.addEventListener("click",()=>chooseItem(btn.dataset.item)));
+document.querySelectorAll(".swatch").forEach(btn=>btn.addEventListener("click",()=>{
+ state.color=btn.dataset.color;
+ document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s===btn)));
+ draw();
+}));
+$("fabric").addEventListener("change",e=>{state.fabric=e.target.value;draw();});
+$("fit").addEventListener("change",e=>{state.fit=e.target.value;draw();});
+$("saveOutfit").addEventListener("click",save);
+$("saveLook").addEventListener("click",save);
+$("resetOutfit").addEventListener("click",()=>{
+ state.item="none";state.footwear="none";state.accessory="none";state.color="#d99eae";state.fabric="silk";state.fit="relaxed";
+ $("fabric").value=state.fabric;$("fit").value=state.fit;
+ document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s.dataset.color===state.color)));
+ draw();$("status").textContent="Natural look restored. Your saved outfit is unchanged until you save again.";
+});
+$("randomLook").addEventListener("click",()=>{
+ state.item=["tshirt","womens","coat","dress","kimono","sari","shorts"][Math.floor(Math.random()*7)];
+ state.footwear=["mens-shoe","running-shoe","hiking-boot","flat","heel","sandal","ballet","boot","thong-sandal","socks"][Math.floor(Math.random()*10)];
+ state.accessory=["crown","bow","necklace","none"][Math.floor(Math.random()*4)];
+ state.color=colors[Math.floor(Math.random()*colors.length)];
+ state.fabric=["silk","velvet","sheer","knit"][Math.floor(Math.random()*4)];
+ $("fabric").value=state.fabric;
+ document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s.dataset.color===state.color)));
+ draw();
+});
 </script>
-
 </body>
 </html>
-
-
