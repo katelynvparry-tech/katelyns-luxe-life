@@ -656,7 +656,8 @@ function renderBiologicalEgg(egg) {
 
   const patterns = renderPatterns(egg.shell.patterns);
   const structures = renderStructures(architecture.hybridStructures);
-  const extensions = renderExtensions(architecture.extensions);\n  const reproductiveDetails = renderReproductiveDetails(reproductiveForm, palette);
+  const extensions = renderExtensions(architecture.extensions);
+  const reproductiveDetails = renderReproductiveDetails(reproductiveForm, palette);
 
   const svg = `
   <defs>
@@ -704,7 +705,8 @@ function renderBiologicalEgg(egg) {
     fill="#fff" opacity=".75"/>
   `;
 
-  $("eggVisual").setAttribute("aria-label", `A developing ${blueprint.formLabel || reproductiveForm} shaped by inherited biology`);\n  $("eggVisual").innerHTML = svg;
+  $("eggVisual").setAttribute("aria-label", `A developing ${blueprint.formLabel || reproductiveForm} shaped by inherited biology`);
+  $("eggVisual").innerHTML = svg;
 
   const movement = (egg.behavior?.movement || []).join(" ").toLowerCase();
   const container = $("eggContainer");
