@@ -215,70 +215,33 @@ function updateEvolutionCard(){
 }
 
 function anatomyProfile(){
- const a=state.companion?.appearance||{};
- const identity=state.companion?.biologicalIdentity||{};
- const primary=String(identity.primary||"").toLowerCase();
- const secondary=(identity.secondary||[]).map(x=>String(x).toLowerCase());
- return {shape:a.bodyShape||"orb",primary,species:[primary,...secondary],
-  leaves:(a.appendageTypes||[]).includes("leaves")||a.leafVeins,
-  tendrils:(a.appendageTypes||[]).includes("tendrils"),
-  fungal:(a.appendageTypes||[]).includes("spore-caps")||a.freckles,
-  translucent:!!a.translucent};
+ const a=state.companion?.appearance||{}, identity=state.companion?.biologicalIdentity||{};
+ const primary=String(identity.primary||"").toLowerCase(), secondary=(identity.secondary||[]).map(x=>String(x).toLowerCase()), species=[primary,...secondary];
+ const jelly=species.includes("jellyfish")||species.includes("anemone");
+ return {shape:jelly?"bell":primary==="plants"?"pod":primary==="fungi"?"cluster":a.bodyShape||"orb",primary,species,
+ leaves:species.includes("plants")||(a.appendageTypes||[]).includes("leaves")||a.leafVeins,
+ tendrils:jelly||(a.appendageTypes||[]).includes("tendrils"),
+ fungal:species.includes("fungi")||(a.appendageTypes||[]).includes("spore-caps")||a.freckles,
+ translucent:jelly||!!a.translucent};
 }
 function garmentSvg(){
- const bio=anatomyProfile(), fill=state.color;
+ const bio=anatomyProfile(), fill=state.color, item=state.item;
  const stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
- const opacity=state.fabric==="sheer"?.5:state.fabric==="velvet"?.98:.9;
- const width=state.fit==="fitted"?.92:state.fit==="flowing"?1.1:1;
- const item=state.item;
- if(!item||item==="none") return "";
- const paths={
-  tshirt:'<path d="M119 103 L137 96 Q150 105 163 96 L181 103 L202 124 L187 139 L177 129 L177 168 Q150 178 123 168 L123 129 L113 139 L98 124Z"/>',
-  womens:'<path d="M124 102 Q150 111 176 102 L190 122 L178 139 L173 130 L190 190 Q150 207 110 190 L127 130 L122 139 L110 122Z"/>',
-  tie:'<path d="M141 99 L159 99 L155 113 L164 163 L150 177 L136 163 L145 113Z"/>',
-  coat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/><path d="M137 96 L150 119 L163 96 L155 160 L150 170 L145 160Z" fill="#fff" fill-opacity=".22"/>',
-  labcoat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/><path d="M137 96 L150 119 L163 96 L155 160 L150 170 L145 160Z" fill="#fff" fill-opacity=".5"/><path d="M125 151 h16 v15 h-16 M159 151 h16 v15 h-16" fill="none" stroke-width="2"/>',
-  vest:'<path d="M126 101 L139 96 L150 107 L161 96 L174 101 L186 125 L172 137 L166 126 L170 171 L130 171 L134 126 L128 137 L114 125Z"/><path d="M130 143 L170 143 M130 157 L170 157" stroke="#fff" stroke-width="4" fill="none"/>',
-  jeans:'<path d="M122 151 Q150 158 178 151 L176 211 L157 211 L150 171 L143 211 L124 211Z"/><path d="M124 160 Q150 166 176 160" fill="none" stroke="#fff" stroke-width="2"/>',
-  shorts:'<path d="M121 151 Q150 159 179 151 L176 190 L153 190 L150 169 L145 190 L124 190Z"/><path d="M124 160 Q150 167 176 160" fill="none" stroke="#fff" stroke-width="2"/>',
-  dress:'<path d="M125 101 Q150 111 175 101 L188 125 L178 138 L171 129 Q179 159 194 194 Q150 211 106 194 Q121 159 129 129 L122 138 L112 125Z"/>',
-  kimono:'<path d="M119 100 L137 94 L150 110 L163 94 L181 100 L207 133 L187 146 L175 130 L190 196 L110 196 L125 130 L113 146 L93 133Z"/><path d="M137 96 L150 120 L163 96 L174 189 L126 189 L137 128 L150 143 L163 128" fill="#fff" fill-opacity=".16"/>',
-  sari:'<path d="M126 102 Q150 111 174 102 L187 126 L178 139 L170 128 L188 194 Q150 207 112 194 L130 130 L122 139 L112 126Z"/><path d="M124 108 Q155 120 181 156 L194 176 Q178 182 164 170 L115 127Z" fill="#fff" fill-opacity=".32"/>',
-  swimsuit:'<path d="M132 97 Q150 110 168 97 L181 117 L172 132 L170 181 Q150 193 130 181 L128 132 L119 117Z"/><path d="M132 99 L137 122 M168 99 L163 122" fill="none" stroke-width="4"/>',
-  briefs:'<path d="M122 151 Q150 160 178 151 L174 184 L155 184 L150 169 L145 184 L126 184Z"/>',
-  bikini:'<path d="M119 111 Q135 95 150 115 Q165 95 181 111 L174 133 Q150 142 126 133Z"/><path d="M127 153 Q150 160 173 153 L169 183 L155 183 L150 168 L145 183 L131 183Z"/>'
- };
- let markup=paths[item]||"";
- if(!markup) return "";
- const details={
-  tshirt:'<path d="M128 112 Q150 121 172 112" fill="none"/>',
-  tie:'<path d="M150 115 L150 160" fill="none" stroke="#fff" stroke-opacity=".5"/>',
-  coat:'<path d="M137 97 L147 130 M163 97 L153 130" fill="none"/>',
-  labcoat:'<path d="M137 97 L147 130 M163 97 L153 130" fill="none"/>',
-  jeans:'<path d="M150 162 L150 207" fill="none"/>',
-  kimono:'<path d="M115 150 Q150 164 185 150" fill="none" stroke-width="5"/>',
-  sari:'<path d="M125 119 Q151 145 184 174" fill="none" stroke-width="3"/>',
-  dress:'<path d="M130 118 Q150 127 170 118" fill="none"/>',
-  swimsuit:'<path d="M135 137 Q150 145 165 137" fill="none"/>'
- }[item]||"";
- const biologicalDetail=bio.leaves
-  ?'<path d="M126 145 Q137 132 145 144 M155 144 Q166 132 177 145" fill="none" stroke-width="2"/>'
-  :bio.fungal
-  ?'<circle cx="137" cy="150" r="2.5" fill="#fff"/><circle cx="164" cy="163" r="2.5" fill="#fff"/>'
-  :"";
- const growth=growthInfo();
- const stageScale=growth.stage==="baby"?.82:growth.stage==="juvenile"?.93:1;
- const shapeFit={
-  bell:{x:1.08,y:.96,dy:-2},
-  pod:{x:.82,y:1.06,dy:1},
-  cluster:{x:.92,y:.94,dy:0},
-  orb:{x:1,y:1,dy:0}
- }[bio.shape]||{x:1,y:1,dy:0};
- const appendageClearance=(bio.leaves||bio.tendrils)?((Number(state.companion?.appearance?.appendageCount)||2)>4?.94:.98):1;
- const scaleX=shapeFit.x*width*stageScale*appendageClearance;
- const scaleY=shapeFit.y*stageScale;
- const transform="translate(150 "+(125+shapeFit.dy)+") scale("+scaleX+" "+scaleY+") translate(-150 -125)";
- return '<g transform="'+transform+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+markup+details+biologicalDetail+'</g>';
+ const opacity=state.fabric==="sheer"?.48:state.fabric==="velvet"?.98:.9;
+ if(!item||item==="none")return "";
+ const stage=growthInfo().stage, scale=stage==="baby"?.82:stage==="juvenile"?.93:1;
+ // Jellyfish-shaped bodies use floating mantles and petal wraps rather than human torso patterns.
+ if(bio.shape==="bell"||bio.primary==="jellyfish"||bio.primary==="anemone"){
+  const upper=["tie","vest","tshirt","swimsuit","briefs"].includes(item)?'<path d="M105 105 Q150 125 195 105 L184 126 Q150 141 116 126Z"/>':'<path d="M91 119 Q112 101 150 111 Q188 101 209 119 Q199 151 181 158 Q150 169 119 158 Q101 151 91 119Z"/>';
+  const lower=["dress","womens","sari","kimono","coat","labcoat","shorts","jeans","bikini"].includes(item)?'<path d="M111 145 Q150 163 189 145 Q185 178 150 188 Q115 178 111 145Z"/>':'<path d="M119 145 Q150 158 181 145 Q176 166 150 173 Q124 166 119 145Z"/>';
+  const trim='<path d="M94 120 Q150 151 206 120 M116 178 Q150 192 184 178" fill="none" stroke="#fff" stroke-opacity=".68" stroke-width="2.5"/>';
+  const biology=bio.leaves?'<path d="M102 143 Q82 124 91 109 Q111 118 116 143 M198 143 Q218 124 209 109 Q189 118 184 143" fill="'+fill+'" fill-opacity=".55" stroke="'+stroke+'" stroke-width="1.5"/>':bio.fungal?'<circle cx="121" cy="151" r="3" fill="#fff"/><circle cx="179" cy="151" r="3" fill="#fff"/>':"";
+  return '<g transform="translate(150 130) scale('+scale+') translate(-150 -130)" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2.2" stroke-linejoin="round">'+upper+lower+trim+biology+'</g>';
+ }
+ const shapes={tshirt:'<path d="M119 103 L137 96 Q150 105 163 96 L181 103 L202 124 L187 139 L177 129 L177 168 Q150 178 123 168 L123 129 L113 139 L98 124Z"/>',womens:'<path d="M124 102 Q150 111 176 102 L190 122 L178 139 L173 130 L190 190 Q150 207 110 190 L127 130 L122 139 L110 122Z"/>',tie:'<path d="M141 99 L159 99 L155 113 L164 163 L150 177 L136 163 L145 113Z"/>',coat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/>',labcoat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/>',vest:'<path d="M126 101 L139 96 L150 107 L161 96 L174 101 L186 125 L172 137 L166 126 L170 171 L130 171 L134 126 L128 137 L114 125Z"/>',jeans:'<path d="M122 151 Q150 158 178 151 L176 211 L157 211 L150 171 L143 211 L124 211Z"/>',shorts:'<path d="M121 151 Q150 159 179 151 L176 190 L153 190 L150 169 L145 190 L124 190Z"/>',dress:'<path d="M125 101 Q150 111 175 101 L188 125 L178 138 L171 129 Q179 159 194 194 Q150 211 106 194 Q121 159 129 129 L122 138 L112 125Z"/>',kimono:'<path d="M119 100 L137 94 L150 110 L163 94 L181 100 L207 133 L187 146 L175 130 L190 196 L110 196 L125 130 L113 146 L93 133Z"/>',sari:'<path d="M126 102 Q150 111 174 102 L187 126 L178 139 L170 128 L188 194 Q150 207 112 194 L130 130 L122 139 L112 126Z"/>',swimsuit:'<path d="M132 97 Q150 110 168 97 L181 117 L172 132 L170 181 Q150 193 130 181 L128 132 L119 117Z"/>',briefs:'<path d="M122 151 Q150 160 178 151 L174 184 L155 184 L150 169 L145 184 L126 184Z"/>',bikini:'<path d="M119 111 Q135 95 150 115 Q165 95 181 111 L174 133 Q150 142 126 133Z"/><path d="M127 153 Q150 160 173 153 L169 183 L155 183 L150 168 L145 183 L131 183Z"/>'};
+ const markup=shapes[item]||""; if(!markup)return "";
+ const fit=state.fit==="fitted"?.94:state.fit==="flowing"?1.06:1;
+ return '<g transform="translate(150 125) scale('+fit+' '+scale+') translate(-150 -125)" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round">'+markup+'</g>';
 }
 function footwearSvg(){
  const item=state.footwear, c=state.color, bio=anatomyProfile();
