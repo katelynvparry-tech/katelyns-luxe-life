@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luxe Lens · Meet Your Companion</title>
+<style>
+:root{--gold:#c49b58;--rose:#d99eae;--cream:#fffaf5;--ink:#705e60;--plum:#806579;--line:#eadfe0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0%,#fff 0%,transparent 55%),linear-gradient(145deg,#fffaf5,#f8e8ed 58%,#f5efdf)}
+.page{width:min(980px,94%);margin:auto;padding:30px 0 60px}header{text-align:center;margin-bottom:22px}.eyebrow{letter-spacing:.25em;text-transform:uppercase;font:11px Arial;color:var(--gold)}h1{font-size:clamp(34px,6vw,54px);font-weight:400;color:#876b57;margin:10px 0}.sub,.muted{font:13px/1.65 Arial,sans-serif;color:#927f83}.panel{background:#ffffffdf;border:1px solid #c49b583d;border-radius:24px;padding:22px;box-shadow:0 12px 35px #80576112;margin-bottom:18px}.profile{display:flex;align-items:center;gap:16px}.avatar{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff,#f9eaf0);overflow:hidden;flex-shrink:0}.avatar svg{width:100%;height:100%}.profile h2{font-size:24px;font-weight:400;margin:0 0 5px;color:#876b57}.tag{display:inline-block;padding:5px 9px;border-radius:99px;background:#f8edf0;border:1px solid #ead9df;font:11px Arial;color:#806579;margin:3px}
+.auth{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.auth input{flex:1;min-width:210px;padding:12px;border:1px solid var(--line);border-radius:12px;font:14px Arial;color:var(--ink)}button{cursor:pointer;border:0;border-radius:14px;padding:12px 16px;font:13px Arial}.primary{background:linear-gradient(110deg,#806579,#a77d91);color:#fff}.secondary{background:#fff8f7;border:1px solid var(--line);color:var(--plum)}button:disabled{opacity:.5;cursor:not-allowed}.authStatus,.status{font:12px/1.5 Arial;color:#927f83;margin-top:9px}
+.chat-shell{display:flex;flex-direction:column;min-height:440px}.chat-top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #f0e6e4;padding-bottom:12px}.chat-top h2{font-size:22px;font-weight:400;margin:0;color:#876b57}.messages{height:390px;overflow:auto;padding:16px 3px;display:flex;flex-direction:column;gap:12px}.bubble{max-width:82%;padding:12px 15px;border-radius:17px;font:14px/1.55 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.companion{align-self:flex-start;background:#f8edf0;border:1px solid #eddee2;border-bottom-left-radius:5px}.bubble.user{align-self:flex-end;background:#806579;color:#fff;border-bottom-right-radius:5px}.bubble small{display:block;font-size:10px;opacity:.7;margin-bottom:4px}.composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid #f0e6e4;padding-top:13px}.composer textarea{flex:1;resize:vertical;min-height:48px;max-height:140px;padding:13px;border:1px solid var(--line);border-radius:14px;font:14px/1.45 Arial;color:var(--ink)}.iconbtn{width:48px;height:48px;padding:0;font-size:18px}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tiny{font:11px Arial;color:#9a8589}.hidden{display:none!important}
+@media(max-width:620px){.profile{align-items:flex-start}.avatar{width:76px;height:76px}.panel{padding:16px}.messages{height:52vh}.bubble{max-width:92%}.chat-top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="page">
+<header><div class="eyebrow">Luxe Lens · Living Biology Engine</div><h1>Talk with Your Little Luxe ♡</h1><p class="sub">A companion with its own biology, personality and voice. Type or speak naturally.</p></header>
+<section class="panel"><div class="profile"><div class="avatar" id="avatar"><span>✧</span></div><div><h2 id="companionName">Your companion</h2><div class="muted" id="companionBio">Your living companion is waiting to meet you.</div><div id="tags"></div></div></div></section>
+<section class="panel" id="authPanel"><h2 style="font-weight:400;margin:0;color:#876b57">Sign in to start a conversation</h2><p class="muted">We'll send you a secure sign-in link. Your companion's conversations are kept in this browser for now.</p><div class="auth"><input id="email" type="email" autocomplete="email" placeholder="Your email address"><button class="primary" id="signIn">Email me a sign-in link</button></div><div class="authStatus" id="authStatus" aria-live="polite"></div></section>
+<section class="panel chat-shell" id="chatPanel">
+<div class="chat-top"><h2 id="chatTitle">A little hello</h2><div class="tools" style="margin:0"><button class="secondary" id="voiceToggle" aria-pressed="true">🔊 Voice on</button><button class="secondary" id="signOut">Sign out</button></div></div>
+<div class="messages" id="messages" aria-live="polite"><div class="bubble companion"><small>Your companion</small>Hello! I'm so happy you're here. What shall we talk about?</div></div>
+<div class="composer"><button class="secondary iconbtn" id="mic" title="Speak your message" aria-label="Speak your message">🎙</button><textarea id="message" placeholder="Write something to your companion…"></textarea><button class="primary" id="send">Send</button></div>
+<div class="tools"><button class="secondary" id="stopVoice">Stop speaking</button><button class="secondary" id="clearChat">Clear this conversation</button><span class="tiny" id="voiceStatus">Voice input works best in Chrome. Your browser controls speech recognition and spoken playback.</span></div>
+</section>
+<p class="tiny" style="text-align:center">Companion conversations are AI-generated and may occasionally make mistakes. They are not a substitute for professional advice.</p>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+const SUPABASE_URL="https://aphoxrcceljstxvyueun.supabase.co";
+const SUPABASE_KEY="sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A";
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const COMPANION_KEY="luxe-life-companion-v1";
+const $=id=>document.getElementById(id);
+let companion=null,voiceEnabled=true,recognition=null,busy=false;
+function loadCompanion(){try{const c=JSON.parse(localStorage.getItem(COMPANION_KEY)||"null");return c&&c.creatureVersion===1?c:null}catch{return null}}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function describeBio(c){const b=c?.biologicalIdentity||{};return [b.primary,...(b.secondary||[])].filter(Boolean).join(" · ")||"Unique living companion"}
+function renderProfile(){companion=loadCompanion();if(!companion){$("companionName").textContent="No companion found yet";$("companionBio").textContent="Hatch your egg in the Character Creator, then return here.";return}
+$("companionName").textContent=companion.name||"Your Little Luxe";$("chatTitle").textContent="A conversation with "+(companion.name||"Your Little Luxe");$("companionBio").textContent="Stage: "+(companion.growth?.stage||"baby")+" · "+describeBio(companion);
+$("tags").innerHTML=[companion.biologicalIdentity?.primary,...(companion.biologicalIdentity?.secondary||[])].filter(Boolean).map(x=>'<span class="tag">'+safe(x)+'</span>').join("");
+}
+const storageKey=()=> "luxe-lens-chat-v1:"+ (companion?.id||"no-companion");
+function readHistory(){try{return JSON.parse(localStorage.getItem(storageKey())||"[]").slice(-40)}catch{return []}}
+function writeHistory(h){localStorage.setItem(storageKey(),JSON.stringify(h.slice(-40)))}
+function bubble(role,content){const el=document.createElement("div");el.className="bubble "+(role==="user"?"user":"companion");const label=document.createElement("small");label.textContent=role==="user"?"You":(companion?.name||"Your companion");const body=document.createElement("span");body.textContent=content;el.append(label,body);$("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight}
+function paintHistory(){ $("messages").replaceChildren();const h=readHistory();if(!h.length){bubble("assistant","Hello! I'm so happy you're here. What shall we talk about?");return}h.forEach(m=>bubble(m.role,m.content))}
+function speak(text){if(!voiceEnabled||!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.96;u.pitch=1.08;u.onstart=()=>{$("voiceStatus").textContent="Speaking…"};u.onend=()=>{$("voiceStatus").textContent="Ready when you are."};speechSynthesis.speak(u)}
+function setBusy(v){busy=v;$("send").disabled=v;$("mic").disabled=v;$("send").textContent=v?"Thinking…":"Send"}
+async function sendMessage(text){const content=String(text||"").trim();if(!content||busy)return;if(!companion){$("voiceStatus").textContent="Please hatch your companion first.";return}
+const {data:{session}}=await supabase.auth.getSession();if(!session){$("authStatus").textContent="Please sign in before chatting.";return}
+const history=readHistory();history.push({role:"user",content});writeHistory(history);bubble("user",content);$("message").value="";setBusy(true);
+try{
+ const {data,error}=await supabase.functions.invoke("luxe-companion-chat",{body:{message:content,history:history.slice(-12),companion:{name:companion.name,biology:companion.biologicalIdentity,stage:companion.growth?.stage,traits:companion.traits,personality:companion.personality}}});
+ if(error)throw error;const reply=String(data?.reply||"").trim();if(!reply)throw new Error("The companion returned an empty reply.");
+ const updated=readHistory();updated.push({role:"assistant",content:reply});writeHistory(updated);bubble("assistant",reply);speak(reply);
+}catch(err){const message=err?.context?.json?.error||err?.message||"Connection error";bubble("assistant","I couldn't reach my conversation service just yet. "+message);$("voiceStatus").textContent="Chat connection needs setup. Please try again later."}
+finally{setBusy(false)}
+}
+async function updateAuth(){const {data:{session}}=await supabase.auth.getSession();$("authPanel").classList.toggle("hidden",!!session);$("chatPanel").classList.toggle("hidden",!session);if(session)paintHistory()}
+$("signIn").addEventListener("click",async()=>{const email=$("email").value.trim();if(!email){$("authStatus").textContent="Enter your email address first.";return}$("signIn").disabled=true;$("authStatus").textContent="Sending your secure sign-in link…";const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});$("authStatus").textContent=error?error.message:"Check your email for your sign-in link."; $("signIn").disabled=false});
+$("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();$("messages").replaceChildren();updateAuth()});
+$("send").addEventListener("click",()=>sendMessage($("message").value));
+$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage($("message").value)}});
+$("voiceToggle").addEventListener("click",()=>{voiceEnabled=!voiceEnabled;$("voiceToggle").textContent=voiceEnabled?"🔊 Voice on":"🔇 Voice off";$("voiceToggle").setAttribute("aria-pressed",String(voiceEnabled));if(!voiceEnabled&&"speechSynthesis"in window)speechSynthesis.cancel()});
+$("stopVoice").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel()});
+$("clearChat").addEventListener("click",()=>{if(!companion)return;localStorage.removeItem(storageKey());paintHistory()});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang=navigator.language||"en-US";recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>$("voiceStatus").textContent="Listening…";recognition.onresult=e=>{$("message").value=e.results[0][0].transcript;$("voiceStatus").textContent="Got it. Press Send when you're ready.";};recognition.onerror=e=>$("voiceStatus").textContent="Microphone: "+e.error;recognition.onend=()=>{};$("mic").addEventListener("click",()=>{try{recognition.start()}catch{$("voiceStatus").textContent="Microphone is already listening."}})}else{$("mic").disabled=true;$("voiceStatus").textContent="Speech recognition isn't available in this browser. You can still type and hear replies."}
+renderProfile();updateAuth();supabase.auth.onAuthStateChange(()=>updateAuth());
+</script></body></html>
