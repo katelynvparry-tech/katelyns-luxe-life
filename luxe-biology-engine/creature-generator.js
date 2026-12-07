@@ -347,9 +347,9 @@ export function renderCreature2D5D(creature, options = {}) {
   const primary = String(identity.primary || "").toLowerCase();
   const secondary = unique(identity.secondary || []).map(x => String(x).toLowerCase());
   const species = [primary, ...secondary];
-  const hasJelly = species.includes("jellyfish") || species.includes("anemone");
-  const hasFungi = species.includes("fungi");
-  const hasPlants = species.includes("plants");
+  const hasJelly = species.includes("jellyfish") || species.includes("anemone") || appearance.bodyShape === "bell" || (appearance.appendageTypes || []).includes("tendrils");
+  const hasFungi = species.includes("fungi") || (appearance.appendageTypes || []).includes("spore-caps");
+  const hasPlants = species.includes("plants") || (appearance.appendageTypes || []).includes("leaves") || !!appearance.leafVeins;
   const [light, mid, deep] = appearance.palette.colors;
   const stage = creature.growth?.stage || "baby";
   const stageScale = stage === "baby" ? 0.82 : stage === "juvenile" ? 0.93 : 1;
