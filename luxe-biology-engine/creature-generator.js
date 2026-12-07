@@ -364,7 +364,9 @@ export function renderCreature2D5D(creature, options = {}) {
     const side=i%2===0?-1:1, offset=Math.floor(i/2), x=150+side*(34+offset*13), y=154+offset*8;
     appendages.push('<path d="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'" fill="none" stroke="'+mid+'" stroke-width="'+(i%2?5:7)+'" stroke-linecap="round" opacity=".9"><animate attributeName="d" dur="'+(2.7+offset*.22)+'s" repeatCount="indefinite" values="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+';M150 151 C'+(x+side*12)+' '+(y+12)+', '+(x-side*15)+' '+(y+38)+', '+(x-side*7)+' '+(y+68)+';M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'"/></path>');
   }
-  if (hasPlants) for (const side of [-1,1]) appendages.push('<path d="M'+(150+side*42)+' 148 Q'+(150+side*79)+' 158 '+(150+side*86)+' 190 Q'+(150+side*55)+' 191 '+(150+side*42)+' 148Z" fill="'+mid+'" fill-opacity=".78" stroke="'+deep+'" stroke-width="2"/><path d="M'+(150+side*44)+' 151 Q'+(150+side*62)+' 170 '+(150+side*78)+' 185" fill="none" stroke="'+deep+'" stroke-width="2"/>');
+  const botanicalAppendages = hasPlants
+    ? '<g stroke="' + deep + '" stroke-width="2" stroke-linejoin="round"><path d="M91 143 Q62 147 58 178 Q83 181 101 153Z M209 143 Q238 147 242 178 Q217 181 199 153Z" fill="' + mid + '" fill-opacity=".84"/><path d="M94 148 Q78 161 65 174 M206 148 Q222 161 235 174" fill="none" stroke-width="2"/></g>'
+    : "";
   const eyes = appearance.eyeStyle === "spark"
     ? '<path d="M119 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/><path d="M177 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/>'
     : '<ellipse cx="124" cy="128" rx="7" ry="10" fill="#49394d"/><ellipse cx="176" cy="128" rx="7" ry="10" fill="#49394d"/><circle cx="126" cy="124" r="2.5" fill="#fff"/><circle cx="178" cy="124" r="2.5" fill="#fff"/>';
@@ -372,7 +374,7 @@ export function renderCreature2D5D(creature, options = {}) {
   let body;
   const biologicalBodyShape = hasJelly ? "bell" : primary === "plants" ? "pod" : primary === "fungi" ? "cluster" : appearance.bodyShape;
   if (biologicalBodyShape === "bell") {
-    body = '<path d="M76 139 C76 70 104 49 150 49 C196 49 224 70 224 139 C211 160 190 170 150 170 C110 170 89 160 76 139Z"/>';
+    body = '<path d="M66 132 C65 91 82 57 112 43 C135 32 165 32 188 43 C218 57 235 91 234 132 C222 143 211 147 199 145 C186 158 174 160 162 151 C154 161 146 161 138 151 C126 160 114 158 101 145 C89 147 78 143 66 132Z"/>';
   } else if (biologicalBodyShape === "pod") {
     body = '<path d="M150 45 C205 70 218 120 190 166 C172 195 128 195 110 166 C82 120 95 70 150 45Z"/>';
   } else if (biologicalBodyShape === "cluster") {
@@ -394,7 +396,7 @@ export function renderCreature2D5D(creature, options = {}) {
     : "";
 
   const caps = hasFungi
-    ? '<g stroke="' + deep + '" stroke-width="1.8" stroke-linejoin="round"><path d="M108 91 L108 70 M192 91 L192 68 M150 79 L150 51" stroke="#f3e5d5" stroke-width="5" stroke-linecap="round"/><path d="M87 72 Q108 42 129 72 Q109 82 87 72Z M171 69 Q192 38 213 69 Q193 80 171 69Z M132 52 Q150 27 168 52 Q150 62 132 52Z" fill="' + mid + '"/><path d="M94 70 Q108 59 122 70 M178 67 Q192 55 206 67 M139 50 Q150 42 161 50" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/></g>'
+    ? '<g stroke="' + deep + '" stroke-width="1.8" stroke-linejoin="round"><path d="M111 91 Q111 76 112 67 M189 91 Q189 76 188 67 M150 76 Q150 61 150 48" fill="none" stroke="#f3e5d5" stroke-width="7" stroke-linecap="round"/><path d="M91 69 Q112 42 133 69 Q112 81 91 69Z M167 69 Q188 42 209 69 Q188 81 167 69Z M130 49 Q150 22 170 49 Q150 61 130 49Z" fill="' + mid + '"/><path d="M99 68 Q112 58 125 68 M175 68 Q188 58 201 68 M139 48 Q150 39 161 48" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.4"/><path d="M111 88 Q150 77 189 88" fill="none" stroke="' + light + '" stroke-opacity=".65" stroke-width="2"/></g>'
     : "";
 
   const matureStructures = evolution.stage === "baby" ? "" :
@@ -412,14 +414,14 @@ export function renderCreature2D5D(creature, options = {}) {
     '<filter id="' + id + '-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>' +
     '<ellipse cx="150" cy="221" rx="67" ry="12" fill="' + deep + '" opacity=".22" filter="url(#' + id + '-shadow)"/>' +
     '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="3.6s" repeatCount="indefinite"/>' +
-    appendages.join("") + caps + matureStructures + glow +
+    appendages.join("") + matureStructures + glow +
     '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
-    veins + spots + eyes +
+    veins + spots + botanicalAppendages + eyes +
     '<path d="M143 148 Q150 154 157 148" fill="none" stroke="#8d6479" stroke-width="2.5" stroke-linecap="round"/>' +
     '<ellipse cx="109" cy="145" rx="10" ry="5" fill="#f49ab5" opacity=".45"/><ellipse cx="191" cy="145" rx="10" ry="5" fill="#f49ab5" opacity=".45"/>' +
-    '</g></g></svg>' +
+    '</g>' + caps + '</g></svg>' +
     '<div style="font-family:Georgia,serif;font-size:20px;margin-top:4px">' + name + '</div>' +
     '<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-top:4px">' + safeText(stage) + ' • ' + safeText(creature.appearance.palette.name) + '</div>' +
     '</div>';
