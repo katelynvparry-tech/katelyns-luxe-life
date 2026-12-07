@@ -1,0 +1,345 @@
+/*
+==================================================
+ KATELYN'S LUXE LIFE
+ 2.5D BIOLOGICAL COMPANION GENERATOR
+ Version 1
+==================================================
+
+This module creates a persistent, seed-based companion
+from a hatched egg. It does not modify the egg or storage.
+
+The returned visual is layered SVG with gradients, depth,
+soft shadows, and subtle motion: a lightweight 2.5D style.
+*/
+
+const PALETTES = [
+  { name: "Rosewater", colors: ["#f6b9cf", "#d98eae", "#fff0f5"] },
+  { name: "Moonlit Aqua", colors: ["#a8e5e5", "#65b9c2", "#e4ffff"] },
+  { name: "Lavender Mist", colors: ["#c9b9f1", "#9481c9", "#f2edff"] },
+  { name: "Peach Blossom", colors: ["#ffc6a8", "#e99b83", "#fff0df"] },
+  { name: "Celestial Gold", colors: ["#f3d58a", "#c99b42", "#fff4ce"] },
+  { name: "Sage Garden", colors: ["#b9d8ad", "#7fa77b", "#eff8df"] }
+];
+
+const EYE_STYLES = ["moon", "oval", "spark"];
+const BODY_SHAPES = ["orb", "bell", "pod", "cluster"];
+
+function hashString(value) {
+  let hash = 2166136261;
+  const text = String(value);
+
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return hash >>> 0;
+}
+
+function seededRandom(seed) {
+  let state = hashString(seed) || 1;
+
+  return function random() {
+    state += 0x6D2B79F5;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function choose(items, random, fallback) {
+  return Array.isArray(items) && items.length
+    ? items[Math.floor(random() * items.length)]
+    : fallback;
+}
+
+function unique(items) {
+  return [...new Set((items || []).filter(Boolean))];
+}
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function getStage(ageDays) {
+  if (ageDays < 7) return "baby";
+  if (ageDays < 30) return "juvenile";
+  return "adult";
+}
+
+function getInfluenceIds(egg) {
+  const identity = egg?.biologicalIdentity;
+
+  if (!identity?.primary) {
+    throw new Error("The egg is missing its primary biological identity.");
+  }
+
+  return {
+    primary: identity.primary,
+    secondary: unique(identity.secondary || []).filter(
+      id => id !== identity.primary
+    )
+  };
+}
+
+/*
+ * Creates a companion only after the egg has been explicitly hatched.
+ * The same egg seed always creates the same base companion.
+ */
+export function createCreatureFromEgg(egg, options = {}) {
+  if (!egg?.development?.hatchedAt) {
+    throw new Error("This egg must be hatched before its companion is revealed.");
+  }
+
+  const ids = getInfluenceIds(egg);
+  const seed = String(options.seed || egg.seed || egg.createdAt || "luxe-companion");
+  const random = seededRandom(seed + ":companion");
+  const palette = choose(PALETTES, random, PALETTES[0]);
+  const primary = ids.primary.toLowerCase();
+  const influences = [primary, ...ids.secondary.map(id => id.toLowerCase())];
+
+  const traits = {
+    movement: unique(egg.behavior?.movement || []),
+    textures: unique(egg.shell?.textures || []),
+    patterns: unique(egg.shell?.patterns || []),
+    extensions: unique(egg.shell?.architecture?.extensions || []),
+    growth: unique(egg.shell?.architecture?.growthPatterns || []),
+    environment: unique(egg.environment?.influences || [])
+  };
+
+  const shapeSource = String(egg.shell?.architecture?.baseShape || "").toLowerCase();
+  let bodyShape = "orb";
+  if (shapeSource.includes("bell") || primary === "jellyfish") bodyShape = "bell";
+  else if (shapeSource.includes("pod") || shapeSource.includes("teardrop") || primary === "plants") bodyShape = "pod";
+  else if (shapeSource.includes("cluster") || primary === "fungi") bodyShape = "cluster";
+  else if (shapeSource.includes("dome") || shapeSource.includes("round")) bodyShape = "orb";
+
+  const appendageTypes = [];
+  if (influences.includes("jellyfish") || influences.includes("anemone")) {
+    appendageTypes.push("tendrils");
+  }
+  if (influences.includes("plants")) appendageTypes.push("leaves");
+  if (influences.includes("fungi")) appendageTypes.push("spore-caps");
+  if (!appendageTypes.length) appendageTypes.push("frills");
+
+  return {
+    creatureVersion: 1,
+    id: "luxe-" + hashString(seed + ":identity").toString(36),
+    seed,
+    name: options.name || "Your Little Luxe",
+    biologicalIdentity: {
+      primary: ids.primary,
+      secondary: ids.secondary
+    },
+    appearance: {
+      palette: { name: palette.name, colors: [...palette.colors] },
+      bodyShape,
+      eyeStyle: choose(EYE_STYLES, random, "oval"),
+      eyeSpacing: Number((0.82 + random() * 0.36).toFixed(2)),
+      appendageTypes,
+      appendageCount: 2 + Math.floor(random() * 5),
+      glow: influences.includes("jellyfish") || influences.includes("anemone"),
+      translucent: influences.includes("jellyfish"),
+      freckles: influences.includes("fungi"),
+      leafVeins: influences.includes("plants"),
+      surfacePattern: choose(traits.patterns, random, "soft organic markings")
+    },
+    traits,
+    growth: {
+      ageDays: 0,
+      stage: "baby",
+      experience: 0,
+      lastUpdatedAt: new Date().toISOString()
+    },
+    personality: {
+      energy: choose(["gentle", "curious", "playful", "dreamy"], random, "curious"),
+      social: choose(["shy", "friendly", "affectionate", "independent"], random, "friendly"),
+      favoriteEnvironment: choose(traits.environment, random, "luxe habitat")
+    },
+    createdAt: new Date().toISOString()
+  };
+}
+
+/* Returns a new creature object with its growth stage updated. */
+export function updateCreatureGrowth(creature, ageDays, now = new Date()) {
+  if (!creature?.growth) {
+    throw new Error("A valid companion is required.");
+  }
+
+  const safeAge = Math.max(0, Number(ageDays) || 0);
+
+  return {
+    ...creature,
+    growth: {
+      ...creature.growth,
+      ageDays: safeAge,
+      stage: getStage(safeAge),
+      lastUpdatedAt: new Date(now).toISOString()
+    }
+  };
+}
+
+/* Adds care experience without changing the companion's identity. */
+export function addCreatureExperience(creature, amount = 1) {
+  if (!creature?.growth) {
+    throw new Error("A valid companion is required.");
+  }
+
+  return {
+    ...creature,
+    growth: {
+      ...creature.growth,
+      experience: Math.max(0, (Number(creature.growth.experience) || 0) + (Number(amount) || 0))
+    }
+  };
+}
+
+/* Changes only supported cosmetic settings; biological identity stays intact. */
+export function customizeCreature(creature, changes = {}) {
+  if (!creature?.appearance) {
+    throw new Error("A valid companion is required.");
+  }
+
+  const appearance = { ...creature.appearance };
+
+  if (typeof changes.name === "string" && changes.name.trim()) {
+    return {
+      ...creature,
+      name: changes.name.trim().slice(0, 32),
+      appearance
+    };
+  }
+
+  if (Array.isArray(changes.colors) && changes.colors.length >= 3) {
+    appearance.palette = {
+      ...appearance.palette,
+      colors: changes.colors.slice(0, 3).map(String)
+    };
+  }
+
+  if (EYE_STYLES.includes(changes.eyeStyle)) {
+    appearance.eyeStyle = changes.eyeStyle;
+  }
+
+  return { ...creature, appearance };
+}
+
+/*
+ * Produces a self-contained layered SVG illustration.
+ * Insert the returned string into a dedicated preview container.
+ */
+export function renderCreature2D5D(creature, options = {}) {
+  if (!creature?.appearance) {
+    throw new Error("A valid companion is required to render its appearance.");
+  }
+
+  const appearance = creature.appearance;
+  const [light, mid, deep] = appearance.palette.colors;
+  const stage = creature.growth?.stage || "baby";
+  const stageScale = stage === "baby" ? 0.82 : stage === "juvenile" ? 0.93 : 1;
+  const name = safeText(creature.name || "Your Little Luxe");
+  const id = "creature-" + safeText(creature.id || "preview").replace(/[^a-zA-Z0-9_-]/g, "");
+  const appendages = [];
+  const count = Math.max(2, Math.min(7, Number(appearance.appendageCount) || 2));
+
+  for (let i = 0; i < count; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const offset = Math.floor(i / 2);
+    const x = 150 + side * (48 + offset * 9);
+    const y = 164 + offset * 13;
+
+    if (appearance.appendageTypes.includes("leaves")) {
+      appendages.push(
+        '<path d="M 150 164 Q ' + (x - side * 16) + ' ' + (y - 24) + ' ' + x + ' ' + (y - 35) +
+        ' Q ' + (x + side * 27) + ' ' + (y - 24) + ' ' + x + ' ' + (y + 4) +
+        ' Q ' + (x - side * 8) + ' ' + (y - 8) + ' 150 164" fill="' + mid +
+        '" stroke="' + deep + '" stroke-opacity=".45" stroke-width="2"/>' +
+        '<path d="M 150 164 Q ' + x + ' ' + (y - 7) + ' ' + x + ' ' + (y - 29) +
+        '" fill="none" stroke="' + deep + '" stroke-opacity=".55" stroke-width="1.5"/>'
+      );
+    } else {
+      appendages.push(
+        '<path d="M 150 165 C ' + (x - 12) + ' ' + (y + 2) + ', ' + (x + 18) + ' ' + (y + 28) +
+        ', ' + x + ' ' + (y + 55) + '" fill="none" stroke="' + mid +
+        '" stroke-width="' + (appearance.appendageTypes.includes("tendrils") ? 8 : 5) +
+        '" stroke-linecap="round" opacity=".88"><animate attributeName="d" dur="' +
+        (2.8 + offset * .3) + 's" repeatCount="indefinite" values="M 150 165 C ' +
+        (x - 12) + ' ' + (y + 2) + ', ' + (x + 18) + ' ' + (y + 28) + ', ' + x + ' ' + (y + 55) +
+        ';M 150 165 C ' + (x + 8) + ' ' + (y - 4) + ', ' + (x - 18) + ' ' + (y + 28) + ', ' +
+        (x + side * 8) + ' ' + (y + 55) + ';M 150 165 C ' + (x - 12) + ' ' + (y + 2) +
+        ', ' + (x + 18) + ' ' + (y + 28) + ', ' + x + ' ' + (y + 55) + '"/></path>'
+      );
+    }
+  }
+
+  const eyes = appearance.eyeStyle === "spark"
+    ? '<path d="M119 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/><path d="M177 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/>'
+    : '<ellipse cx="124" cy="128" rx="7" ry="10" fill="#49394d"/><ellipse cx="176" cy="128" rx="7" ry="10" fill="#49394d"/><circle cx="126" cy="124" r="2.5" fill="#fff"/><circle cx="178" cy="124" r="2.5" fill="#fff"/>';
+
+  let body;
+  if (appearance.bodyShape === "bell") {
+    body = '<path d="M76 139 C76 70 104 49 150 49 C196 49 224 70 224 139 C211 160 190 170 150 170 C110 170 89 160 76 139Z"/>';
+  } else if (appearance.bodyShape === "pod") {
+    body = '<path d="M150 45 C205 70 218 120 190 166 C172 195 128 195 110 166 C82 120 95 70 150 45Z"/>';
+  } else if (appearance.bodyShape === "cluster") {
+    body = '<path d="M94 151 C67 130 81 91 112 93 C111 54 151 45 166 75 C202 54 225 93 203 119 C232 145 203 178 175 168 C150 196 112 181 111 163Z"/>';
+  } else {
+    body = '<path d="M150 48 C205 48 222 95 213 137 C205 177 179 190 150 190 C121 190 95 177 87 137 C78 95 95 48 150 48Z"/>';
+  }
+
+  const spots = appearance.freckles
+    ? '<g fill="' + deep + '" opacity=".55"><circle cx="104" cy="103" r="4"/><circle cx="192" cy="94" r="3"/><circle cx="193" cy="151" r="4"/><circle cx="111" cy="154" r="2.5"/><circle cx="150" cy="76" r="2.5"/></g>'
+    : "";
+
+  const veins = appearance.leafVeins
+    ? '<g fill="none" stroke="' + deep + '" stroke-opacity=".45" stroke-width="2"><path d="M150 70 Q132 112 139 168"/><path d="M147 112 Q119 101 108 88"/><path d="M145 132 Q177 108 193 91"/><path d="M141 151 Q119 146 105 133"/><path d="M151 145 Q178 143 195 128"/></g>'
+    : "";
+
+  const glow = appearance.glow
+    ? '<ellipse cx="150" cy="119" rx="67" ry="67" fill="' + light + '" opacity=".22" filter="url(#' + id + '-blur)"><animate attributeName="opacity" values=".12;.32;.12" dur="3.2s" repeatCount="indefinite"/></ellipse>'
+    : "";
+
+  const caps = appearance.appendageTypes.includes("spore-caps")
+    ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-opacity=".35" stroke-width="2"><path d="M89 86 Q96 61 117 72 Q130 79 126 91Z"/><path d="M177 76 Q194 54 211 75 Q218 85 207 94Z"/></g>'
+    : "";
+
+  return '<div class="luxe-companion-card" style="text-align:center;max-width:340px;margin:auto;color:#594653">' +
+    '<svg viewBox="0 0 300 260" role="img" aria-label="' + name + ', a ' + safeText(stage) + ' biological companion" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible">' +
+    '<defs><linearGradient id="' + id + '-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + (appearance.translucent ? "#ffffff" : light) + '" stop-opacity="' + (appearance.translucent ? ".88" : "1") + '"/><stop offset="48%" stop-color="' + light + '"/><stop offset="100%" stop-color="' + deep + '"/></linearGradient>' +
+    '<radialGradient id="' + id + '-shine" cx="30%" cy="22%" r="75%"><stop offset="0%" stop-color="#fff" stop-opacity=".9"/><stop offset="48%" stop-color="#fff" stop-opacity=".12"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+    '<filter id="' + id + '-shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="7"/></filter>' +
+    '<filter id="' + id + '-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>' +
+    '<ellipse cx="150" cy="221" rx="67" ry="12" fill="' + deep + '" opacity=".22" filter="url(#' + id + '-shadow)"/>' +
+    '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="3.6s" repeatCount="indefinite"/>' +
+    appendages.join("") + caps + glow +
+    '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
+    '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
+    '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
+    veins + spots + eyes +
+    '<path d="M143 148 Q150 154 157 148" fill="none" stroke="#8d6479" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<ellipse cx="109" cy="145" rx="10" ry="5" fill="#f49ab5" opacity=".45"/><ellipse cx="191" cy="145" rx="10" ry="5" fill="#f49ab5" opacity=".45"/>' +
+    '</g></g></svg>' +
+    '<div style="font-family:Georgia,serif;font-size:20px;margin-top:4px">' + name + '</div>' +
+    '<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-top:4px">' + safeText(stage) + ' • ' + safeText(creature.appearance.palette.name) + '</div>' +
+    '</div>';
+}
+
+/* Convenience helper for persistence in the caller's chosen storage. */
+export function serializeCreature(creature) {
+  return JSON.stringify(creature);
+}
+
+export function deserializeCreature(value) {
+  const creature = typeof value === "string" ? JSON.parse(value) : value;
+  if (!creature || creature.creatureVersion !== 1 || !creature.appearance || !creature.growth) {
+    throw new Error("Saved companion data is invalid or from an unsupported version.");
+  }
+  return creature;
+}
