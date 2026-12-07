@@ -368,8 +368,8 @@ export function renderCreature2D5D(creature, options = {}) {
     ? '<g stroke="' + deep + '" stroke-width="2" stroke-linejoin="round"><path d="M91 143 Q62 147 58 178 Q83 181 101 153Z M209 143 Q238 147 242 178 Q217 181 199 153Z" fill="' + mid + '" fill-opacity=".84"/><path d="M94 148 Q78 161 65 174 M206 148 Q222 161 235 174" fill="none" stroke-width="2"/></g>'
     : "";
   const eyes = appearance.eyeStyle === "spark"
-    ? '<path d="M119 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/><path d="M177 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/>'
-    : '<ellipse cx="124" cy="128" rx="7" ry="10" fill="#49394d"/><ellipse cx="176" cy="128" rx="7" ry="10" fill="#49394d"/><circle cx="126" cy="124" r="2.5" fill="#fff"/><circle cx="178" cy="124" r="2.5" fill="#fff"/>';
+    ? '<path d="M121 124 l3 5 5 1 -5 2 -3 5 -2 -5 -5 -2 5 -1z M175 124 l3 5 5 1 -5 2 -3 5 -2 -5 -5 -2 5 -1z" fill="#49394d" opacity=".9"/>'
+    : '<ellipse cx="124" cy="128" rx="4.5" ry="6.5" fill="#49394d"/><ellipse cx="176" cy="128" rx="4.5" ry="6.5" fill="#49394d"/><circle cx="125" cy="126" r="1.5" fill="#fff"/><circle cx="177" cy="126" r="1.5" fill="#fff"/>';
 
   let body;
   const biologicalBodyShape = hasJelly ? "bell" : primary === "plants" ? "pod" : primary === "fungi" ? "cluster" : appearance.bodyShape;
@@ -396,7 +396,8 @@ export function renderCreature2D5D(creature, options = {}) {
     : "";
 
   const caps = hasFungi
-    ? '<g stroke="' + deep + '" stroke-width="1.8" stroke-linejoin="round"><path d="M111 91 Q111 76 112 67 M189 91 Q189 76 188 67 M150 76 Q150 61 150 48" fill="none" stroke="#f3e5d5" stroke-width="7" stroke-linecap="round"/><path d="M91 69 Q112 42 133 69 Q112 81 91 69Z M167 69 Q188 42 209 69 Q188 81 167 69Z M130 49 Q150 22 170 49 Q150 61 130 49Z" fill="' + mid + '"/><path d="M99 68 Q112 58 125 68 M175 68 Q188 58 201 68 M139 48 Q150 39 161 48" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.4"/><path d="M111 88 Q150 77 189 88" fill="none" stroke="' + light + '" stroke-opacity=".65" stroke-width="2"/></g>'
+    // Short, rooted mushroom shelves embedded along the upper bell instead of floating above it.
+    ? '<g stroke="' + deep + '" stroke-width="1.7" stroke-linejoin="round"><path d="M111 98 Q110 87 111 78 M189 98 Q190 87 189 78 M150 82 Q150 70 150 60" fill="none" stroke="#f3e5d5" stroke-width="6" stroke-linecap="round"/><path d="M94 79 Q111 57 128 79 Q111 88 94 79Z M172 79 Q189 57 206 79 Q189 88 172 79Z M136 61 Q150 42 164 61 Q150 69 136 61Z" fill="' + mid + '"/><path d="M100 78 Q111 70 122 78 M178 78 Q189 70 200 78 M141 60 Q150 54 159 60" fill="none" stroke="#fff" stroke-opacity=".82" stroke-width="2"/><path d="M111 97 Q150 87 189 97" fill="none" stroke="' + light + '" stroke-opacity=".6" stroke-width="2"/></g>'
     : "";
 
   const matureStructures = evolution.stage === "baby" ? "" :
@@ -420,7 +421,7 @@ export function renderCreature2D5D(creature, options = {}) {
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
     veins + spots + botanicalAppendages + eyes +
     '<path d="M143 148 Q150 154 157 148" fill="none" stroke="#8d6479" stroke-width="2.5" stroke-linecap="round"/>' +
-    '<ellipse cx="109" cy="145" rx="10" ry="5" fill="#f49ab5" opacity=".45"/><ellipse cx="191" cy="145" rx="10" ry="5" fill="#f49ab5" opacity=".45"/>' +
+    '<ellipse cx="109" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/><ellipse cx="191" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/>' +
     '</g>' + caps + '</g></svg>' +
     '<div style="font-family:Georgia,serif;font-size:20px;margin-top:4px">' + name + '</div>' +
     '<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-top:4px">' + safeText(stage) + ' • ' + safeText(creature.appearance.palette.name) + '</div>' +
