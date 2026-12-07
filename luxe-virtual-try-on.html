@@ -182,7 +182,6 @@ function updateGrowthCard(){
   :info.stage==="juvenile"
   ?"Growing wardrobe: explore layered looks and new styling details as its anatomy develops."
   :"Adult wardrobe: enjoy the full couture collection, while keeping earlier-stage looks in its growth history.";
- state.companion={...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}};
 }
 function anatomyProfile(){
  const a=state.companion?.appearance||{};
@@ -281,7 +280,9 @@ function draw(){
  updateGrowthCard();
  const root=$("character");
  if(!state.companion){ root.innerHTML='<div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Hatch your biological egg first, then come back here to style your companion.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div>'; return; }
- root.innerHTML=renderCreature2D5D(state.companion);
+ const info=growthInfo();
+ const displayCompanion={...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}};
+ root.innerHTML=renderCreature2D5D(displayCompanion);
  const svg=root.querySelector("svg");
  if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+footwearSvg()+accessorySvg()); }
 }
