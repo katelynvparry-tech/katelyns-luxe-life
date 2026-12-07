@@ -46,6 +46,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .status{min-height:20px;margin-top:12px;font:12px Arial,sans-serif;color:#927f83}
 .note{border-radius:14px;background:#fff8ef;padding:12px;margin-top:16px;font:12px/1.6 Arial,sans-serif;color:#927f83}
+.growth-card{margin-top:16px;padding:15px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.growth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.growth-stage{font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#b08b55}.growth-age{font:12px Arial,sans-serif;color:#927f83}.growth-track{height:8px;background:#f0e3e5;border-radius:99px;overflow:hidden;margin:11px 0 8px}.growth-fill{height:100%;width:0;background:linear-gradient(90deg,#c49b58,#d99eae);border-radius:99px;transition:width .3s}.growth-next{font:12px/1.5 Arial,sans-serif;color:#927f83}.growth-note{font:12px/1.55 Arial,sans-serif;color:#806579;margin-top:8px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.stage{min-height:350px}.controls{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -61,6 +62,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
   <h2>Your personal companion</h2>
   <p class="muted">Your companion is the character you style in Luxe Lens. Its biological identity stays its own while you experiment with fashion.</p>
   <div class="stage"><div id="character"><div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Load your saved companion or create one from your biological egg.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div></div></div>
+  <div class="growth-card" id="growthCard" aria-live="polite"><div class="growth-top"><span class="growth-stage" id="growthStage">Baby stage</span><span class="growth-age" id="growthAge">Growing with you</span></div><div class="growth-track"><div class="growth-fill" id="growthFill"></div></div><div class="growth-next" id="growthNext">Your companion’s next growth milestone will appear here.</div><div class="growth-note" id="growthStyleNote">Its wardrobe will adapt as its body plan develops.</div></div>
   <div class="actions">
    <button class="secondary" id="resetOutfit">Remove outfit</button>
    <button class="primary" id="saveOutfit">Save this look</button>
@@ -148,6 +150,39 @@ function loadCompanion(){
  const raw=localStorage.getItem(COMPANION_KEY);
  if(!raw) return null;
  try { return deserializeCreature(raw); } catch(error){ console.warn("Saved companion couldn't be read",error); return null; }
+}
+function growthInfo(){
+ const g=state.companion?.growth||{};
+ const base=Math.max(0,Number(g.ageDays)||0);
+ const stamp=Date.parse(g.lastUpdatedAt||state.companion?.createdAt||"");
+ const elapsed=Number.isFinite(stamp)?Math.max(0,(Date.now()-stamp)/86400000):0;
+ const ageDays=base+elapsed;
+ const stage=ageDays<7?"baby":ageDays<30?"juvenile":"adult";
+ const next=stage==="baby"?7:stage==="juvenile"?30:null;
+ const start=stage==="baby"?0:7;
+ const progress=next===null?100:Math.max(0,Math.min(100,((ageDays-start)/(next-start))*100));
+ const remaining=next===null?0:Math.max(0,next-ageDays);
+ return {ageDays,stage,next,progress,remaining};
+}
+function updateGrowthCard(){
+ const card=$("growthCard");
+ if(!card) return;
+ if(!state.companion){card.hidden=true;return;}
+ card.hidden=false;
+ const info=growthInfo();
+ const labels={baby:"Baby",juvenile:"Growing",adult:"Adult"};
+ $("growthStage").textContent=labels[info.stage]+" stage";
+ $("growthAge").textContent=info.ageDays<1?"Newly hatched":Math.floor(info.ageDays)+" day"+(Math.floor(info.ageDays)===1?"":"s")+" old";
+ $("growthFill").style.width=info.progress+"%";
+ $("growthNext").textContent=info.next===null
+  ?"Adult form reached · Your companion can continue developing new personal style through care and evolution."
+  :"Next milestone: "+(info.stage==="baby"?"Growing stage":"Adult stage")+" in about "+Math.max(1,Math.ceil(info.remaining))+" day"+(Math.ceil(info.remaining)===1?"":"s")+".";
+ $("growthStyleNote").textContent=info.stage==="baby"
+  ?"Baby wardrobe: gentle wraps, soft fabrics and lightweight accessories that suit its delicate early form."
+  :info.stage==="juvenile"
+  ?"Growing wardrobe: explore layered looks and new styling details as its anatomy develops."
+  :"Adult wardrobe: enjoy the full couture collection, while keeping earlier-stage looks in its growth history.";
+ state.companion={...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}};
 }
 function anatomyProfile(){
  const a=state.companion?.appearance||{};
@@ -243,6 +278,7 @@ function accessorySvg(){
  return "";
 }
 function draw(){
+ updateGrowthCard();
  const root=$("character");
  if(!state.companion){ root.innerHTML='<div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Hatch your biological egg first, then come back here to style your companion.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div>'; return; }
  root.innerHTML=renderCreature2D5D(state.companion);
@@ -263,7 +299,15 @@ function setCategory(category){
 }
 function save(){
  if(!state.companion){ $("wardrobeStatus").textContent="Create or hatch your companion before saving an outfit."; return; }
- state.saved[state.companion.id]={...(state.saved[state.companion.id]||{}),outfit:{item:state.item,footwear:state.footwear,accessory:state.accessory,color:state.color,fabric:state.fabric,fit:state.fit},updatedAt:new Date().toISOString()};
+ const previous=state.saved[state.companion.id]||{};
+ const outfit={item:state.item,footwear:state.footwear,accessory:state.accessory,color:state.color,fabric:state.fabric,fit:state.fit};
+ const info=growthInfo();
+ const history=Array.isArray(previous.growthWardrobe)?previous.growthWardrobe.slice():[];
+ const last=history[history.length-1];
+ if(!last||last.stage!==info.stage||JSON.stringify(last.outfit)!==JSON.stringify(outfit)){
+  history.push({stage:info.stage,ageDays:Math.floor(info.ageDays),savedAt:new Date().toISOString(),outfit});
+ }
+ state.saved[state.companion.id]={...previous,outfit,growthWardrobe:history,updatedAt:new Date().toISOString()};
  writeSaved();
  $("wardrobeStatus").textContent="Your look has been saved for "+state.companion.name+".";
 }
