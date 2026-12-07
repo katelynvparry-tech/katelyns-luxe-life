@@ -207,11 +207,26 @@ function garmentSvg(){
 function footwearSvg(){
  const item=state.footwear, c=state.color, bio=anatomyProfile();
  if(!item||item==="none") return "";
- const shoeShape=item==="heel"||item==="sandal"||item==="thong-sandal"||item==="ballet"?"M0 0 Q12 -7 23 0 L21 12 Q10 16 2 10Z":
-  item==="hiking-boot"||item==="boot"?"M0 -5 Q13 -9 23 -4 L22 15 L2 15Z":
-  item==="socks"?"M2 -9 Q12 -5 20 -9 L19 13 Q10 17 2 12Z":"M0 0 Q11 -8 24 -1 L23 10 Q12 16 1 10Z";
- const symbols=item==="heel"?"✦":item==="running-shoe"?"〰":item==="ballet"?"♡":item==="socks"?"": "✧";
- return '<g transform="translate(150 195)" fill="'+c+'" stroke="#8c6579" stroke-width="1.5" stroke-linejoin="round"><path d="'+shoeShape+'" transform="translate(-29 0)"/><path d="'+shoeShape+'" transform="translate(6 0)"/><text x="0" y="8" text-anchor="middle" font-size="7" fill="#fff" stroke="none">'+symbols+'</text></g>';
+ const y=bio.shape==="pod"?202:bio.shape==="bell"?198:bio.shape==="cluster"?201:200;
+ const shapes={
+  "mens-shoe":'<path d="M2 7 Q9 2 17 5 L23 10 Q31 11 31 17 L2 17 Q-2 14 2 7Z"/>',
+  "running-shoe":'<path d="M1 9 Q8 3 14 6 L21 10 L30 11 L33 16 Q18 20 2 16Z"/><path d="M9 9 L17 13 M13 7 L21 12" fill="none" stroke="#fff" stroke-width="2"/>',
+  "hiking-boot":'<path d="M4 1 L18 1 L19 12 L30 14 L31 19 L2 19 L2 14 L5 11Z"/><path d="M7 5 L17 5 M7 9 L18 9" fill="none" stroke="#fff" stroke-width="1.6"/>',
+  "flat":'<path d="M2 9 Q10 2 20 7 Q29 10 30 16 L3 17 Q-1 14 2 9Z"/><path d="M8 8 Q15 4 22 10" fill="none" stroke="#fff" stroke-width="1.5"/>',
+  "heel":'<path d="M2 8 Q10 3 19 7 L26 11 L30 15 L12 16 L9 23 L6 23 L7 15 L2 14Z"/>',
+  "sandal":'<path d="M5 3 Q16 0 27 5 L29 17 Q16 20 3 17Z" fill-opacity=".35"/><path d="M8 5 L13 14 L23 5 M13 14 L21 15" fill="none" stroke-width="3"/>',
+  "ballet":'<path d="M3 8 Q12 1 21 7 Q29 11 28 17 L4 17 Q0 14 3 8Z"/><path d="M8 5 L4 -1 M20 6 L25 -1" fill="none" stroke-width="1.8"/>',
+  "boot":'<path d="M7 0 L20 0 L20 11 Q23 13 30 14 L30 19 L3 19 L3 14 L7 11Z"/><path d="M8 5 L19 5" fill="none" stroke="#fff" stroke-width="1.5"/>',
+  "thong-sandal":'<path d="M5 3 Q16 0 27 5 L29 17 Q16 20 3 17Z" fill-opacity=".3"/><path d="M16 4 L12 12 L16 15 L20 12Z" fill="none" stroke-width="2.5"/>',
+  "socks":'<path d="M6 0 L20 0 L20 11 Q26 13 29 17 L27 20 L4 20 L3 16 L7 11Z"/><path d="M7 5 L19 5" fill="none" stroke="#fff" stroke-width="2"/>'
+ };
+ const shape=shapes[item]; if(!shape) return "";
+ const sole=item==="running-shoe"||item==="hiking-boot"||item==="mens-shoe"
+  ?'<path d="M2 17 Q16 20 31 17" fill="none" stroke="#fff" stroke-width="2.5"/>':"";
+ const left='<g transform="translate(-34 0)">'+shape+sole+'</g>';
+ const right='<g transform="translate(5 0)">'+shape+sole+'</g>';
+ const adaptiveScale=bio.shape==="cluster"?1.05:bio.shape==="pod"?.86:1;
+ return '<g transform="translate(150 '+y+') scale('+adaptiveScale+' 1)" fill="'+c+'" stroke="#8c6579" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">'+left+right+'</g>';
 }
 function accessorySvg(){
  const bio=anatomyProfile(), c=state.color;
