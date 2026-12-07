@@ -236,7 +236,9 @@ function garmentSvg(){
   // Nothing is placed across the eyes, cheeks or mouth.
   const dressLike=["dress","womens","sari","kimono","coat","labcoat","shorts","jeans","bikini"].includes(item);
   const width=dressLike?58:48, hem=dressLike?215:198;
-  const fabric='<path d="M'+(150-width)+' 147 Q150 169 '+(150+width)+' 147 Q'+(150+width-4)+' 177 150 '+hem+' Q'+(150-width+4)+' 177 '+(150-width)+' 147Z"/>';
+  const fabric=dressLike
+   ?'<path d="M92 146 C111 160 189 160 208 146 C216 171 207 204 181 220 Q150 234 119 220 C93 204 84 171 92 146Z"/>'
+   :'<path d="M'+(150-width)+' 147 Q150 164 '+(150+width)+' 147 Q'+(150+width-5)+' 174 150 194 Q'+(150-width+5)+' 174 '+(150-width)+' 147Z"/>';
   const pleats='<path d="M150 159 Q137 184 139 '+(hem-3)+' M150 159 Q163 184 161 '+(hem-3)+' M'+(150-width+12)+' 155 Q126 180 125 '+(hem-8)+' M'+(150+width-12)+' 155 Q174 180 175 '+(hem-8)+'" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2"/>';
   const leafTrim=bio.leaves?'<path d="M'+(150-width+3)+' 165 Q'+(150-width-17)+' 147 '+(150-width-11)+' 133 Q'+(150-width+9)+' 143 '+(150-width+3)+' 165 M'+(150+width-3)+' 165 Q'+(150+width+17)+' 147 '+(150+width+11)+' 133 Q'+(150+width-9)+' 143 '+(150+width-3)+' 165" fill="'+fill+'" fill-opacity=".7" stroke="'+stroke+'" stroke-width="1.5"/>':"";
   const fungalDots=bio.fungal?'<g fill="#fff" fill-opacity=".85"><circle cx="132" cy="176" r="3"/><circle cx="168" cy="176" r="3"/><circle cx="150" cy="190" r="3"/></g>':"";
