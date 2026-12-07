@@ -249,7 +249,7 @@ footer {
 
 <section class="panel">
   <div class="egg-stage">
-    <div class="orbit"></div>
+    <div class="orbit" id="eggOrbit"></div>
 
     <div class="egg-container" id="eggContainer">
       <svg id="eggVisual" viewBox="0 0 400 480"
@@ -257,7 +257,8 @@ footer {
       </svg>
     </div>
 
-    <div class="egg-caption">A LIFE STILL INSIDE</div>
+    <div id="companionReveal" hidden aria-live="polite"></div>
+    <div class="egg-caption" id="eggCaption">A LIFE STILL INSIDE</div>
   </div>
 
   <div style="text-align:center;margin-top:18px">
@@ -340,8 +341,15 @@ import {
   refreshEggDevelopment,
   hatchEgg
 } from "./egg-generator.js";
+import {
+  createCreatureFromEgg,
+  renderCreature2D5D,
+  serializeCreature,
+  deserializeCreature
+} from "./creature-generator.js";
 
 const STORAGE_KEY = "luxe-life-egg-preview-v1";
+const COMPANION_STORAGE_KEY = "luxe-life-companion-v1";
 
 const profile = {
   primaryInfluence: "jellyfish",
@@ -645,6 +653,14 @@ function displayEgg(egg) {
   const progress = Math.max(0, Math.min(100, Number(egg.development?.progress) || 0));
   const hatched = Boolean(egg.development?.hatchedAt);
 
+  $("eggContainer").hidden = hatched;
+  $("eggOrbit").hidden = hatched;
+  $("eggCaption").hidden = hatched;
+  $("companionReveal").hidden = !hatched || !companion;
+  if (hatched && companion) {
+    $("companionReveal").innerHTML = renderCreature2D5D(companion);
+  }
+
   $("identity").textContent =
     `${egg.biologicalIdentity.primaryName} foundation · ` +
     (egg.biologicalIdentity.secondaryNames || []).join(" + ");
@@ -678,7 +694,7 @@ function displayEgg(egg) {
     : `${minutesLeft}m ${String(remainingSeconds).padStart(2, "0")}s remaining`;
 
   $("status").textContent = hatched
-    ? "♡ You chose to hatch your egg. The egg is now marked as hatched; the companion's visual body will be added by the next creature-generation stage."
+    ? "♡ Your companion has hatched! Its unique 2.5D appearance is now revealed and saved on this device."
     : progress >= 100
       ? "♡ Your egg is ready. Your companion remains safely hidden until you choose to hatch it."
       : "♡ Your companion is developing. Its shell changes with real elapsed time, while the creature remains safely hidden.";
@@ -687,13 +703,21 @@ function displayEgg(egg) {
   $("hatchResult").hidden = !hatched;
   if (hatched) {
     $("hatchResult").textContent =
-      "Your hatching choice has been saved. The next build step is connecting the creature generator so its unique body can appear here.";
+      "Welcome to the world, little one! Your companion's identity and appearance are saved separately from the egg's development record.";
   }
 }
 
 // Restore the existing saved egg first. Never replace a saved egg on page load.
 const savedValue = localStorage.getItem(STORAGE_KEY);
 let egg = null;
+let companion = null;
+
+try {
+  const savedCompanion = localStorage.getItem(COMPANION_STORAGE_KEY);
+  if (savedCompanion) companion = deserializeCreature(savedCompanion);
+} catch (error) {
+  console.warn("Saved companion could not be loaded; the egg record remains untouched.", error);
+}
 
 if (savedValue !== null) {
   try {
@@ -717,13 +741,29 @@ if (!egg) {
 
 $("hatchButton").addEventListener("click", () => {
   try {
+    // First record the user's hatch choice, then generate the companion.
     egg = hatchEgg(egg);
     saveEgg(egg);
+
+    companion = createCreatureFromEgg(egg);
+    localStorage.setItem(COMPANION_STORAGE_KEY, serializeCreature(companion));
+
     displayEgg(egg);
   } catch (error) {
     $("status").textContent = error.message;
   }
 });
+
+// If the egg was already hatched on an earlier visit, restore or create
+// its companion without restarting or replacing the saved egg.
+if (egg.development?.hatchedAt && !companion) {
+  try {
+    companion = createCreatureFromEgg(egg);
+    localStorage.setItem(COMPANION_STORAGE_KEY, serializeCreature(companion));
+  } catch (error) {
+    console.error("The saved hatched egg could not produce its companion.", error);
+  }
+}
 
 // Refresh the real one-hour development clock.
 function update() {
