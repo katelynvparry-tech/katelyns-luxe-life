@@ -162,35 +162,36 @@ function anatomyProfile(){
 }
 function garmentSvg(){
  const bio=anatomyProfile(), fill=state.color;
+ const item=({tshirt:"tunic",womens:"dress",tie:"collar",coat:"cape",labcoat:"cape",vest:"tunic",jeans:"tunic",shorts:"tunic",kimono:"dress",sari:"dress",swimsuit:"dress",briefs:"tunic",bikini:"dress"})[item]||item;
  const stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
  const opacity=state.fabric==="sheer"?.48:state.fabric==="velvet"?.97:.88;
  const width=state.fit==="fitted"?.91:state.fit==="flowing"?1.13:1;
  let path="", detail="";
- if(state.item==="dress"||state.item==="tunic"){
+ if(item==="dress"||item==="tunic"){
   if(bio.shape==="bell"){
-   path=state.item==="tunic"?"M105 132 Q150 145 195 132 L190 171 Q150 183 110 171 Z":"M112 137 Q150 151 188 137 Q202 160 211 183 Q150 205 89 183 Q98 160 112 137Z";
+   path=item==="tunic"?"M105 132 Q150 145 195 132 L190 171 Q150 183 110 171 Z":"M112 137 Q150 151 188 137 Q202 160 211 183 Q150 205 89 183 Q98 160 112 137Z";
    detail='<path d="M112 145 Q150 160 188 145" fill="none"/>';
   }else if(bio.shape==="pod"){
-   path=state.item==="tunic"?"M116 116 Q150 128 184 116 L178 174 Q150 191 122 174 Z":"M119 119 Q150 133 181 119 Q194 151 181 184 Q150 204 119 184 Q106 151 119 119Z";
+   path=item==="tunic"?"M116 116 Q150 128 184 116 L178 174 Q150 191 122 174 Z":"M119 119 Q150 133 181 119 Q194 151 181 184 Q150 204 119 184 Q106 151 119 119Z";
    detail='<path d="M150 130 Q143 157 150 188" fill="none"/>';
   }else if(bio.shape==="cluster"){
-   path=state.item==="tunic"?"M112 126 Q150 137 188 126 L180 165 Q150 179 120 165 Z":"M116 130 Q150 144 184 130 Q195 151 187 174 Q150 190 113 174 Q105 151 116 130Z";
+   path=item==="tunic"?"M112 126 Q150 137 188 126 L180 165 Q150 179 120 165 Z":"M116 130 Q150 144 184 130 Q195 151 187 174 Q150 190 113 174 Q105 151 116 130Z";
    detail='<path d="M119 145 Q150 158 181 145" fill="none"/>';
   }else{
-   path=state.item==="tunic"?"M112 128 Q150 140 188 128 L181 177 Q150 190 119 177 Z":"M115 132 Q150 146 185 132 Q199 162 190 188 Q150 204 110 188 Q101 162 115 132Z";
+   path=item==="tunic"?"M112 128 Q150 140 188 128 L181 177 Q150 190 119 177 Z":"M115 132 Q150 146 185 132 Q199 162 190 188 Q150 204 110 188 Q101 162 115 132Z";
    detail='<path d="M150 143 Q143 165 150 193" fill="none"/>';
   }
- }else if(state.item==="cape"){
+ }else if(item==="cape"){
   path=bio.shape==="bell"?"M105 112 Q150 139 195 112 L222 176 Q150 196 78 176Z":bio.shape==="cluster"?"M111 112 Q150 133 189 112 L205 181 Q150 202 95 181Z":"M112 112 Q150 133 188 112 L205 194 Q150 211 95 194Z";
   if(bio.tendrils) path=path.replace("194","176").replace("211","190");
   detail='<path d="M150 128 Q139 158 150 190" fill="none"/>';
- }else if(state.item==="collar"){
+ }else if(item==="collar"){
   path="M104 112 Q150 151 196 112";
- }else if(state.item==="shoes"){
+ }else if(item==="shoes"){
   path="M112 190 Q128 183 139 194 Q137 205 115 205Z M161 194 Q172 183 188 190 L185 205 Q163 205 161 194Z";
  }
- if(state.item==="none") return "";
- if(state.item==="collar") return '<path d="'+path+'" fill="none" stroke="'+fill+'" stroke-width="'+(bio.shape==="cluster"?9:7)+'" stroke-linecap="round"/>';
+ if(item==="none") return "";
+ if(item==="collar") return '<path d="'+path+'" fill="none" stroke="'+fill+'" stroke-width="'+(bio.shape==="cluster"?9:7)+'" stroke-linecap="round"/>';
  const transform="translate(150 150) scale("+width+" 1) translate(-150 -150)";
  const material=state.fabric==="silk"?'<path d="M150 145 Q137 165 150 190" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2"/>':state.fabric==="knit"?'<path d="M120 151 Q150 160 180 151 M118 164 Q150 173 182 164" fill="none" stroke="'+stroke+'" stroke-opacity=".4" stroke-width="1.4"/>':"";
  const biologicalDetail=bio.leaves?'<path d="M112 153 Q125 142 136 151 M164 151 Q176 140 188 153" fill="none" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round"/>':bio.fungal?'<circle cx="132" cy="160" r="2.2" fill="#fff" opacity=".8"/><circle cx="169" cy="171" r="2.2" fill="#fff" opacity=".8"/>':"";
