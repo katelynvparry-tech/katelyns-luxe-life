@@ -48,7 +48,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
 .note{border-radius:14px;background:#fff8ef;padding:12px;margin-top:16px;font:12px/1.6 Arial,sans-serif;color:#927f83}
 .growth-card{margin-top:16px;padding:15px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.growth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.growth-stage{font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#b08b55}.growth-age{font:12px Arial,sans-serif;color:#927f83}.growth-track{height:8px;background:#f0e3e5;border-radius:99px;overflow:hidden;margin:11px 0 8px}.growth-fill{height:100%;width:0;background:linear-gradient(90deg,#c49b58,#d99eae);border-radius:99px;transition:width .3s}.growth-next{font:12px/1.5 Arial,sans-serif;color:#927f83}.growth-note{font:12px/1.55 Arial,sans-serif;color:#806579;margin-top:8px}.fit-status{margin-top:12px;padding:11px 13px;border-radius:13px;background:#fbf5f2;border:1px solid #eee0dc;font:12px/1.55 Arial,sans-serif;color:#806579}.fit-status strong{color:#987b59;font-weight:600}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.stage{min-height:350px}.controls{grid-template-columns:1fr 1fr}}
-</style>
+.evolution-card{margin-top:12px;padding:15px;border:1px solid #e9d9c9;border-radius:17px;background:linear-gradient(135deg,#fffdf7,#f5f8ef)}.evolution-title{font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#987b59}.evolution-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.evolution-pill{padding:6px 10px;border-radius:99px;background:#fff;border:1px solid #e8dfd1;font:11px Arial,sans-serif;color:#806579}.evolution-copy{font:12px/1.5 Arial,sans-serif;color:#927f83;margin-top:7px}</style>
 </head>
 <body>
 <div class="page">
@@ -63,6 +63,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
   <p class="muted">Your companion is the character you style in Luxe Lens. Its biological identity stays its own while you experiment with fashion.</p>
   <div class="stage"><div id="character"><div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Load your saved companion or create one from your biological egg.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div></div></div>
   <div class="growth-card" id="growthCard" aria-live="polite"><div class="growth-top"><span class="growth-stage" id="growthStage">Baby stage</span><span class="growth-age" id="growthAge">Growing with you</span></div><div class="growth-track"><div class="growth-fill" id="growthFill"></div></div><div class="growth-next" id="growthNext">Your companion’s next growth milestone will appear here.</div><div class="growth-note" id="growthStyleNote">Its wardrobe will adapt as its body plan develops.</div></div>
+  <div class="evolution-card" id="evolutionCard" aria-live="polite"><div class="evolution-title">Living Biology · Evolution</div><div class="evolution-copy" id="evolutionCopy">Your companion’s inherited biology will shape its growth.</div><div class="evolution-list" id="evolutionList"></div></div>
   <div class="actions">
    <button class="secondary" id="resetOutfit">Remove outfit</button>
    <button class="primary" id="saveOutfit">Save this look</button>
@@ -134,7 +135,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
 </div>
 </div>
 <script type="module">
-import { deserializeCreature, renderCreature2D5D } from "./luxe-biology-engine/creature-generator.js";
+import { deserializeCreature, renderCreature2D5D, deriveBiologicalEvolution } from "./luxe-biology-engine/creature-generator.js";
 
 const COMPANION_KEY = "luxe-life-companion-v1";
 const FASHION_KEY = "luxe-life-fashion-v1";
@@ -199,6 +200,20 @@ function updateFitStatus(){
  const influence=features.length?features.join(", "):"its natural body outline";
  node.innerHTML="<strong>Tailoring profile:</strong> "+stageLabel+" fit for a "+body+" companion, shaped around "+influence+".";
 }
+
+function updateEvolutionCard(){
+ const card=$("evolutionCard");
+ if(!card||!state.companion) return;
+ const info=growthInfo();
+ const evolved=deriveBiologicalEvolution({...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}});
+ const primary=evolved.primary?evolved.primary.replace(/-/g," "):"unique";
+ const secondary=evolved.secondary.map(x=>x.replace(/-/g," "));
+ $("evolutionCopy").textContent="Primary lineage: "+primary+(secondary.length?" · Influences: "+secondary.join(", "):"")+" · "+evolved.stage+" development. New structures emerge as inherited traits mature.";
+ const list=$("evolutionList");
+ list.replaceChildren();
+ evolved.structures.forEach(label=>{const pill=document.createElement("span");pill.className="evolution-pill";pill.textContent=label;list.appendChild(pill);});
+}
+
 function anatomyProfile(){
  const a=state.companion?.appearance||{};
  const identity=state.companion?.biologicalIdentity||{};
