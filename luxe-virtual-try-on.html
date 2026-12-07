@@ -329,6 +329,7 @@ function draw(){
  const displayCompanion={...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}};
  root.innerHTML=renderCreature2D5D(displayCompanion);
  updateFitStatus();
+ updateEvolutionCard();
  const svg=root.querySelector("svg");
  if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+footwearSvg()+accessorySvg()); }
 }
