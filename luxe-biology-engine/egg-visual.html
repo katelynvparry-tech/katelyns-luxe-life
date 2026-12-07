@@ -241,7 +241,7 @@ footer {
   <h1>A Little Life Is Growing ♡</h1>
   <div class="subtitle">
     A unique companion, formed through biological inspiration.<br>
-    Its story begins inside this egg.
+    Its beginning is shaped by its own biological inheritance.
   </div>
 </header>
 
@@ -291,7 +291,7 @@ footer {
   </div>
 
   <div class="info">
-    <div class="info-label">Egg architecture</div>
+    <div class="info-label" id="reproductiveLabel">Reproductive structure</div>
     <div class="info-value" id="architecture"></div>
   </div>
 
@@ -341,6 +341,7 @@ import {
   refreshEggDevelopment,
   hatchEgg
 } from "./egg-generator.js";
+import { getReproductiveBlueprint } from "./biology-catalog.js";
 import {
   createCreatureFromEgg,
   renderCreature2D5D,
@@ -391,8 +392,17 @@ function makeTags(container, items) {
   });
 }
 
-// Each biological architecture has its own silhouette.
-function getSilhouette(shape) {
+// Reproductive form and inherited biology determine the visible silhouette.
+function getSilhouette(shape, reproductiveForm) {
+  if (reproductiveForm === "hybrid-capsule") {
+    return "M200 48 C255 45 286 82 292 132 C340 150 346 205 321 244 C344 300 311 365 260 377 C242 426 166 444 132 402 C78 393 55 342 78 294 C47 249 62 185 105 165 C108 99 145 54 200 48 Z";
+  }
+  if (reproductiveForm === "spore") {
+    return "M200 80 C246 80 278 116 278 160 C278 187 265 207 247 222 C284 243 303 280 288 318 C272 359 230 380 200 380 C170 380 128 359 112 318 C97 280 116 243 153 222 C135 207 122 187 122 160 C122 116 154 80 200 80 Z";
+  }
+  if (reproductiveForm === "seed") {
+    return "M200 35 C153 82 91 159 92 258 C93 349 151 425 200 445 C249 425 307 349 308 258 C309 159 247 82 200 35 Z";
+  }
   const shapes = {
     bell: "M200 55 C90 55 65 165 83 275 C95 370 135 418 200 425 C265 418 305 370 317 275 C335 165 310 55 200 55 Z",
 
@@ -571,8 +581,69 @@ function renderStructures(structures) {
 
   return result;
 }
+function getBiologyPalette(egg, reproductiveForm) {
+  const primary = egg.biologicalIdentity?.primary;
+  const secondary = egg.biologicalIdentity?.secondary || [];
+  if (reproductiveForm === "hybrid-capsule") {
+    return { light:"#f8f3ff", mid:"#c8b4dc", deep:"#83b8b4", accent:"#d8c58c", glow:"#c8f0ed" };
+  }
+  if (reproductiveForm === "spore" || primary === "fungi") {
+    return { light:"#fff4e8", mid:"#d7b8a1", deep:"#9b806f", accent:"#d8c58c", glow:"#f5dfbb" };
+  }
+  if (reproductiveForm === "seed" || primary === "plants") {
+    return { light:"#f8f5dc", mid:"#c7d5a7", deep:"#8ba77d", accent:"#d7b66e", glow:"#e5efbd" };
+  }
+  return { light:"#effcff", mid:"#b8dce4", deep:"#8d9fc8", accent:"#d9b8dc", glow:"#c8f2f4" };
+}
+
+function renderReproductiveDetails(form, palette) {
+  if (form === "hybrid-capsule") {
+    return `
+      <g fill="none" stroke="${palette.accent}" stroke-width="5" opacity=".72">
+        <path d="M200 78 C150 145 150 300 200 402"/>
+        <path d="M200 78 C250 145 250 300 200 402"/>
+        <path d="M102 205 Q200 145 298 205"/>
+        <path d="M88 285 Q200 350 312 285"/>
+      </g>
+      <g fill="${palette.glow}" opacity=".8">
+        <circle cx="142" cy="170" r="9"/><circle cx="258" cy="170" r="9"/>
+        <circle cx="128" cy="300" r="7"/><circle cx="272" cy="300" r="7"/>
+        <circle cx="200" cy="118" r="6"/>
+      </g>`;
+  }
+  if (form === "spore") {
+    return `
+      <g fill="${palette.accent}" fill-opacity=".55" stroke="${palette.deep}" stroke-opacity=".45" stroke-width="2">
+        <circle cx="200" cy="105" r="19"/><circle cx="112" cy="235" r="15"/>
+        <circle cx="288" cy="235" r="15"/><circle cx="142" cy="345" r="11"/>
+        <circle cx="258" cy="345" r="11"/>
+      </g>
+      <path d="M200 120 Q150 185 160 260 M200 120 Q250 185 240 260"
+        fill="none" stroke="${palette.light}" stroke-width="5" opacity=".8"/>`;
+  }
+  if (form === "seed") {
+    return `
+      <path d="M200 58 Q174 175 200 420" fill="none" stroke="${palette.deep}" stroke-width="4" opacity=".55"/>
+      <path d="M196 170 Q150 135 132 145 M204 220 Q250 185 270 195
+        M196 285 Q150 255 130 270 M204 345 Q245 315 264 330"
+        fill="none" stroke="${palette.deep}" stroke-width="3" opacity=".55"/>`;
+  }
+  return `
+    <g fill="none" stroke="${palette.light}" stroke-width="4" opacity=".7">
+      <path d="M95 180 Q200 95 305 180"/>
+      <path d="M110 245 Q200 180 290 245"/>
+      <path d="M130 310 Q200 365 270 310"/>
+    </g>`;
+}
+
 function renderBiologicalEgg(egg) {
   const architecture = egg.shell.architecture;
+  const blueprint = egg.reproductiveBlueprint || getReproductiveBlueprint({
+    primaryInfluence: egg.biologicalIdentity.primary,
+    secondaryInfluences: egg.biologicalIdentity.secondary || []
+  });
+  const reproductiveForm = blueprint.reproductiveForm || "egg";
+  const palette = getBiologyPalette(egg, reproductiveForm);
   const progress = Math.max(0, Math.min(100, Number(egg.development?.progress) || 0));
   const growth = progress / 100;
 
@@ -581,11 +652,11 @@ function renderBiologicalEgg(egg) {
   const glowOpacity = 0.08 + growth * 0.24;
   const structureOpacity = 0.25 + growth * 0.35;
   const extensionScale = 0.45 + growth * 0.35;
-  const silhouette = getSilhouette(architecture.baseShape);
+  const silhouette = getSilhouette(architecture.baseShape, reproductiveForm);
 
   const patterns = renderPatterns(egg.shell.patterns);
   const structures = renderStructures(architecture.hybridStructures);
-  const extensions = renderExtensions(architecture.extensions);
+  const extensions = renderExtensions(architecture.extensions);\n  const reproductiveDetails = renderReproductiveDetails(reproductiveForm, palette);
 
   const svg = `
   <defs>
@@ -597,7 +668,7 @@ function renderBiologicalEgg(egg) {
     </linearGradient>
     <radialGradient id="innerGlow">
       <stop offset="0%" stop-color="#fff" stop-opacity="${glowOpacity}"/>
-      <stop offset="60%" stop-color="#f7dbe9" stop-opacity=".15"/>
+      <stop offset="60%" stop-color="${palette.glow}" stop-opacity=".28"/>
       <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="eggClip"><path d="${silhouette}"/></clipPath>
@@ -633,7 +704,7 @@ function renderBiologicalEgg(egg) {
     fill="#fff" opacity=".75"/>
   `;
 
-  $("eggVisual").innerHTML = svg;
+  $("eggVisual").setAttribute("aria-label", `A developing ${blueprint.formLabel || reproductiveForm} shaped by inherited biology`);\n  $("eggVisual").innerHTML = svg;
 
   const movement = (egg.behavior?.movement || []).join(" ").toLowerCase();
   const container = $("eggContainer");
