@@ -1,5 +1,5 @@
 
-import { getBiologicalInfluence } from "./biology-catalog.js";
+import { getBiologicalInfluence, getReproductiveBlueprint } from "./biology-catalog.js";
 
 /*
   KATELYN'S LUXE LIFE
@@ -124,6 +124,10 @@ export function generateEgg(profile, options = {}) {
     `${ids.primary}-${ids.secondary.join("-")}-luxe-egg`;
 
   const random = seededRandom(seed);
+  const reproductiveBlueprint = getReproductiveBlueprint({
+    primaryInfluence: ids.primary,
+    secondaryInfluences: ids.secondary
+  });
 
   // PRIMARY BIOLOGICAL ARCHITECTURE
   const baseShapes = getArray(primary, "architecture", "baseShapes");
@@ -239,7 +243,7 @@ export function generateEgg(profile, options = {}) {
   );
 
   const egg = {
-    eggVersion: 2,
+    eggVersion: 3,
 
     seed,
 
@@ -249,12 +253,22 @@ export function generateEgg(profile, options = {}) {
       primaryName: primary.name || ids.primary,
       secondaryNames: secondary.map(
         (influence) => influence.name || influence.id
-      )
+      ),
+      reproductiveForm: reproductiveBlueprint.reproductiveForm,
+      reproductiveFormLabel: reproductiveBlueprint.formLabel,
+      isHybrid: reproductiveBlueprint.isHybrid,
+      inheritedReproductiveForms: reproductiveBlueprint.inheritedForms
     },
+
+    reproductiveBlueprint,
 
     shell: {
       architecture: {
         baseShape: shape,
+        reproductiveForm: reproductiveBlueprint.reproductiveForm,
+        reproductiveStructure: reproductiveBlueprint.structure,
+        protectiveLayers: reproductiveBlueprint.protection,
+        developmentalModes: reproductiveBlueprint.development,
         foundation: shellFoundation,
         hybridStructures: shellStructures,
         extensions,
