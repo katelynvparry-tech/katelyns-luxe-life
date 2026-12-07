@@ -70,7 +70,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
  </section>
  <section class="panel">
   <h2>The wardrobe</h2>
-  <p class="muted">Choose a piece, then customize its color. Clothing placement adjusts to the companion's inherited body shape.</p>
+  <p class="muted">Choose a piece, then customize its color. Each piece adapts to the companion's body plan and inherited biological features.</p>
   <div class="tabs" id="categoryTabs">
    <button class="chip active" data-category="outfits">Outfits</button>
    <button class="chip" data-category="accessories">Accessories</button>
@@ -126,44 +126,65 @@ function loadCompanion(){
  if(!raw) return null;
  try { return deserializeCreature(raw); } catch(error){ console.warn("Saved companion couldn't be read",error); return null; }
 }
-function bodyFit(shape){
- if(shape==="bell") return {left:82,right:218,top:126,bottom:202};
- if(shape==="cluster") return {left:91,right:209,top:126,bottom:199};
- if(shape==="pod") return {left:112,right:188,top:130,bottom:202};
- return {left:96,right:204,top:126,bottom:202};
+function anatomyProfile(){
+ const a=state.companion?.appearance||{};
+ const identity=state.companion?.biologicalIdentity||{};
+ const primary=String(identity.primary||"").toLowerCase();
+ const secondary=(identity.secondary||[]).map(x=>String(x).toLowerCase());
+ return {shape:a.bodyShape||"orb",primary,species:[primary,...secondary],
+  leaves:(a.appendageTypes||[]).includes("leaves")||a.leafVeins,
+  tendrils:(a.appendageTypes||[]).includes("tendrils"),
+  fungal:(a.appendageTypes||[]).includes("spore-caps")||a.freckles,
+  translucent:!!a.translucent};
 }
 function garmentSvg(){
- const fit=bodyFit(state.companion?.appearance?.bodyShape);
- const w=fit.right-fit.left, cx=(fit.left+fit.right)/2;
- const scale=state.fit === "fitted" ? 0.82 : state.fit === "flowing" ? 1.12 : 1;
- const half=w*.42*scale, left=cx-half, right=cx+half, top=state.item==="tunic"?137:143, bottom=state.item==="tunic"?190:211;
- const fill=state.color, stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
- const opacity=state.fabric === "sheer" ? 0.56 : state.fabric === "velvet" ? 0.96 : 0.88;
- let clothing="";
- if(state.item==="dress"){
-  clothing='<path d="M'+(cx-22)+' '+top+' Q'+cx+' '+(top-13)+' '+(cx+22)+' '+top+' L'+right+' '+bottom+' Q'+cx+' '+(bottom+12)+' '+left+' '+bottom+' Z"/><path d="M'+left+' '+(top+9)+' Q'+cx+' '+(top+25)+' '+right+' '+(top+9)+'" fill="none"/>';
- } else if(state.item==="tunic"){
-  clothing='<path d="M'+(cx-31)+' '+top+' Q'+cx+' '+(top-12)+' '+(cx+31)+' '+top+' L'+(right-7)+' '+bottom+' Q'+cx+' '+(bottom+7)+' '+(left+7)+' '+bottom+' Z"/>';
- } else if(state.item==="cape"){
-  clothing='<path d="M'+(cx-23)+' '+top+' Q'+cx+' '+(top-15)+' '+(cx+23)+' '+top+' L'+right+' '+(bottom+8)+' Q'+cx+' '+(bottom-5)+' '+left+' '+(bottom+8)+' Z"/><path d="M'+(cx-20)+' '+top+' Q'+cx+' '+(top+15)+' '+(cx+20)+' '+top+'" fill="none"/>';
- } else if(state.item==="collar"){
-  clothing='<path d="M'+(cx-36)+' 145 Q'+cx+' 166 '+(cx+36)+' 145" fill="none" stroke-width="7"/>';
- } else if(state.item==="shoes"){
-  clothing='<ellipse cx="'+(cx-19)+'" cy="202" rx="13" ry="6"/><ellipse cx="'+(cx+19)+'" cy="202" rx="13" ry="6"/>';
- }
- if(state.item!=="none"){
-  clothing='<g fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round">'+clothing+'</g>';
-  if(state.fabric==="silk" && ["dress","tunic","cape"].includes(state.item)){
-   clothing+='<path d="M'+cx+' '+(top+7)+' Q'+(cx-8)+' '+(top+35)+' '+cx+' '+(bottom-5)+'" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>';
+ const bio=anatomyProfile(), fill=state.color;
+ const stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
+ const opacity=state.fabric==="sheer"?.48:state.fabric==="velvet"?.97:.88;
+ const width=state.fit==="fitted"?.91:state.fit==="flowing"?1.13:1;
+ let path="", detail="";
+ if(state.item==="dress"||state.item==="tunic"){
+  if(bio.shape==="bell"){
+   path=state.item==="tunic"?"M105 132 Q150 145 195 132 L190 171 Q150 183 110 171 Z":"M112 137 Q150 151 188 137 Q202 160 211 183 Q150 205 89 183 Q98 160 112 137Z";
+   detail='<path d="M112 145 Q150 160 188 145" fill="none"/>';
+  }else if(bio.shape==="pod"){
+   path=state.item==="tunic"?"M116 116 Q150 128 184 116 L178 174 Q150 191 122 174 Z":"M119 119 Q150 133 181 119 Q194 151 181 184 Q150 204 119 184 Q106 151 119 119Z";
+   detail='<path d="M150 130 Q143 157 150 188" fill="none"/>';
+  }else if(bio.shape==="cluster"){
+   path=state.item==="tunic"?"M112 126 Q150 137 188 126 L180 165 Q150 179 120 165 Z":"M116 130 Q150 144 184 130 Q195 151 187 174 Q150 190 113 174 Q105 151 116 130Z";
+   detail='<path d="M119 145 Q150 158 181 145" fill="none"/>';
+  }else{
+   path=state.item==="tunic"?"M112 128 Q150 140 188 128 L181 177 Q150 190 119 177 Z":"M115 132 Q150 146 185 132 Q199 162 190 188 Q150 204 110 188 Q101 162 115 132Z";
+   detail='<path d="M150 143 Q143 165 150 193" fill="none"/>';
   }
+ }else if(state.item==="cape"){
+  path=bio.shape==="bell"?"M105 112 Q150 139 195 112 L222 176 Q150 196 78 176Z":bio.shape==="cluster"?"M111 112 Q150 133 189 112 L205 181 Q150 202 95 181Z":"M112 112 Q150 133 188 112 L205 194 Q150 211 95 194Z";
+  if(bio.tendrils) path=path.replace("194","176").replace("211","190");
+  detail='<path d="M150 128 Q139 158 150 190" fill="none"/>';
+ }else if(state.item==="collar"){
+  path="M104 112 Q150 151 196 112";
+ }else if(state.item==="shoes"){
+  path="M112 190 Q128 183 139 194 Q137 205 115 205Z M161 194 Q172 183 188 190 L185 205 Q163 205 161 194Z";
  }
- return clothing;
+ if(state.item==="none") return "";
+ if(state.item==="collar") return '<path d="'+path+'" fill="none" stroke="'+fill+'" stroke-width="'+(bio.shape==="cluster"?9:7)+'" stroke-linecap="round"/>';
+ const transform="translate(150 150) scale("+width+" 1) translate(-150 -150)";
+ const material=state.fabric==="silk"?'<path d="M150 145 Q137 165 150 190" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2"/>':state.fabric==="knit"?'<path d="M120 151 Q150 160 180 151 M118 164 Q150 173 182 164" fill="none" stroke="'+stroke+'" stroke-opacity=".4" stroke-width="1.4"/>':"";
+ const biologicalDetail=bio.leaves?'<path d="M112 153 Q125 142 136 151 M164 151 Q176 140 188 153" fill="none" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round"/>':bio.fungal?'<circle cx="132" cy="160" r="2.2" fill="#fff" opacity=".8"/><circle cx="169" cy="171" r="2.2" fill="#fff" opacity=".8"/>':"";
+ return '<g transform="'+transform+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/>'+detail+material+biologicalDetail+'</g>';
 }
 function accessorySvg(){
- const c=state.color;
- if(state.accessory==="crown") return '<g fill="none" stroke="'+c+'" stroke-width="4" stroke-linejoin="round"><path d="M112 77 L125 56 L145 75 L160 52 L178 76 L192 58 L202 82 Z"/><circle cx="160" cy="48" r="4" fill="'+c+'"/></g>';
- if(state.accessory==="bow") return '<g fill="'+c+'" stroke="#fff" stroke-width="1.5"><path d="M150 90 Q125 65 119 88 Q125 108 150 96 Q175 108 181 88 Q175 65 150 90Z"/><circle cx="150" cy="91" r="6"/></g>';
- if(state.accessory==="necklace") return '<g fill="none" stroke="'+c+'" stroke-width="3"><path d="M119 154 Q150 185 181 154"/><circle cx="150" cy="174" r="6" fill="'+c+'"/></g>';
+ const bio=anatomyProfile(), c=state.color;
+ const crown=bio.fungal?"M111 77 Q126 57 140 73 Q150 57 160 73 Q176 54 190 77":"M112 83 L126 62 L145 80 L160 56 L178 80 L193 63 L202 86";
+ if(state.accessory==="crown") return '<g fill="none" stroke="'+c+'" stroke-width="4" stroke-linejoin="round"><path d="'+crown+' Z"/><circle cx="160" cy="54" r="4" fill="'+c+'"/></g>';
+ if(state.accessory==="bow"){
+  const y=bio.leaves?104:91;
+  return '<g transform="translate(0 '+(y-91)+')" fill="'+c+'" stroke="#fff" stroke-width="1.5"><path d="M150 90 Q125 65 119 88 Q125 108 150 96 Q175 108 181 88 Q175 65 150 90Z"/><circle cx="150" cy="91" r="6"/></g>';
+ }
+ if(state.accessory==="necklace"){
+  const y=bio.shape==="pod"?170:bio.shape==="cluster"?158:164;
+  return '<g fill="none" stroke="'+c+'" stroke-width="3"><path d="M119 '+(y-12)+' Q150 '+(y+18)+' 181 '+(y-12)+'"/><circle cx="150" cy="'+(y+7)+'" r="6" fill="'+c+'"/></g>';
+ }
  return "";
 }
 function draw(){
