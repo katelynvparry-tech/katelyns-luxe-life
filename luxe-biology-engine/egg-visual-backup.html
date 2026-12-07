@@ -1,0 +1,707 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katelyn's Luxe Life | Living Egg</title>
+
+<style>
+:root {
+  --gold: #c49b58;
+  --rose: #d99eae;
+  --cream: #fffaf5;
+  --ink: #705e60;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 15%, white, transparent 60%),
+    linear-gradient(145deg, #fffaf5, #f8e8ed 60%, #f5efdf);
+}
+
+.page {
+  width: min(1100px, 93%);
+  margin: auto;
+  padding: 38px 0 60px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: var(--gold);
+  letter-spacing: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: normal;
+  margin: 12px 0;
+  color: #876b57;
+}
+
+.subtitle {
+  color: #9a8188;
+  line-height: 1.7;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 24px;
+}
+
+.panel {
+  background: rgba(255,255,255,.8);
+  border: 1px solid rgba(196,155,69,.25);
+  border-radius: 25px;
+  padding: 25px;
+  box-shadow: 0 12px 35px rgba(128,87,97,.08);
+}
+
+.egg-stage {
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #fff, #faedf1 70%, transparent);
+  border-radius: 20px;
+}
+
+.orbit {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(196,155,69,.25);
+  border-radius: 50%;
+  animation: orbit 28s linear infinite;
+}
+
+.orbit::before,
+.orbit::after {
+  content: "✧";
+  position: absolute;
+  color: var(--gold);
+  font-size: 21px;
+}
+
+.orbit::before { top: 25px; left: 35px; }
+.orbit::after { bottom: 25px; right: 35px; }
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+.egg-container {
+  width: min(330px, 85%);
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 22px 25px rgba(135,94,130,.16));
+}
+
+.egg-container svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.egg-container.pulsing svg {
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.egg-container.drifting svg {
+  animation: drift 5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.015); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) rotate(-1deg); }
+  50% { transform: translate(0, -9px) rotate(1deg); }
+}
+
+.egg-caption {
+  position: absolute;
+  bottom: 24px;
+  color: #a28b91;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+h2 {
+  font-weight: normal;
+  color: #94745d;
+  margin-top: 0;
+}
+
+.info {
+  margin: 17px 0;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f1e5e5;
+}
+
+.info:last-child { border: 0; }
+
+.info-label {
+  color: #b18a78;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 7px;
+}
+
+.info-value {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.tag {
+  display: inline-block;
+  margin: 4px 4px 0 0;
+  padding: 7px 11px;
+  background: #f9edf0;
+  border: 1px solid #efd9df;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #977481;
+}
+
+.progress-track {
+  height: 12px;
+  background: #f1e5e8;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 13px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #d9a1b2, #c6a15b);
+  border-radius: 20px;
+  transition: width 1s ease;
+}
+
+.progress-number {
+  font-size: 30px;
+  color: #b58b65;
+}
+
+.note {
+  margin-top: 20px;
+  padding: 15px;
+  background: #fff8f4;
+  border-radius: 15px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #967f7e;
+}
+
+footer {
+  text-align: center;
+  color: #ad929b;
+  font-size: 12px;
+  margin-top: 28px;
+}
+
+@media(max-width: 720px) {
+  .layout { grid-template-columns: 1fr; }
+  .egg-stage { min-height: 390px; }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow">Katelyn's Luxe Life · Biology Project</div>
+  <h1>A Little Life Is Growing ♡</h1>
+  <div class="subtitle">
+    A unique companion, formed through biological inspiration.<br>
+    Its story begins inside this egg.
+  </div>
+</header>
+
+<div class="layout">
+
+<section class="panel">
+  <div class="egg-stage">
+    <div class="orbit"></div>
+
+    <div class="egg-container" id="eggContainer">
+      <svg id="eggVisual" viewBox="0 0 400 480"
+           role="img" aria-label="A developing biological egg">
+      </svg>
+    </div>
+
+    <div class="egg-caption">A LIFE STILL INSIDE</div>
+  </div>
+
+  <div style="text-align:center;margin-top:18px">
+    <div class="eyebrow">Its appearance is determined by biology</div>
+    <p id="identity" style="line-height:1.7"></p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>♡ Development</h2>
+
+  <div class="info">
+    <div class="info-label">Development progress</div>
+    <div class="progress-number" id="progress">0%</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div id="daysRemaining">Seven days of development</div>
+  </div>
+
+  <div class="info">
+    <div class="info-label">Primary biological influence</div>
+    <div class="info-value" id="primary"></div>
+  </div>
+
+  <div class="info">
+    <div class="info-label">Secondary influences</div>
+    <div class="info-value" id="secondary"></div>
+  </div>
+
+  <div class="info">
+    <div class="info-label">Egg architecture</div>
+    <div class="info-value" id="architecture"></div>
+  </div>
+
+  <div class="info">
+    <div class="info-label">Shell patterns</div>
+    <div id="patterns"></div>
+  </div>
+
+  <div class="info">
+    <div class="info-label">Shell structures</div>
+    <div id="structures"></div>
+  </div>
+
+  <div class="info">
+    <div class="info-label">Movement and behavior</div>
+    <div id="behavior"></div>
+  </div>
+
+  <div class="info">
+    <div class="info-label">Environmental influences</div>
+    <div id="environment"></div>
+  </div>
+
+  <div class="note" id="status">
+    Your companion is safely developing inside its egg.
+  </div>
+</section>
+
+</div>
+
+<footer>
+  Katelyn's Luxe Life ♡ · Every little life has its own biology.
+</footer>
+</div>
+
+<script type="module">
+import {
+  generateEgg,
+  startEggDevelopment,
+  refreshEggDevelopment
+} from "./egg-generator.js";
+
+const STORAGE_KEY = "luxe-life-egg-preview-v1";
+
+const profile = {
+  primaryInfluence: "jellyfish",
+  secondaryInfluences: ["fungi", "plants"]
+};
+
+const $ = (id) => document.getElementById(id);
+
+function loadEgg() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function saveEgg(egg) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(egg));
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&apos;"
+  })[char]);
+}
+
+function makeTags(container, items) {
+  container.replaceChildren();
+
+  (items || []).forEach(item => {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = item;
+    container.appendChild(tag);
+  });
+}
+
+// Each biological architecture has its own silhouette.
+function getSilhouette(shape) {
+  const shapes = {
+    bell: "M200 55 C90 55 65 165 83 275 C95 370 135 418 200 425 C265 418 305 370 317 275 C335 165 310 55 200 55 Z",
+
+    dome: "M200 55 C90 55 65 145 80 260 C90 350 140 420 200 425 C260 420 310 350 320 260 C335 145 310 55 200 55 Z",
+
+    bulb: "M200 50 C120 50 85 130 100 245 C105 335 145 410 200 425 C255 410 295 335 300 245 C315 130 280 50 200 50 Z",
+
+    clustered: "M200 55 C145 35 110 90 115 145 C55 145 65 245 95 290 C75 365 135 425 200 420 C265 425 325 365 305 290 C335 245 345 145 285 145 C290 90 255 35 200 55 Z",
+
+    irregular: "M200 50 C130 45 85 120 95 205 C60 280 110 375 170 405 C235 450 315 370 305 290 C340 180 290 65 200 50 Z",
+
+    radial: "M200 55 C270 55 320 105 320 180 C375 205 350 290 310 310 C300 385 245 425 200 420 C155 425 100 385 90 310 C50 290 25 205 80 180 C80 105 130 55 200 55 Z",
+
+    column: "M200 45 C130 45 105 100 110 190 L110 315 C110 390 145 430 200 430 C255 430 290 390 290 315 L290 190 C295 100 270 45 200 45 Z",
+
+    "seed pod": "M200 40 C120 85 65 180 100 290 C120 375 165 430 200 440 C235 430 280 375 300 290 C335 180 280 85 200 40 Z",
+
+    teardrop: "M200 35 C130 105 70 180 90 285 C105 380 155 430 200 435 C245 430 295 380 310 285 C330 180 270 105 200 35 Z",
+
+    oval: "M200 45 C95 45 75 150 85 270 C90 380 145 430 200 430 C255 430 310 380 315 270 C325 150 305 45 200 45 Z",
+
+    rounded: "M200 45 C95 45 75 150 85 270 C90 380 145 430 200 430 C255 430 310 380 315 270 C325 150 305 45 200 45 Z"
+  };
+
+  return shapes[String(shape || "oval").toLowerCase()] || shapes.oval;
+}
+
+// Create shell pattern artwork from generated biological descriptions.
+function renderPatterns(patterns) {
+  let result = "";
+
+  (patterns || []).forEach((pattern, index) => {
+    const name = pattern.toLowerCase();
+
+    if (name.includes("radial") || name.includes("flowing")) {
+      for (let i = 0; i < 12; i++) {
+        const angle = i * 30;
+        result += `
+          <path d="M200 240 Q${200 + Math.cos(angle * Math.PI / 180) * 65}
+          ${240 + Math.sin(angle * Math.PI / 180) * 55}
+          ${200 + Math.cos(angle * Math.PI / 180) * 105}
+          ${240 + Math.sin(angle * Math.PI / 180) * 95}"
+          transform="rotate(${angle} 200 240)"
+          fill="none" stroke="#fff" stroke-width="2" opacity=".36"/>`;
+      }
+    }
+
+    if (name.includes("vein") || name.includes("branch")) {
+      for (let i = 0; i < 5; i++) {
+        const y = 145 + i * 42;
+        result += `
+          <path d="M200 ${y} Q165 ${y - 15} 145 ${y - 35}
+          M200 ${y} Q235 ${y - 15} 255 ${y - 35}"
+          fill="none" stroke="#fff9df" stroke-width="2.4"
+          stroke-linecap="round" opacity=".65"/>`;
+      }
+    }
+
+    if (name.includes("growth ring") || name.includes("concentric")) {
+      for (let i = 0; i < 4; i++) {
+        result += `
+          <ellipse cx="200" cy="240" rx="${40 + i * 17}"
+          ry="${65 + i * 17}" fill="none"
+          stroke="#fff" stroke-width="2" opacity=".28"/>`;
+      }
+    }
+
+    if (name.includes("dot") || name.includes("spore")) {
+      for (let i = 0; i < 18; i++) {
+        const x = 125 + ((i * 47) % 150);
+        const y = 125 + ((i * 67) % 220);
+        result += `<circle cx="${x}" cy="${y}" r="${3 + i % 3}"
+          fill="#fff" opacity=".5"/>`;
+      }
+    }
+
+    if (name.includes("scale") || name.includes("layer")) {
+      for (let i = 0; i < 5; i++) {
+        result += `
+          <path d="M${125 + i * 10} ${160 + i * 30}
+          Q200 ${125 + i * 32} ${275 - i * 10} ${160 + i * 30}"
+          fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>`;
+      }
+    }
+  });
+
+  return result;
+}
+
+// Extensions are generated from the architecture data.
+function renderExtensions(extensions) {
+  let result = "";
+
+  (extensions || []).forEach((extension, index) => {
+    const name = extension.toLowerCase();
+    const side = index % 2 === 0 ? -1 : 1;
+    const startX = side < 0 ? 112 : 288;
+    const endX = side < 0 ? 35 : 365;
+    const y = 165 + index * 85;
+
+    if (name.includes("leaf")) {
+      result += `
+        <path d="M${startX} ${y}
+        Q${endX} ${y - 65} ${side < 0 ? 48 : 352} ${y - 65}
+        Q${startX} ${y + 15} ${startX} ${y}"
+        fill="#d9e6cb" fill-opacity=".8"
+        stroke="#9cb58b" stroke-width="2"/>
+        <path d="M${startX} ${y} L${side < 0 ? 48 : 352} ${y - 65}"
+        stroke="#9cb58b" stroke-width="2" fill="none"/>`;
+    } else if (name.includes("tendril") || name.includes("trailing") || name.includes("frill")) {
+      result += `
+        <path d="M${startX} ${y}
+        C${side * 90 + startX} ${y - 40}
+        ${side * 120 + startX} ${y + 50}
+        ${endX} ${y + 20}"
+        fill="none" stroke="#c8a8d4" stroke-width="7"
+        stroke-linecap="round" opacity=".8"/>`;
+    } else if (name.includes("branch")) {
+      result += `
+        <path d="M${startX} ${y} Q${side * 55 + startX} ${y - 30}
+        ${endX} ${y - 60}
+        M${side * 45 + startX} ${y - 25}
+        l${side * 20} -35"
+        fill="none" stroke="#b89baf" stroke-width="5"
+        stroke-linecap="round"/>`;
+    } else {
+      result += `
+        <path d="M${startX} ${y}
+        Q${side * 65 + startX} ${y - 45}
+        ${endX} ${y + 5}"
+        fill="none" stroke="#dfb5c9" stroke-width="8"
+        stroke-linecap="round" opacity=".75"/>`;
+    }
+  });
+
+  return result;
+}
+
+// Shell structures add layers and ridges to the egg.
+function renderStructures(structures) {
+  let result = "";
+
+  (structures || []).forEach((structure, index) => {
+    const name = structure.toLowerCase();
+
+    if (name.includes("radial") || name.includes("fold")) {
+      for (let i = 0; i < 10; i++) {
+        const x = 110 + i * 20;
+        result += `
+          <path d="M200 75 Q${x} 230 200 415"
+          fill="none" stroke="#fff" stroke-width="2"
+          opacity=".24"/>`;
+      }
+    }
+
+    if (name.includes("layer") || name.includes("protective")) {
+      result += `
+        <path d="M112 155 Q200 100 288 155
+        M98 220 Q200 165 302 220
+        M100 290 Q200 345 300 290"
+        fill="none" stroke="#fff" stroke-width="5"
+        opacity=".35"/>`;
+    }
+
+    if (name.includes("cluster") || name.includes("lobe")) {
+      for (let i = 0; i < 5; i++) {
+        const x = 145 + i * 28;
+        result += `
+          <ellipse cx="${x}" cy="${190 + (i % 2) * 45}"
+          rx="19" ry="28" fill="#fff"
+          fill-opacity=".12" stroke="#fff"
+          stroke-opacity=".38" stroke-width="2"/>`;
+      }
+    }
+  });
+
+  return result;
+}
+
+function renderBiologicalEgg(egg) {
+  const architecture = egg.shell.architecture;
+  const silhouette = getSilhouette(architecture.baseShape);
+
+  const patterns = renderPatterns(egg.shell.patterns);
+  const structures = renderStructures(architecture.hybridStructures);
+  const extensions = renderExtensions(architecture.extensions);
+
+  const svg = `
+  <defs>
+    <linearGradient id="shellColor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf9"/>
+      <stop offset="38%" stop-color="#eadbe9"/>
+      <stop offset="72%" stop-color="#d8b8d2"/>
+      <stop offset="100%" stop-color="#bfa8ce"/>
+    </linearGradient>
+
+    <radialGradient id="innerGlow">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="60%" stop-color="#f7dbe9" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+
+    <clipPath id="eggClip">
+      <path d="${silhouette}"/>
+    </clipPath>
+
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <g>${extensions}</g>
+
+  <path d="${silhouette}" fill="#e8c8dc"
+    opacity=".45" filter="url(#softGlow)"/>
+
+  <path d="${silhouette}" fill="url(#shellColor)"
+    stroke="#fff" stroke-width="5"/>
+
+  <g clip-path="url(#eggClip)">
+    <ellipse cx="150" cy="160" rx="105" ry="145"
+      fill="#fff" opacity=".18"/>
+
+    <ellipse cx="215" cy="270" rx="125" ry="155"
+      fill="url(#innerGlow)"/>
+
+    ${structures}
+    ${patterns}
+
+    <path d="M115 110 Q200 60 285 110"
+      fill="none" stroke="#fff" stroke-width="5"
+      opacity=".45"/>
+
+    <path d="M105 320 Q200 405 295 320"
+      fill="none" stroke="#fff" stroke-width="4"
+      opacity=".3"/>
+  </g>
+
+  <path d="${silhouette}" fill="none"
+    stroke="#fff" stroke-width="4" opacity=".8"/>
+
+  <path d="M130 125 Q155 95 178 100"
+    fill="none" stroke="#fff" stroke-width="9"
+    stroke-linecap="round" opacity=".6"/>
+
+  <circle cx="200" cy="240" r="18"
+    fill="#fff" opacity=".16" filter="url(#softGlow)"/>
+
+  <path d="M200 225 L204 237 L216 241 L204 245
+    L200 257 L196 245 L184 241 L196 237 Z"
+    fill="#fff" opacity=".75"/>
+  `;
+
+  $("eggVisual").innerHTML = svg;
+
+  const movement = egg.behavior.movement.join(" ").toLowerCase();
+  const container = $("eggContainer");
+
+  container.classList.remove("pulsing", "drifting");
+
+  if (movement.includes("puls")) {
+    container.classList.add("pulsing");
+  } else if (movement.includes("drift") || movement.includes("sway")) {
+    container.classList.add("drifting");
+  }
+}
+
+function displayEgg(egg) {
+  const architecture = egg.shell.architecture;
+
+  renderBiologicalEgg(egg);
+
+  $("identity").textContent =
+    `${egg.biologicalIdentity.primaryName} foundation · ` +
+    egg.biologicalIdentity.secondaryNames.join(" + ");
+
+  $("primary").textContent = egg.biologicalIdentity.primaryName;
+  $("secondary").textContent =
+    egg.biologicalIdentity.secondaryNames.join(", ") || "None";
+
+  $("architecture").textContent =
+    `${architecture.baseShape}; ${architecture.foundation}`;
+
+  makeTags($("patterns"), egg.shell.patterns);
+  makeTags($("structures"), architecture.hybridStructures);
+  makeTags($("behavior"), [
+    ...egg.behavior.movement,
+    ...egg.behavior.glow
+  ]);
+  makeTags($("environment"), egg.environment.influences);
+
+  const progress = egg.development.progress;
+
+  $("progress").textContent = `${progress}%`;
+  $("progressFill").style.width = `${progress}%`;
+
+const minutesLeft = Math.max(0, 60 * (1 - progress / 100));
+
+$("daysRemaining").textContent =
+  progress >= 100
+    ? "Development complete · Waiting for your choice"
+    : `Approximately ${Math.ceil(minutesLeft)} minutes remaining`;
+  $("status").textContent =
+    progress >= 100
+      ? "♡ Your egg is ready. Your companion remains inside until you choose to hatch it."
+      : "♡ Your companion is developing. Biological clues are visible, but the creature remains safely hidden.";
+}
+
+// Restore saved egg or generate a new one.
+let egg = loadEgg();
+
+if (!egg) {
+  egg = generateEgg(profile);
+  egg = startEggDevelopment(egg);
+  saveEgg(egg);
+}
+
+function update() {
+  egg = refreshEggDevelopment(egg);
+  saveEgg(egg);
+  displayEgg(egg);
+}
+
+update();
+setInterval(update, 30000);
+</script>
+</body>
+</html>
+
