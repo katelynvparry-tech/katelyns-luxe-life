@@ -272,36 +272,11 @@ footer {
   <div class="info">
     <div class="info-label">Development progress</div>
     <div class="progress-number" id="progress">0%</div>
+    <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
-</div>
-<div id="daysRemaining">Seven days of development</div>
-
-
-<div class="progress-track">
-  <div class="progress-fill" id="progressFill"></div>
-</div>
-
-<div style="margin:16px 0">
-  <label for="stagePreview"
-    style="display:block;margin-bottom:8px;color:#94745d">
-    ♡ Development Preview
-  </label>
-
-  <select id="stagePreview"
-    style="padding:11px;width:100%;border:1px solid #e8cbd4;
-    border-radius:12px;background:#fffaf5;color:#806675;
-    font-family:Georgia,serif">
-
-    <option value="actual">Show actual development</option>
-    <option value="0">0% — Initial formation</option>
-    <option value="25">25% — Protective layers</option>
-    <option value="50">50% — Hybrid growth</option>
-    <option value="75">75% — Advanced development</option>
-    <option value="100">100% — Mature egg</option>
-  </select>
-</div>
-
-<div id="daysRemaining">Development in progress</div> 
+    </div>
+    <div id="daysRemaining">Calculating development time…</div>
+  </div> 
   </div>
 
   <div class="info">
@@ -342,6 +317,13 @@ footer {
   <div class="note" id="status">
     Your companion is safely developing inside its egg.
   </div>
+  <button id="hatchButton" type="button" hidden
+    style="width:100%;margin-top:16px;padding:14px;border:1px solid #c49b58;
+    border-radius:14px;background:linear-gradient(110deg,#f8e8ed,#fff8e9);
+    color:#876b57;font:16px Georgia,serif;cursor:pointer">
+    ♡ Hatch your companion
+  </button>
+  <div class="note" id="hatchResult" hidden aria-live="polite"></div>
 </section>
 
 </div>
@@ -355,7 +337,8 @@ footer {
 import {
   generateEgg,
   startEggDevelopment,
-  refreshEggDevelopment
+  refreshEggDevelopment,
+  hatchEgg
 } from "./egg-generator.js";
 
 const STORAGE_KEY = "luxe-life-egg-preview-v1";
@@ -580,26 +563,17 @@ function renderStructures(structures) {
 
   return result;
 }
-function getDevelopmentStage(progress) {
-  if (progress < 25) return 1;
-  if (progress < 50) return 2;
-  if (progress < 75) return 3;
-  if (progress < 100) return 4;
-  return 5;
-}
-function renderBiologicalEgg(
-  egg,
-  previewProgress = egg.development.progress
-) {
+function renderBiologicalEgg(egg) {
   const architecture = egg.shell.architecture;
-const progress = previewProgress; 
-const stage = getDevelopmentStage(progress);
+  const progress = Math.max(0, Math.min(100, Number(egg.development?.progress) || 0));
+  const growth = progress / 100;
 
-const shellOpacity = 0.35 + stage * 0.13;
-const glowOpacity = 0.08 + stage * 0.14;
-const structureOpacity = 0.25 + stage * 0.15;
-const extensionScale = 0.45 + stage * 0.14;
- const silhouette = getSilhouette(architecture.baseShape);
+  // The shell develops continuously from the real saved timer.
+  const shellOpacity = 0.35 + growth * 0.30;
+  const glowOpacity = 0.08 + growth * 0.24;
+  const structureOpacity = 0.25 + growth * 0.35;
+  const extensionScale = 0.45 + growth * 0.35;
+  const silhouette = getSilhouette(architecture.baseShape);
 
   const patterns = renderPatterns(egg.shell.patterns);
   const structures = renderStructures(architecture.hybridStructures);
@@ -613,77 +587,48 @@ const extensionScale = 0.45 + stage * 0.14;
       <stop offset="72%" stop-color="#d8b8d2"/>
       <stop offset="100%" stop-color="#bfa8ce"/>
     </linearGradient>
-
     <radialGradient id="innerGlow">
-      <stop offset="0%" stop-color="#fff" stop-opacity="${glowOpacity}"/>       
+      <stop offset="0%" stop-color="#fff" stop-opacity="${glowOpacity}"/>
       <stop offset="60%" stop-color="#f7dbe9" stop-opacity=".15"/>
       <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
-
-    <clipPath id="eggClip">
-      <path d="${silhouette}"/>
-    </clipPath>
-
-    <filter id="softGlow">
-      <feGaussianBlur stdDeviation="7"/>
-    </filter>
+    <clipPath id="eggClip"><path d="${silhouette}"/></clipPath>
+    <filter id="softGlow"><feGaussianBlur stdDeviation="7"/></filter>
   </defs>
 
-  <g
-  opacity="${extensionScale}"
-  transform="translate(200 240) scale(${extensionScale}) translate(-200 -240)"
->${extensions}</g> 
+  <g opacity="${extensionScale}"
+    transform="translate(200 240) scale(${extensionScale}) translate(-200 -240)">
+    ${extensions}
+  </g>
 
   <path d="${silhouette}" fill="#e8c8dc"
     opacity=".45" filter="url(#softGlow)"/>
-
-      stroke="#fff" stroke-width="5"/>    stroke="#fff" stroke-width="5"/>    stroke="#fff" stroke-width="5"/>
-    stroke="#fff" stroke-width="5"/>
-<path d="${silhouette}" fill="url(#shellColor)"
-    stroke="#fff" stroke-width="5"
-    opacity="${shellOpacity}"/>
+  <path d="${silhouette}" fill="url(#shellColor)"
+    stroke="#fff" stroke-width="5" opacity="${shellOpacity}"/>
 
   <g clip-path="url(#eggClip)">
-    <ellipse cx="150" cy="160" rx="105" ry="145"
-      fill="#fff" opacity=".18"/>
-
-    <ellipse cx="215" cy="270" rx="125" ry="155"
-      fill="url(#innerGlow)"/>
-
-<g opacity="${structureOpacity}">
-  ${structures}
-</g>    
+    <ellipse cx="150" cy="160" rx="105" ry="145" fill="#fff" opacity=".18"/>
+    <ellipse cx="215" cy="270" rx="125" ry="155" fill="url(#innerGlow)"/>
+    <g opacity="${structureOpacity}">${structures}</g>
     ${patterns}
-
-    <path d="M115 110 Q200 60 285 110"
-      fill="none" stroke="#fff" stroke-width="5"
-      opacity=".45"/>
-
-    <path d="M105 320 Q200 405 295 320"
-      fill="none" stroke="#fff" stroke-width="4"
-      opacity=".3"/>
+    <path d="M115 110 Q200 60 285 110" fill="none"
+      stroke="#fff" stroke-width="5" opacity=".45"/>
+    <path d="M105 320 Q200 405 295 320" fill="none"
+      stroke="#fff" stroke-width="4" opacity=".3"/>
   </g>
 
-  <path d="${silhouette}" fill="none"
-    stroke="#fff" stroke-width="4" opacity=".8"/>
-
-  <path d="M130 125 Q155 95 178 100"
-    fill="none" stroke="#fff" stroke-width="9"
-    stroke-linecap="round" opacity=".6"/>
-
-  <circle cx="200" cy="240" r="18"
-    fill="#fff" opacity=".16" filter="url(#softGlow)"/>
-
-  <path d="M200 225 L204 237 L216 241 L204 245
-    L200 257 L196 245 L184 241 L196 237 Z"
+  <path d="${silhouette}" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>
+  <path d="M130 125 Q155 95 178 100" fill="none"
+    stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".6"/>
+  <circle cx="200" cy="240" r="18" fill="#fff" opacity=".16" filter="url(#softGlow)"/>
+  <path d="M200 225 L204 237 L216 241 L204 245 L200 257 L196 245 L184 241 L196 237 Z"
     fill="#fff" opacity=".75"/>
   `;
 
   $("eggVisual").innerHTML = svg;
 
-  const movement = egg.behavior.movement.join(" ").toLowerCase();
+  const movement = (egg.behavior?.movement || []).join(" ").toLowerCase();
   const container = $("eggContainer");
-
   container.classList.remove("pulsing", "drifting");
 
   if (movement.includes("puls")) {
@@ -693,81 +638,104 @@ const extensionScale = 0.45 + stage * 0.14;
   }
 }
 
-function displayEgg(
-  egg,
-  previewProgress = egg.development.progress
-) {
+function displayEgg(egg) {
+  renderBiologicalEgg(egg);
 
-renderBiologicalEgg(egg, previewProgress);
+  const architecture = egg.shell.architecture;
+  const progress = Math.max(0, Math.min(100, Number(egg.development?.progress) || 0));
+  const hatched = Boolean(egg.development?.hatchedAt);
 
   $("identity").textContent =
     `${egg.biologicalIdentity.primaryName} foundation · ` +
-    egg.biologicalIdentity.secondaryNames.join(" + ");
+    (egg.biologicalIdentity.secondaryNames || []).join(" + ");
 
   $("primary").textContent = egg.biologicalIdentity.primaryName;
   $("secondary").textContent =
-    egg.biologicalIdentity.secondaryNames.join(", ") || "None";
-
+    (egg.biologicalIdentity.secondaryNames || []).join(", ") || "None";
   $("architecture").textContent =
     `${architecture.baseShape}; ${architecture.foundation}`;
 
   makeTags($("patterns"), egg.shell.patterns);
   makeTags($("structures"), architecture.hybridStructures);
   makeTags($("behavior"), [
-    ...egg.behavior.movement,
-    ...egg.behavior.glow
+    ...(egg.behavior.movement || []),
+    ...(egg.behavior.glow || [])
   ]);
   makeTags($("environment"), egg.environment.influences);
-
-const progress = previewProgress;
 
   $("progress").textContent = `${progress}%`;
   $("progressFill").style.width = `${progress}%`;
 
-const minutesLeft = Math.max(0, 60 * (1 - progress / 100));
+  const durationMs = (Number(egg.development.durationHours) || 1) * 60 * 60 * 1000;
+  const startedAt = new Date(egg.development.startedAt).getTime();
+  const elapsed = Number.isFinite(startedAt) ? Math.max(0, Date.now() - startedAt) : 0;
+  const secondsLeft = Math.max(0, Math.ceil((durationMs - elapsed) / 1000));
+  const minutesLeft = Math.floor(secondsLeft / 60);
+  const remainingSeconds = secondsLeft % 60;
 
-$("daysRemaining").textContent =
-  progress >= 100
-    ? "Development complete · Waiting for your choice"
-    : `Approximately ${Math.ceil(minutesLeft)} minutes remaining`;
-  $("status").textContent =
-    progress >= 100
-      ? "♡ Your egg is ready. Your companion remains inside until you choose to hatch it."
-      : "♡ Your companion is developing. Biological clues are visible, but the creature remains safely hidden.";
+  $("daysRemaining").textContent = progress >= 100
+    ? (hatched ? "Hatching choice saved" : "Development complete · Ready when you are")
+    : `${minutesLeft}m ${String(remainingSeconds).padStart(2, "0")}s remaining`;
+
+  $("status").textContent = hatched
+    ? "♡ You chose to hatch your egg. The egg is now marked as hatched; the companion's visual body will be added by the next creature-generation stage."
+    : progress >= 100
+      ? "♡ Your egg is ready. Your companion remains safely hidden until you choose to hatch it."
+      : "♡ Your companion is developing. Its shell changes with real elapsed time, while the creature remains safely hidden.";
+
+  $("hatchButton").hidden = progress < 100 || hatched;
+  $("hatchResult").hidden = !hatched;
+  if (hatched) {
+    $("hatchResult").textContent =
+      "Your hatching choice has been saved. The next build step is connecting the creature generator so its unique body can appear here.";
+  }
 }
 
-// Restore the existing saved egg first.
-let egg = loadEgg();
+// Restore the existing saved egg first. Never replace a saved egg on page load.
+const savedValue = localStorage.getItem(STORAGE_KEY);
+let egg = null;
+
+if (savedValue !== null) {
+  try {
+    egg = JSON.parse(savedValue);
+  } catch (error) {
+    $("status").textContent =
+      "Your saved egg data could not be read. It has been left untouched; please keep a backup before repairing it.";
+    $("progress").textContent = "Saved data needs attention";
+    throw new Error("Saved egg data is invalid; refusing to overwrite it.");
+  }
+}
 
 if (!egg) {
   egg = generateEgg(profile);
   egg = startEggDevelopment(egg);
   saveEgg(egg);
+} else if (!egg.development?.startedAt) {
+  egg = startEggDevelopment(egg);
+  saveEgg(egg);
 }
 
-// Preview changes appearance only.
-function getPreviewProgress() {
-  const selected = $("stagePreview").value;
-
-  return selected === "actual"
-    ? egg.development.progress
-    : Number(selected);
-}
-
-$("stagePreview").addEventListener("change", () => {
-  displayEgg(egg, getPreviewProgress());
+$("hatchButton").addEventListener("click", () => {
+  try {
+    egg = hatchEgg(egg);
+    saveEgg(egg);
+    displayEgg(egg);
+  } catch (error) {
+    $("status").textContent = error.message;
+  }
 });
 
-// Refresh the real development timer.
+// Refresh the real one-hour development clock.
 function update() {
-  egg = refreshEggDevelopment(egg);
-  saveEgg(egg);
-  displayEgg(egg, getPreviewProgress());
+  if (!egg.development?.hatchedAt) {
+    egg = refreshEggDevelopment(egg);
+    saveEgg(egg);
+  }
+  displayEgg(egg);
 }
 
 update();
-setInterval(update, 30000);
+setInterval(update, 1000);
 </script>
 </body>
 </html>
-
