@@ -136,7 +136,7 @@ import { deserializeCreature, renderCreature2D5D } from "./luxe-biology-engine/c
 const COMPANION_KEY = "luxe-life-companion-v1";
 const FASHION_KEY = "luxe-life-fashion-v1";
 const $ = id => document.getElementById(id);
-const state = { category:"outfits", item:"tshirt", footwear:"none", accessory:"none", color:"#d99eae", fabric:"silk", fit:"relaxed", companion:null, saved:{} };
+const state = { category:"outfits", item:"tshirt", footwear:"mens-shoe", accessory:"none", color:"#d99eae", fabric:"silk", fit:"relaxed", companion:null, saved:{} };
 const colors = ["#d99eae","#c49b58","#b8c9df","#a8c49d","#b9a7d6","#f1e5d1","#6d536d"];
 
 function readSaved(){
@@ -247,7 +247,7 @@ function draw(){
  if(!state.companion){ root.innerHTML='<div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Hatch your biological egg first, then come back here to style your companion.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div>'; return; }
  root.innerHTML=renderCreature2D5D(state.companion);
  const svg=root.querySelector("svg");
- if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+accessorySvg()); }
+ if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+footwearSvg()+accessorySvg()); }
 }
 function chooseItem(item){
  if(state.category==="outfits") state.item=item; else if(state.category==="footwear") state.footwear=item; else state.accessory=item;
