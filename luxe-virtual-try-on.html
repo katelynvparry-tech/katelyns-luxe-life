@@ -46,7 +46,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .status{min-height:20px;margin-top:12px;font:12px Arial,sans-serif;color:#927f83}
 .note{border-radius:14px;background:#fff8ef;padding:12px;margin-top:16px;font:12px/1.6 Arial,sans-serif;color:#927f83}
-.growth-card{margin-top:16px;padding:15px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.growth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.growth-stage{font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#b08b55}.growth-age{font:12px Arial,sans-serif;color:#927f83}.growth-track{height:8px;background:#f0e3e5;border-radius:99px;overflow:hidden;margin:11px 0 8px}.growth-fill{height:100%;width:0;background:linear-gradient(90deg,#c49b58,#d99eae);border-radius:99px;transition:width .3s}.growth-next{font:12px/1.5 Arial,sans-serif;color:#927f83}.growth-note{font:12px/1.55 Arial,sans-serif;color:#806579;margin-top:8px}
+.growth-card{margin-top:16px;padding:15px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.growth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.growth-stage{font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#b08b55}.growth-age{font:12px Arial,sans-serif;color:#927f83}.growth-track{height:8px;background:#f0e3e5;border-radius:99px;overflow:hidden;margin:11px 0 8px}.growth-fill{height:100%;width:0;background:linear-gradient(90deg,#c49b58,#d99eae);border-radius:99px;transition:width .3s}.growth-next{font:12px/1.5 Arial,sans-serif;color:#927f83}.growth-note{font:12px/1.55 Arial,sans-serif;color:#806579;margin-top:8px}.fit-status{margin-top:12px;padding:11px 13px;border-radius:13px;background:#fbf5f2;border:1px solid #eee0dc;font:12px/1.55 Arial,sans-serif;color:#806579}.fit-status strong{color:#987b59;font-weight:600}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.stage{min-height:350px}.controls{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -73,6 +73,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
  <section class="panel">
   <h2>The wardrobe</h2>
   <p class="muted">Choose a piece, then customize its color. Each piece adapts to the companion's body plan and inherited biological features.</p>
+  <div class="fit-status" id="fitStatus" aria-live="polite">Your companion’s anatomy will guide the garment fit.</div>
   <div class="tabs" id="categoryTabs">
    <button class="chip active" data-category="outfits">👚 Clothing</button>
    <button class="chip" data-category="footwear">👟 Footwear</button>
@@ -183,6 +184,21 @@ function updateGrowthCard(){
   ?"Growing wardrobe: explore layered looks and new styling details as its anatomy develops."
   :"Adult wardrobe: enjoy the full couture collection, while keeping earlier-stage looks in its growth history.";
 }
+function updateFitStatus(){
+ const node=$("fitStatus");
+ if(!node||!state.companion) return;
+ const bio=anatomyProfile();
+ const shapeLabels={bell:"bell-shaped",pod:"pod-shaped",cluster:"clustered",orb:"rounded"};
+ const features=[];
+ if(bio.tendrils) features.push("trailing tendrils");
+ if(bio.leaves) features.push("leaf structures");
+ if(bio.fungal) features.push("fungal caps and surface details");
+ const stage=growthInfo().stage;
+ const stageLabel=stage==="baby"?"baby-sized":stage==="juvenile"?"growing":"adult";
+ const body=shapeLabels[bio.shape]||"individual";
+ const influence=features.length?features.join(", "):"its natural body outline";
+ node.innerHTML="<strong>Tailoring profile:</strong> "+stageLabel+" fit for a "+body+" companion, shaped around "+influence+".";
+}
 function anatomyProfile(){
  const a=state.companion?.appearance||{};
  const identity=state.companion?.biologicalIdentity||{};
@@ -235,7 +251,18 @@ function garmentSvg(){
   :bio.fungal
   ?'<circle cx="137" cy="150" r="2.5" fill="#fff"/><circle cx="164" cy="163" r="2.5" fill="#fff"/>'
   :"";
- const transform="translate(150 150) scale("+width+" 1) translate(-150 -150)";
+ const growth=growthInfo();
+ const stageScale=growth.stage==="baby"?.82:growth.stage==="juvenile"?.93:1;
+ const shapeFit={
+  bell:{x:1.08,y:.96,dy:-2},
+  pod:{x:.82,y:1.06,dy:1},
+  cluster:{x:.92,y:.94,dy:0},
+  orb:{x:1,y:1,dy:0}
+ }[bio.shape]||{x:1,y:1,dy:0};
+ const appendageClearance=(bio.leaves||bio.tendrils)?((Number(state.companion?.appearance?.appendageCount)||2)>4?.94:.98):1;
+ const scaleX=shapeFit.x*width*stageScale*appendageClearance;
+ const scaleY=shapeFit.y*stageScale;
+ const transform="translate(150 "+(125+shapeFit.dy)+") scale("+scaleX+" "+scaleY+") translate(-150 -125)";
  return '<g transform="'+transform+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+markup+details+biologicalDetail+'</g>';
 }
 function footwearSvg(){
@@ -259,8 +286,11 @@ function footwearSvg(){
   ?'<path d="M2 17 Q16 20 31 17" fill="none" stroke="#fff" stroke-width="2.5"/>':"";
  const left='<g transform="translate(-34 0)">'+shape+sole+'</g>';
  const right='<g transform="translate(5 0)">'+shape+sole+'</g>';
- const adaptiveScale=bio.shape==="cluster"?1.05:bio.shape==="pod"?.86:1;
- return '<g transform="translate(150 '+y+') scale('+adaptiveScale+' 1)" fill="'+c+'" stroke="#8c6579" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">'+left+right+'</g>';
+ const growth=growthInfo();
+ const stageScale=growth.stage==="baby"?.82:growth.stage==="juvenile"?.93:1;
+ const shapeScale=bio.shape==="cluster"?1.05:bio.shape==="pod"?.86:bio.shape==="bell"?1.04:1;
+ const floatOffset=bio.tendrils?5:bio.leaves?2:0;
+ return '<g transform="translate(150 '+(y+floatOffset)+') scale('+(shapeScale*stageScale)+' '+stageScale+')" fill="'+c+'" stroke="#8c6579" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">'+left+right+'</g>';
 }
 function accessorySvg(){
  const bio=anatomyProfile(), c=state.color;
@@ -283,6 +313,7 @@ function draw(){
  const info=growthInfo();
  const displayCompanion={...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}};
  root.innerHTML=renderCreature2D5D(displayCompanion);
+ updateFitStatus();
  const svg=root.querySelector("svg");
  if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+footwearSvg()+accessorySvg()); }
 }
