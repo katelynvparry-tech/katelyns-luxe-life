@@ -7,6 +7,7 @@
 <style>
 :root{--gold:#c49b58;--rose:#d99eae;--cream:#fffaf5;--ink:#705e60;--plum:#806579}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0%,#fff 0%,transparent 55%),linear-gradient(145deg,#fffaf5,#f8e8ed 58%,#f5efdf)}
 button,select{font:inherit}
 .page{width:min(1120px,94%);margin:auto;padding:30px 0 60px}
@@ -134,10 +135,10 @@ function bodyFit(shape){
 function garmentSvg(){
  const fit=bodyFit(state.companion?.appearance?.bodyShape);
  const w=fit.right-fit.left, cx=(fit.left+fit.right)/2;
- const scale=state.fit==="fitted"?.82:state.fit==="flowing"?1.12:1;
+ const scale=state.fit === "fitted" ? 0.82 : state.fit === "flowing" ? 1.12 : 1;
  const half=w*.42*scale, left=cx-half, right=cx+half, top=state.item==="tunic"?137:143, bottom=state.item==="tunic"?190:211;
  const fill=state.color, stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
- const opacity=state.fabric==="sheer"?.56:state.fabric==="velvet"?.96:.88;
+ const opacity=state.fabric === "sheer" ? 0.56 : state.fabric === "velvet" ? 0.96 : 0.88;
  let clothing="";
  if(state.item==="dress"){
   clothing='<path d="M'+(cx-22)+' '+top+' Q'+cx+' '+(top-13)+' '+(cx+22)+' '+top+' L'+right+' '+bottom+' Q'+cx+' '+(bottom+12)+' '+left+' '+bottom+' Z"/><path d="M'+left+' '+(top+9)+' Q'+cx+' '+(top+25)+' '+right+' '+(top+9)+'" fill="none"/>';
