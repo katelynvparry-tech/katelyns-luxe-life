@@ -308,6 +308,31 @@ export function customizeCreature(creature, changes = {}) {
   return { ...creature, appearance };
 }
 
+
+/* Deterministic developmental traits; never mutates the saved companion. */
+export function deriveBiologicalEvolution(creature) {
+  if (!creature?.appearance) throw new Error("A valid companion is required.");
+  const primary = String(creature.biologicalIdentity?.primary || "").toLowerCase();
+  const secondary = unique(creature.biologicalIdentity?.secondary || []).map(x => String(x).toLowerCase());
+  const stage = creature.growth?.stage || getStage(Math.max(0, Number(creature.growth?.ageDays) || 0));
+  const influences = [primary, ...secondary];
+  const structures = [];
+  if (primary === "jellyfish" || primary === "anemone") structures.push("gelatinous bell");
+  if (primary === "fungi") structures.push("mycelium crown");
+  if (primary === "plants") structures.push("unfurling seed-pod leaves");
+  if (stage !== "baby") {
+    if (influences.includes("jellyfish") || influences.includes("anemone")) structures.push("radial tendril fringe");
+    if (influences.includes("fungi")) structures.push("clustered spore caps");
+    if (influences.includes("plants")) structures.push("veined botanical flanges");
+  }
+  if (stage === "adult") {
+    if (secondary.length) structures.push("mature hybrid growth ring");
+    if (influences.includes("fungi") && influences.includes("plants")) structures.push("mycelium-vein network");
+    if (influences.includes("jellyfish") && influences.includes("plants")) structures.push("translucent leaf-frill membrane");
+  }
+  return { stage, primary, secondary, structures: unique(structures), unlockedCount: unique(structures).length };
+}
+
 /*
  * Produces a self-contained layered SVG illustration.
  * Insert the returned string into a dedicated preview container.
@@ -324,6 +349,7 @@ export function renderCreature2D5D(creature, options = {}) {
   const name = safeText(creature.name || "Your Little Luxe");
   const id = "creature-" + safeText(creature.id || "preview").replace(/[^a-zA-Z0-9_-]/g, "");
   const appendages = [];
+  const evolution = deriveBiologicalEvolution(creature);
   const count = Math.max(2, Math.min(7, Number(appearance.appendageCount) || 2));
 
   for (let i = 0; i < count; i++) {
@@ -387,6 +413,13 @@ export function renderCreature2D5D(creature, options = {}) {
     ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-opacity=".35" stroke-width="2"><path d="M89 86 Q96 61 117 72 Q130 79 126 91Z"/><path d="M177 76 Q194 54 211 75 Q218 85 207 94Z"/></g>'
     : "";
 
+  const matureStructures = evolution.stage === "baby" ? "" :
+    '<g fill="none" stroke="' + deep + '" stroke-opacity=".58" stroke-width="3" stroke-linecap="round">' +
+    (evolution.secondary.includes("fungi") ? '<path d="M105 93 Q91 70 105 61 M195 93 Q209 70 195 61"/><circle cx="105" cy="59" r="4" fill="' + mid + '"/><circle cx="195" cy="59" r="4" fill="' + mid + '"/>' : "") +
+    (evolution.secondary.includes("plants") ? '<path d="M91 119 Q65 103 70 82 Q91 91 91 119 M209 119 Q235 103 230 82 Q209 91 209 119" fill="' + mid + '" fill-opacity=".65"/>' : "") +
+    (evolution.stage === "adult" && evolution.secondary.length ? '<path d="M99 174 Q150 202 201 174" stroke-width="5" stroke-dasharray="3 6"/>' : "") +
+    '</g>';
+
   return '<div class="luxe-companion-card" style="text-align:center;max-width:340px;margin:auto;color:#594653">' +
     '<svg viewBox="0 0 300 260" role="img" aria-label="' + name + ', a ' + safeText(stage) + ' biological companion" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible">' +
     '<defs><linearGradient id="' + id + '-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + (appearance.translucent ? "#ffffff" : light) + '" stop-opacity="' + (appearance.translucent ? ".88" : "1") + '"/><stop offset="48%" stop-color="' + light + '"/><stop offset="100%" stop-color="' + deep + '"/></linearGradient>' +
@@ -395,7 +428,7 @@ export function renderCreature2D5D(creature, options = {}) {
     '<filter id="' + id + '-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>' +
     '<ellipse cx="150" cy="221" rx="67" ry="12" fill="' + deep + '" opacity=".22" filter="url(#' + id + '-shadow)"/>' +
     '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="3.6s" repeatCount="indefinite"/>' +
-    appendages.join("") + caps + glow +
+    appendages.join("") + caps + matureStructures + glow +
     '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
