@@ -162,40 +162,47 @@ function anatomyProfile(){
 }
 function garmentSvg(){
  const bio=anatomyProfile(), fill=state.color;
- const item=({tshirt:"tunic",womens:"dress",tie:"collar",coat:"cape",labcoat:"cape",vest:"tunic",jeans:"tunic",shorts:"tunic",kimono:"dress",sari:"dress",swimsuit:"dress",briefs:"tunic",bikini:"dress"})[item]||item;
  const stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
- const opacity=state.fabric==="sheer"?.48:state.fabric==="velvet"?.97:.88;
- const width=state.fit==="fitted"?.91:state.fit==="flowing"?1.13:1;
- let path="", detail="";
- if(item==="dress"||item==="tunic"){
-  if(bio.shape==="bell"){
-   path=item==="tunic"?"M105 132 Q150 145 195 132 L190 171 Q150 183 110 171 Z":"M112 137 Q150 151 188 137 Q202 160 211 183 Q150 205 89 183 Q98 160 112 137Z";
-   detail='<path d="M112 145 Q150 160 188 145" fill="none"/>';
-  }else if(bio.shape==="pod"){
-   path=item==="tunic"?"M116 116 Q150 128 184 116 L178 174 Q150 191 122 174 Z":"M119 119 Q150 133 181 119 Q194 151 181 184 Q150 204 119 184 Q106 151 119 119Z";
-   detail='<path d="M150 130 Q143 157 150 188" fill="none"/>';
-  }else if(bio.shape==="cluster"){
-   path=item==="tunic"?"M112 126 Q150 137 188 126 L180 165 Q150 179 120 165 Z":"M116 130 Q150 144 184 130 Q195 151 187 174 Q150 190 113 174 Q105 151 116 130Z";
-   detail='<path d="M119 145 Q150 158 181 145" fill="none"/>';
-  }else{
-   path=item==="tunic"?"M112 128 Q150 140 188 128 L181 177 Q150 190 119 177 Z":"M115 132 Q150 146 185 132 Q199 162 190 188 Q150 204 110 188 Q101 162 115 132Z";
-   detail='<path d="M150 143 Q143 165 150 193" fill="none"/>';
-  }
- }else if(item==="cape"){
-  path=bio.shape==="bell"?"M105 112 Q150 139 195 112 L222 176 Q150 196 78 176Z":bio.shape==="cluster"?"M111 112 Q150 133 189 112 L205 181 Q150 202 95 181Z":"M112 112 Q150 133 188 112 L205 194 Q150 211 95 194Z";
-  if(bio.tendrils) path=path.replace("194","176").replace("211","190");
-  detail='<path d="M150 128 Q139 158 150 190" fill="none"/>';
- }else if(item==="collar"){
-  path="M104 112 Q150 151 196 112";
- }else if(item==="shoes"){
-  path="M112 190 Q128 183 139 194 Q137 205 115 205Z M161 194 Q172 183 188 190 L185 205 Q163 205 161 194Z";
- }
- if(item==="none") return "";
- if(item==="collar") return '<path d="'+path+'" fill="none" stroke="'+fill+'" stroke-width="'+(bio.shape==="cluster"?9:7)+'" stroke-linecap="round"/>';
+ const opacity=state.fabric==="sheer"?.5:state.fabric==="velvet"?.98:.9;
+ const width=state.fit==="fitted"?.92:state.fit==="flowing"?1.1:1;
+ const item=state.item;
+ if(!item||item==="none") return "";
+ const paths={
+  tshirt:'<path d="M119 103 L137 96 Q150 105 163 96 L181 103 L202 124 L187 139 L177 129 L177 168 Q150 178 123 168 L123 129 L113 139 L98 124Z"/>',
+  womens:'<path d="M124 102 Q150 111 176 102 L190 122 L178 139 L173 130 L190 190 Q150 207 110 190 L127 130 L122 139 L110 122Z"/>',
+  tie:'<path d="M141 99 L159 99 L155 113 L164 163 L150 177 L136 163 L145 113Z"/>',
+  coat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/><path d="M137 96 L150 119 L163 96 L155 160 L150 170 L145 160Z" fill="#fff" fill-opacity=".22"/>',
+  labcoat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/><path d="M137 96 L150 119 L163 96 L155 160 L150 170 L145 160Z" fill="#fff" fill-opacity=".5"/><path d="M125 151 h16 v15 h-16 M159 151 h16 v15 h-16" fill="none" stroke-width="2"/>',
+  vest:'<path d="M126 101 L139 96 L150 107 L161 96 L174 101 L186 125 L172 137 L166 126 L170 171 L130 171 L134 126 L128 137 L114 125Z"/><path d="M130 143 L170 143 M130 157 L170 157" stroke="#fff" stroke-width="4" fill="none"/>',
+  jeans:'<path d="M122 151 Q150 158 178 151 L176 211 L157 211 L150 171 L143 211 L124 211Z"/><path d="M124 160 Q150 166 176 160" fill="none" stroke="#fff" stroke-width="2"/>',
+  shorts:'<path d="M121 151 Q150 159 179 151 L176 190 L153 190 L150 169 L145 190 L124 190Z"/><path d="M124 160 Q150 167 176 160" fill="none" stroke="#fff" stroke-width="2"/>',
+  dress:'<path d="M125 101 Q150 111 175 101 L188 125 L178 138 L171 129 Q179 159 194 194 Q150 211 106 194 Q121 159 129 129 L122 138 L112 125Z"/>',
+  kimono:'<path d="M119 100 L137 94 L150 110 L163 94 L181 100 L207 133 L187 146 L175 130 L190 196 L110 196 L125 130 L113 146 L93 133Z"/><path d="M137 96 L150 120 L163 96 L174 189 L126 189 L137 128 L150 143 L163 128" fill="#fff" fill-opacity=".16"/>',
+  sari:'<path d="M126 102 Q150 111 174 102 L187 126 L178 139 L170 128 L188 194 Q150 207 112 194 L130 130 L122 139 L112 126Z"/><path d="M124 108 Q155 120 181 156 L194 176 Q178 182 164 170 L115 127Z" fill="#fff" fill-opacity=".32"/>',
+  swimsuit:'<path d="M132 97 Q150 110 168 97 L181 117 L172 132 L170 181 Q150 193 130 181 L128 132 L119 117Z"/><path d="M132 99 L137 122 M168 99 L163 122" fill="none" stroke-width="4"/>',
+  briefs:'<path d="M122 151 Q150 160 178 151 L174 184 L155 184 L150 169 L145 184 L126 184Z"/>',
+  bikini:'<path d="M119 111 Q135 95 150 115 Q165 95 181 111 L174 133 Q150 142 126 133Z"/><path d="M127 153 Q150 160 173 153 L169 183 L155 183 L150 168 L145 183 L131 183Z"/>'
+ };
+ let markup=paths[item]||"";
+ if(!markup) return "";
+ const details={
+  tshirt:'<path d="M128 112 Q150 121 172 112" fill="none"/>',
+  tie:'<path d="M150 115 L150 160" fill="none" stroke="#fff" stroke-opacity=".5"/>',
+  coat:'<path d="M137 97 L147 130 M163 97 L153 130" fill="none"/>',
+  labcoat:'<path d="M137 97 L147 130 M163 97 L153 130" fill="none"/>',
+  jeans:'<path d="M150 162 L150 207" fill="none"/>',
+  kimono:'<path d="M115 150 Q150 164 185 150" fill="none" stroke-width="5"/>',
+  sari:'<path d="M125 119 Q151 145 184 174" fill="none" stroke-width="3"/>',
+  dress:'<path d="M130 118 Q150 127 170 118" fill="none"/>',
+  swimsuit:'<path d="M135 137 Q150 145 165 137" fill="none"/>'
+ }[item]||"";
+ const biologicalDetail=bio.leaves
+  ?'<path d="M126 145 Q137 132 145 144 M155 144 Q166 132 177 145" fill="none" stroke-width="2"/>'
+  :bio.fungal
+  ?'<circle cx="137" cy="150" r="2.5" fill="#fff"/><circle cx="164" cy="163" r="2.5" fill="#fff"/>'
+  :"";
  const transform="translate(150 150) scale("+width+" 1) translate(-150 -150)";
- const material=state.fabric==="silk"?'<path d="M150 145 Q137 165 150 190" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2"/>':state.fabric==="knit"?'<path d="M120 151 Q150 160 180 151 M118 164 Q150 173 182 164" fill="none" stroke="'+stroke+'" stroke-opacity=".4" stroke-width="1.4"/>':"";
- const biologicalDetail=bio.leaves?'<path d="M112 153 Q125 142 136 151 M164 151 Q176 140 188 153" fill="none" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round"/>':bio.fungal?'<circle cx="132" cy="160" r="2.2" fill="#fff" opacity=".8"/><circle cx="169" cy="171" r="2.2" fill="#fff" opacity=".8"/>':"";
- return '<g transform="'+transform+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/>'+detail+material+biologicalDetail+'</g>';
+ return '<g transform="'+transform+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+markup+details+biologicalDetail+'</g>';
 }
 function footwearSvg(){
  const item=state.footwear, c=state.color, bio=anatomyProfile();
@@ -262,7 +269,7 @@ applySaved();
 draw();
 
 document.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.category)));
-document.querySelectorAll("#outfitCollection .item,#accessoryCollection .item").forEach(btn=>btn.addEventListener("click",()=>chooseItem(btn.dataset.item)));
+document.querySelectorAll("#outfitCollection .item,#footwearCollection .item,#accessoryCollection .item").forEach(btn=>btn.addEventListener("click",()=>chooseItem(btn.dataset.item)));
 document.querySelectorAll(".swatch").forEach(btn=>btn.addEventListener("click",()=>{
  state.color=btn.dataset.color;
  document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s===btn)));
