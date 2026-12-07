@@ -343,6 +343,13 @@ export function renderCreature2D5D(creature, options = {}) {
   }
 
   const appearance = creature.appearance;
+  const identity = creature.biologicalIdentity || {};
+  const primary = String(identity.primary || "").toLowerCase();
+  const secondary = unique(identity.secondary || []).map(x => String(x).toLowerCase());
+  const species = [primary, ...secondary];
+  const hasJelly = species.includes("jellyfish") || species.includes("anemone");
+  const hasFungi = species.includes("fungi");
+  const hasPlants = species.includes("plants");
   const [light, mid, deep] = appearance.palette.colors;
   const stage = creature.growth?.stage || "baby";
   const stageScale = stage === "baby" ? 0.82 : stage === "juvenile" ? 0.93 : 1;
@@ -350,48 +357,24 @@ export function renderCreature2D5D(creature, options = {}) {
   const id = "creature-" + safeText(creature.id || "preview").replace(/[^a-zA-Z0-9_-]/g, "");
   const appendages = [];
   const evolution = deriveBiologicalEvolution(creature);
-  const count = Math.max(2, Math.min(7, Number(appearance.appendageCount) || 2));
-
-  for (let i = 0; i < count; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const offset = Math.floor(i / 2);
-    const x = 150 + side * (48 + offset * 9);
-    const y = 164 + offset * 13;
-
-    if (appearance.appendageTypes.includes("leaves")) {
-      appendages.push(
-        '<path d="M 150 164 Q ' + (x - side * 16) + ' ' + (y - 24) + ' ' + x + ' ' + (y - 35) +
-        ' Q ' + (x + side * 27) + ' ' + (y - 24) + ' ' + x + ' ' + (y + 4) +
-        ' Q ' + (x - side * 8) + ' ' + (y - 8) + ' 150 164" fill="' + mid +
-        '" stroke="' + deep + '" stroke-opacity=".45" stroke-width="2"/>' +
-        '<path d="M 150 164 Q ' + x + ' ' + (y - 7) + ' ' + x + ' ' + (y - 29) +
-        '" fill="none" stroke="' + deep + '" stroke-opacity=".55" stroke-width="1.5"/>'
-      );
-    } else {
-      appendages.push(
-        '<path d="M 150 165 C ' + (x - 12) + ' ' + (y + 2) + ', ' + (x + 18) + ' ' + (y + 28) +
-        ', ' + x + ' ' + (y + 55) + '" fill="none" stroke="' + mid +
-        '" stroke-width="' + (appearance.appendageTypes.includes("tendrils") ? 8 : 5) +
-        '" stroke-linecap="round" opacity=".88"><animate attributeName="d" dur="' +
-        (2.8 + offset * .3) + 's" repeatCount="indefinite" values="M 150 165 C ' +
-        (x - 12) + ' ' + (y + 2) + ', ' + (x + 18) + ' ' + (y + 28) + ', ' + x + ' ' + (y + 55) +
-        ';M 150 165 C ' + (x + 8) + ' ' + (y - 4) + ', ' + (x - 18) + ' ' + (y + 28) + ', ' +
-        (x + side * 8) + ' ' + (y + 55) + ';M 150 165 C ' + (x - 12) + ' ' + (y + 2) +
-        ', ' + (x + 18) + ' ' + (y + 28) + ', ' + x + ' ' + (y + 55) + '"/></path>'
-      );
-    }
+  const count = Math.max(4, Math.min(8, Number(appearance.appendageCount) || 5));
+  // Biological identity is authoritative, including for older saved companions.
+  if (hasJelly) for (let i=0;i<count;i++) {
+    const side=i%2===0?-1:1, offset=Math.floor(i/2), x=150+side*(34+offset*13), y=154+offset*8;
+    appendages.push('<path d="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'" fill="none" stroke="'+mid+'" stroke-width="'+(i%2?5:7)+'" stroke-linecap="round" opacity=".9"><animate attributeName="d" dur="'+(2.7+offset*.22)+'s" repeatCount="indefinite" values="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+';M150 151 C'+(x+side*12)+' '+(y+12)+', '+(x-side*15)+' '+(y+38)+', '+(x-side*7)+' '+(y+68)+';M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'"/></path>');
   }
-
+  if (hasPlants) for (const side of [-1,1]) appendages.push('<path d="M'+(150+side*43)+' 139 Q'+(150+side*83)+' 101 '+(150+side*91)+' 75 Q'+(150+side*49)+' 82 '+(150+side*43)+' 139Z" fill="'+mid+'" fill-opacity=".82" stroke="'+deep+'" stroke-width="2"/><path d="M'+(150+side*44)+' 136 Q'+(150+side*61)+' 105 '+(150+side*83)+' 81" fill="none" stroke="'+deep+'" stroke-width="2"/>');
   const eyes = appearance.eyeStyle === "spark"
     ? '<path d="M119 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/><path d="M177 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/>'
     : '<ellipse cx="124" cy="128" rx="7" ry="10" fill="#49394d"/><ellipse cx="176" cy="128" rx="7" ry="10" fill="#49394d"/><circle cx="126" cy="124" r="2.5" fill="#fff"/><circle cx="178" cy="124" r="2.5" fill="#fff"/>';
 
   let body;
-  if (appearance.bodyShape === "bell") {
+  const biologicalBodyShape = hasJelly ? "bell" : primary === "plants" ? "pod" : primary === "fungi" ? "cluster" : appearance.bodyShape;
+  if (biologicalBodyShape === "bell") {
     body = '<path d="M76 139 C76 70 104 49 150 49 C196 49 224 70 224 139 C211 160 190 170 150 170 C110 170 89 160 76 139Z"/>';
-  } else if (appearance.bodyShape === "pod") {
+  } else if (biologicalBodyShape === "pod") {
     body = '<path d="M150 45 C205 70 218 120 190 166 C172 195 128 195 110 166 C82 120 95 70 150 45Z"/>';
-  } else if (appearance.bodyShape === "cluster") {
+  } else if (biologicalBodyShape === "cluster") {
     body = '<path d="M94 151 C67 130 81 91 112 93 C111 54 151 45 166 75 C202 54 225 93 203 119 C232 145 203 178 175 168 C150 196 112 181 111 163Z"/>';
   } else {
     body = '<path d="M150 48 C205 48 222 95 213 137 C205 177 179 190 150 190 C121 190 95 177 87 137 C78 95 95 48 150 48Z"/>';
@@ -409,8 +392,8 @@ export function renderCreature2D5D(creature, options = {}) {
     ? '<ellipse cx="150" cy="119" rx="67" ry="67" fill="' + light + '" opacity=".22" filter="url(#' + id + '-blur)"><animate attributeName="opacity" values=".12;.32;.12" dur="3.2s" repeatCount="indefinite"/></ellipse>'
     : "";
 
-  const caps = appearance.appendageTypes.includes("spore-caps")
-    ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-opacity=".35" stroke-width="2"><path d="M89 86 Q96 61 117 72 Q130 79 126 91Z"/><path d="M177 76 Q194 54 211 75 Q218 85 207 94Z"/></g>'
+  const caps = (hasFungi || appearance.appendageTypes.includes("spore-caps"))
+    ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-opacity=".35" stroke-width="2"><path d="M82 91 Q86 57 112 64 Q132 68 130 91 Q108 99 82 91Z"/><path d="M170 88 Q173 48 202 59 Q225 67 219 91 Q194 99 170 88Z"/><path d="M127 69 Q139 43 156 52 Q169 57 169 76 Q148 83 127 69Z"/></g>'
     : "";
 
   const matureStructures = evolution.stage === "baby" ? "" :
