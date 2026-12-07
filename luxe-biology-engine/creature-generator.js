@@ -347,10 +347,11 @@ export function renderCreature2D5D(creature, options = {}) {
   const primary = String(identity.primary || "").toLowerCase();
   const secondary = unique(identity.secondary || []).map(x => String(x).toLowerCase());
   const species = [primary, ...secondary];
+  const appendageTypes = appearance.appendageTypes || [];
   const hasJelly = species.includes("jellyfish") || species.includes("anemone") || appearance.bodyShape === "bell" || appendageTypes.includes("tendrils");
-  const hasFungi = species.includes("fungi") || appendageTypes.includes("spore-caps");
+  const hasFungi = species.includes("fungi") || appendageTypes.includes("spore-caps") || !!appearance.freckles;
   const hasPlants = species.includes("plants") || appendageTypes.includes("leaves") || !!appearance.leafVeins;
-  const [light, mid, deep] = appearance.palette.colors;\n  const appendageTypes = appearance.appendageTypes || [];
+  const [light, mid, deep] = appearance.palette.colors;
   const stage = creature.growth?.stage || "baby";
   const stageScale = stage === "baby" ? 0.82 : stage === "juvenile" ? 0.93 : 1;
   const name = safeText(creature.name || "Your Little Luxe");
@@ -363,7 +364,7 @@ export function renderCreature2D5D(creature, options = {}) {
     const side=i%2===0?-1:1, offset=Math.floor(i/2), x=150+side*(34+offset*13), y=154+offset*8;
     appendages.push('<path d="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'" fill="none" stroke="'+mid+'" stroke-width="'+(i%2?5:7)+'" stroke-linecap="round" opacity=".9"><animate attributeName="d" dur="'+(2.7+offset*.22)+'s" repeatCount="indefinite" values="M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+';M150 151 C'+(x+side*12)+' '+(y+12)+', '+(x-side*15)+' '+(y+38)+', '+(x-side*7)+' '+(y+68)+';M150 151 C'+(x-side*12)+' '+(y+17)+', '+(x+side*15)+' '+(y+38)+', '+x+' '+(y+68)+'"/></path>');
   }
-  if (hasPlants) for (const side of [-1,1]) appendages.push('<path d="M'+(150+side*48)+' 158 Q'+(150+side*91)+' 143 '+(150+side*88)+' 111 Q'+(150+side*56)+' 119 '+(150+side*48)+' 158Z" fill="'+mid+'" fill-opacity=".76" stroke="'+deep+'" stroke-width="2"/><path d="M'+(150+side*49)+' 156 Q'+(150+side*68)+' 137 '+(150+side*81)+' 117" fill="none" stroke="'+deep+'" stroke-width="2"/>');
+  if (hasPlants) for (const side of [-1,1]) appendages.push('<path d="M'+(150+side*42)+' 148 Q'+(150+side*79)+' 158 '+(150+side*86)+' 190 Q'+(150+side*55)+' 191 '+(150+side*42)+' 148Z" fill="'+mid+'" fill-opacity=".78" stroke="'+deep+'" stroke-width="2"/><path d="M'+(150+side*44)+' 151 Q'+(150+side*62)+' 170 '+(150+side*78)+' 185" fill="none" stroke="'+deep+'" stroke-width="2"/>');
   const eyes = appearance.eyeStyle === "spark"
     ? '<path d="M119 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/><path d="M177 119 l5 9 9 2 -9 4 -5 9 -4 -9 -9 -4 9 -2z" fill="#49394d"/>'
     : '<ellipse cx="124" cy="128" rx="7" ry="10" fill="#49394d"/><ellipse cx="176" cy="128" rx="7" ry="10" fill="#49394d"/><circle cx="126" cy="124" r="2.5" fill="#fff"/><circle cx="178" cy="124" r="2.5" fill="#fff"/>';
