@@ -433,7 +433,7 @@ export function renderCreature2D5D(creature, options = {}) {
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
     veins + spots + botanicalAppendages + eyes +
-    '<path d="M143 148 Q150 154 157 148" fill="none" stroke="#8d6479" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<path class="companion-mouth" d="M143 148 Q150 154 157 148" fill="none" stroke="#8d6479" stroke-width="2.5" stroke-linecap="round"/>' +
     '<ellipse cx="109" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/><ellipse cx="191" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/>' +
     '</g>' + caps + '</g></svg>' +
     '<div style="font-family:Georgia,serif;font-size:20px;margin-top:4px">' + name + '</div>' +
