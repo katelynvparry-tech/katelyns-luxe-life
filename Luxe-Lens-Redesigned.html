@@ -8,6 +8,7 @@
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   
@@ -188,6 +189,121 @@
   </footer>
 
   <script>
+
+    // LUXE_MEMBER_AUTH_V1
+    const LUXE_SUPABASE_URL = 'https://aphoxrcceljstxvyueun.supabase.co';
+    const LUXE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A';
+    const luxeSupabase = window.supabase.createClient(LUXE_SUPABASE_URL, LUXE_SUPABASE_PUBLISHABLE_KEY);
+    let luxeCurrentUser = null;
+    let luxeAuthMode = 'signin';
+
+    function luxeEscape(value) {
+      return String(value || '').replace(/[&<>"']/g, function(ch) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+      });
+    }
+    function setAuthMessage(message, isError) {
+      const el = document.getElementById('auth-message');
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'text-sm text-center ' + (isError ? 'text-rose-700' : 'text-emerald-700');
+    }
+    function setAuthMode(mode) {
+      luxeAuthMode = mode;
+      const signup = mode === 'signup';
+      document.getElementById('auth-name-wrap')?.classList.toggle('hidden', !signup);
+      const pass = document.getElementById('auth-password');
+      if (pass) pass.autocomplete = signup ? 'new-password' : 'current-password';
+      const submit = document.getElementById('auth-submit');
+      if (submit) submit.textContent = signup ? 'Create My Account' : 'Sign In';
+      document.getElementById('auth-signin-tab')?.classList.toggle('luxe-primary', !signup);
+      document.getElementById('auth-signin-tab')?.classList.toggle('luxe-secondary', signup);
+      document.getElementById('auth-signup-tab')?.classList.toggle('luxe-primary', signup);
+      document.getElementById('auth-signup-tab')?.classList.toggle('luxe-secondary', !signup);
+      setAuthMessage('');
+    }
+    async function submitLuxeAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const displayName = document.getElementById('auth-display-name')?.value.trim() || email.split('@')[0];
+      const button = document.getElementById('auth-submit');
+      button.disabled = true;
+      try {
+        if (luxeAuthMode === 'signup') {
+          const result = await luxeSupabase.auth.signUp({email, password, options:{data:{display_name:displayName}, emailRedirectTo:window.location.origin + window.location.pathname}});
+          if (result.error) throw result.error;
+          if (result.data.session) {
+            luxeCurrentUser = result.data.user;
+            showPage('profile');
+          } else {
+            setAuthMessage('Please check your email and confirm your address before signing in.');
+          }
+        } else {
+          const result = await luxeSupabase.auth.signInWithPassword({email, password});
+          if (result.error) throw result.error;
+          luxeCurrentUser = result.data.user;
+          showPage('profile');
+        }
+      } catch (error) {
+        setAuthMessage(error.message || 'We could not complete that request.', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = luxeAuthMode === 'signup' ? 'Create My Account' : 'Sign In';
+      }
+    }
+    async function sendLuxePasswordReset() {
+      const email = document.getElementById('auth-email')?.value.trim();
+      if (!email) { setAuthMessage('Enter your email address first.', true); return; }
+      const result = await luxeSupabase.auth.resetPasswordForEmail(email, {redirectTo:window.location.origin + window.location.pathname});
+      setAuthMessage(result.error ? result.error.message : 'If an account exists for that email, a reset link is on its way.', !!result.error);
+    }
+    async function loadMemberProfile() {
+      const root = document.getElementById('member-profile-root');
+      if (!root) return;
+      if (!luxeCurrentUser) {
+        root.innerHTML = '<div class="text-center py-10"><p class="mb-4">Sign in to see your private profile.</p><button class="luxe-primary" onclick="showPage(\'login\')">Go to Login</button></div>';
+        return;
+      }
+      root.innerHTML = '<div class="text-center py-10">Loading your profile…</div>';
+      const result = await luxeSupabase.from('profiles').select('id,display_name,username,bio,location,avatar_url,style_preferences,created_at').eq('id',luxeCurrentUser.id).maybeSingle();
+      if (result.error) { root.textContent = 'Could not load profile: ' + result.error.message; return; }
+      const p = result.data || {};
+      root.innerHTML = '<div class="flex flex-col sm:flex-row gap-5 items-center mb-8"><div class="w-24 h-24 rounded-full bg-gradient-to-br from-amber-100 to-rose-100 flex items-center justify-center text-4xl text-rose-400">♡</div><div class="text-center sm:text-left"><p class="text-xs tracking-widest uppercase text-amber-700">Luxe Lens Member</p><h3 class="text-3xl font-serif">' + luxeEscape(p.display_name || luxeCurrentUser.user_metadata?.display_name || 'Luxe Member') + '</h3><p class="text-sm text-stone-500">' + luxeEscape(luxeCurrentUser.email) + '</p></div></div>' +
+      '<form id="luxe-profile-form" onsubmit="saveLuxeProfile(event)" class="space-y-4">' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-display-name">Display name</label><input id="profile-display-name" maxlength="60" required value="' + luxeEscape(p.display_name || '') + '" class="w-full rounded-xl border p-3"></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-username">Username</label><input id="profile-username" maxlength="30" value="' + luxeEscape(p.username || '') + '" class="w-full rounded-xl border p-3" placeholder="Choose a username"></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-location">Location (optional)</label><input id="profile-location" maxlength="100" value="' + luxeEscape(p.location || '') + '" class="w-full rounded-xl border p-3"></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-bio">About me</label><textarea id="profile-bio" maxlength="500" rows="3" class="w-full rounded-xl border p-3">' + luxeEscape(p.bio || '') + '</textarea></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-style">Style preferences</label><input id="profile-style" maxlength="120" value="' + luxeEscape(p.style_preferences?.summary || '') + '" class="w-full rounded-xl border p-3" placeholder="Romantic, classic, minimalist…"></div>' +
+      '<p id="profile-save-message" role="status" class="text-sm"></p><div class="flex flex-wrap gap-3"><button id="profile-save-button" class="luxe-primary" type="submit">Save My Profile</button><button class="luxe-secondary" type="button" onclick="signOutLuxeMember()">Sign Out</button></div></form>';
+    }
+    async function saveLuxeProfile(event) {
+      event.preventDefault();
+      if (!luxeCurrentUser) { showPage('login'); return; }
+      const button = document.getElementById('profile-save-button');
+      const message = document.getElementById('profile-save-message');
+      button.disabled = true;
+      const updates = {id:luxeCurrentUser.id, display_name:document.getElementById('profile-display-name').value.trim(), username:document.getElementById('profile-username').value.trim() || null, location:document.getElementById('profile-location').value.trim() || null, bio:document.getElementById('profile-bio').value.trim() || null, style_preferences:{summary:document.getElementById('profile-style').value.trim()}};
+      const result = await luxeSupabase.from('profiles').upsert(updates, {onConflict:'id'});
+      button.disabled = false;
+      message.textContent = result.error ? result.error.message : 'Your profile has been saved.';
+      message.className = 'text-sm ' + (result.error ? 'text-rose-700' : 'text-emerald-700');
+      if (!result.error) await loadMemberProfile();
+    }
+    async function signOutLuxeMember() {
+      const result = await luxeSupabase.auth.signOut();
+      if (result.error) { alert(result.error.message); return; }
+      luxeCurrentUser = null;
+      luxeSupabase.auth.getSession().then(function(result) { luxeCurrentUser = result.data.session?.user || null; const btn = document.querySelector('[data-page="login"]'); if (btn) btn.textContent = luxeCurrentUser ? '♡ Account' : '♡ Login'; showPage('home'); });
+    }
+    luxeSupabase.auth.onAuthStateChange(function(_event, session) {
+      luxeCurrentUser = session?.user || null;
+      const loginButton = document.querySelector('[data-page="login"]');
+      if (loginButton) loginButton.textContent = luxeCurrentUser ? '♡ Account' : '♡ Login';
+      if (currentPage === 'profile') loadMemberProfile();
+    });
+
     // Page Templates
     const pages = {
       home: `
@@ -233,85 +349,11 @@
       `,
 
       login: `
-       <div class="max-w-md mx-auto bg-white rounded-3xl mirror-frame p-12">
-          <div class="text-center mb-10">
-            <h2 class="text-4xl font-serif text-stone-800">Welcome back</h2>
-            <p class="text-stone-500 mt-2">Sign in to your personal Luxe life Acount</p>
-          </div>
-          
-
-          <div class="space-y-4 mb-6">
-            <div class="border-3 border-gray-300 rounded-xl p-4 bg-gray-50">
-              <p class="text-sm text-gray-500 mb-1">Email Address</p>
-              <div class="h-8 bg-white border-2 border-gray-300 rounded"></div>
-            </div>
-            <div class="border-3 border-gray-300 rounded-xl p-4 bg-gray-50">
-              <p class="text-sm text-gray-500 mb-1">Password</p>
-              <div class="h-8 bg-white border-2 border-gray-300 rounded"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-              <button onclick="showPage('home')" class="border border-stone-300 py-6 rounded-2xl font-semibold hover:bg-stone-50 transition flex flex-col items-center gap-2">
-                <i class="fa-solid fa-face-smile text-3xl text-rose-500"></i>
-                <span>Face ID</span>
-              </button>
-              <button onclick="showPage('home')" class="border border-stone-300 py-6 rounded-2xl font-semibold hover:bg-stone-50 transition flex flex-col items-center gap-2">
-                <i class="fa-solid fa-microphone text-3xl text-purple-500"></i>
-                <span>Voice Login</span>
-              </button>
-            </div>
-
-          <div class="text-center mt-6">
-            <a href="#" class="text-sm text-gray-500 underline">Forgot Password?</a>
-            <p class="text-sm text-gray-500 mt-2">New to Luxe Lens? <a href="#" class="text-rose-600 font-semibold">Create your Account</a></p>
-          </div>
-        </div>
+        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PERSONAL LUXE LIFE</p><h2 class="luxe-wordmark">Welcome to Luxe Lens</h2><p class="luxe-subtitle">Sign in or create your own private member account.</p></section><section class="max-w-xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="flex flex-wrap justify-center gap-2 mb-7"><button id="auth-signin-tab" type="button" class="luxe-primary" onclick="setAuthMode('signin')">Sign In</button><button id="auth-signup-tab" type="button" class="luxe-secondary" onclick="setAuthMode('signup')">Create Account</button></div><form id="luxe-auth-form" class="space-y-4" onsubmit="submitLuxeAuth(event)"><div id="auth-name-wrap" class="hidden"><label for="auth-display-name" class="block text-sm font-semibold mb-1">Your display name</label><input id="auth-display-name" maxlength="60" autocomplete="name" class="w-full rounded-xl border p-3" placeholder="How should we call you?"></div><div><label for="auth-email" class="block text-sm font-semibold mb-1">Email address</label><input id="auth-email" type="email" required autocomplete="email" class="w-full rounded-xl border p-3" placeholder="you@example.com"></div><div><label for="auth-password" class="block text-sm font-semibold mb-1">Password</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" class="w-full rounded-xl border p-3" placeholder="At least 8 characters"></div><button id="auth-submit" type="submit" class="luxe-primary w-full">Sign In</button><p id="auth-message" role="status" aria-live="polite" class="text-sm text-center"></p></form><button type="button" onclick="sendLuxePasswordReset()" class="block mx-auto mt-4 text-sm underline text-stone-500">Forgot your password?</button><p class="text-xs text-stone-400 text-center mt-6">Your account is protected by Supabase authentication.</p></section></main>
       `,
 
       profile: `
-      <div class="bg-white rounded-3xl mirror-frame p-10 max-w-4xl mx-auto">        <div class="bg-white rounded-3xl p-8 shadow-xl border-4 border-purple-200">
-          <div class="flex flex-col md:flex-row items-start gap-6 mb-8">
-            <div class="w-32 h-32 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full border-4 border-purple-300"></div>
-            <div class="flex-1">
-              <h2 class="text-4xl font-serif">Sophia Laurent</h2>
-              <p class="text-stone-500">@sophialuxe • Miami, FL</p>
-              <p class="tracking-widest text-xs text-gray-400 mt-2 uppercase">Member Since 2026 | Diamond Tier</p>              
-              <div class="flex gap-3">
-              <p class="tracking-widest text-xs text-gray-400 mt-2 uppercase">Style DNA | Minimalist</p>
-              </div>
-          <div class="flex gap-6 mt-6">
-              <div><span class="text-3xl font-semibold text-rose-500">47</span><br><span class="text-xs tracking-widest text-stone-400">TRY-ONS</span></div>
-              <div><span class="text-3xl font-semibold text-purple-500">29</span><br><span class="text-xs tracking-widest text-stone-400">SAVED LOOKS</span></div>
-              <div><span class="text-3xl font-semibold text-emerald-500">92%</span><br><span class="text-xs tracking-widest text-stone-400">WELLNESS</span></div>
-            </div>
-                <button class="px-6 py-2 border-2 border-gray-400 rounded-full font-bold hover:bg-gray-100">EDIT PROFILE</button>
-                <button class="px-6 py-2 border-2 border-gray-400 rounded-full font-bold hover:bg-gray-100">PREFERENCES</button>
-                
-             
-          </div>
-
-          <div class="mt-12 space-y-4 text-left">
-           
-            
-            </div>
-          <div class="space-y-4">
-            <div class="border-2 border-gray-300 rounded-xl p-6 hover:bg-gray-50 cursor-pointer">
-              <h3 class="font-bold text-lg mb-2">STYLE PREFERENCES</h3>
-              <p class="text-sm text-gray-600">Manage your fashion & beauty preferences</p>
-            </div>
-            <div class="border-2 border-gray-300 rounded-xl p-6 hover:bg-gray-50 cursor-pointer">
-              <h3 class="font-bold text-lg mb-2">SKINCARE PROFILE</h3>
-              <p class="text-sm text-gray-600">Track your skin type & routines</p>
-            </div>
-            <div class="border-2 border-gray-300 rounded-xl p-6 hover:bg-gray-50 cursor-pointer">
-              <h3 class="font-bold text-lg mb-2">SHOPPING HISTORY</h3>
-              <p class="text-sm text-gray-600">View recommended purchases</p>
-            </div>
-          </div>
-        </div>
-          <button onclick="showPage('home')" class="w-full mt-6 border-2 border-gray-400 rounded-full py-3 font-bold hover:bg-gray-100">BACK TO HOME</button>
-        </div>
+        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PRIVATE MEMBER SPACE</p><h2 class="luxe-wordmark">My Profile</h2><p class="luxe-subtitle">Your details, preferences and Luxe Lens identity.</p></section><section id="member-profile-root" class="max-w-3xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="text-center py-10 text-stone-500">Loading your private profile…</div></section></main>
       `,
 
       virtualtryon: `
@@ -862,6 +904,8 @@ function showPage(pageName) {
   }
 
   document.getElementById('content').innerHTML = pages[pageName];
+  if (pageName === 'profile') loadMemberProfile();
+  if (pageName === 'login') setAuthMode('signin');
 
   updateNavButtons();
 
