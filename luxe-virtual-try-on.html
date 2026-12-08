@@ -16,8 +16,14 @@ input[type=text],textarea{width:100%;padding:12px;border:1px solid #ead8dc;borde
 .record{padding:17px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.status{min-height:20px;margin-top:10px;font:12px/1.5 Arial,sans-serif;color:#927f83}
 .entries{display:grid;gap:10px;margin-top:14px}.entry{padding:14px;border:1px solid #efdee2;border-radius:16px;background:#fff}.entry h3{margin:0 0 5px;font-size:17px;font-weight:400;color:#806579}.entry small{font:11px Arial,sans-serif;color:#a18d91}.entry p{font:13px/1.5 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.entry-actions{display:flex;gap:7px;margin-top:10px}.entry-actions button{border:1px solid #ead8dc;background:#fff8f8;color:#806579;border-radius:99px;padding:7px 11px;font:11px Arial,sans-serif}
 .media{width:100%;max-height:300px;margin-top:10px;border-radius:12px;background:#f5edf0}.empty{padding:24px;text-align:center;border:1px dashed #e6cfd5;border-radius:16px;color:#a18d91;font:13px/1.6 Arial,sans-serif}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:17px}}
+.companion-panel{margin:0 auto 26px;padding:22px;background:#ffffffdf;border:1px solid #c49b583d;border-radius:24px;box-shadow:0 12px 35px #80576112}.companion-panel h2{margin:0 0 7px}.companion-frame{display:block;width:100%;height:680px;border:1px solid #eadfd4;border-radius:18px;background:#fffaf5;margin-top:14px}@media(max-width:760px){.companion-panel{padding:16px}.companion-frame{height:720px}}
 </style></head><body><main class="page">
+<section class="companion-panel">
+<div class="eyebrow">YOUR LUXE LENS COMPANION</div>
+<h2>Your companion is here with you ♡</h2>
+<p class="muted">Talk with your existing companion here, just as you do in My Companion. Violet's saved identity and growth remain the same.</p>
+<iframe class="companion-frame" title="Your existing Luxe Lens companion chat and voice" src="./luxe-lens-companion-chat.html" loading="lazy" allow="microphone"></iframe>
+</section>
 <header><div class="eyebrow">Luxe Lens · A quiet space for you</div><h1>My Journal ♡</h1><p class="sub">A private place to write, speak, record, and keep the moments that matter to you.</p></header>
 <div class="privacy"><strong>♡ Your journal is yours.</strong> This first version saves entries privately in this browser on this device. They are not sent to your AI companion or shared with anyone. Clearing browser data may erase locally saved entries.</div>
 <div class="layout"><section class="panel"><h2>Create an entry</h2><p class="muted">Choose how you want to capture today. The microphone or camera is only requested when you press Start recording.</p>
