@@ -1,377 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luxe Lens | Virtual Try-On & Companion Couture</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luxe Lens | My Private Journal</title>
 <style>
-:root{--gold:#c49b58;--rose:#d99eae;--cream:#fffaf5;--ink:#705e60;--plum:#806579}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
+:root{--gold:#c49b58;--rose:#d99eae;--ink:#705e60;--plum:#806579}*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0%,#fff 0%,transparent 55%),linear-gradient(145deg,#fffaf5,#f8e8ed 58%,#f5efdf)}
-button,select{font:inherit}
-.page{width:min(1120px,94%);margin:auto;padding:30px 0 60px}
-header{text-align:center;margin-bottom:24px}
-.eyebrow{letter-spacing:.25em;text-transform:uppercase;font:11px Arial,sans-serif;color:var(--gold)}
-h1{font-size:clamp(36px,6vw,58px);font-weight:400;margin:10px 0;color:#876b57}
-.sub{font:14px/1.7 Arial,sans-serif;color:#9a8188}
-.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:22px;align-items:start}
-.panel{background:#ffffffd9;border:1px solid #c49b583d;border-radius:25px;padding:22px;box-shadow:0 12px 35px #80576112}
-.panel h2{font-size:25px;font-weight:400;margin:0 0 6px;color:#876b57}
-.muted{font:13px/1.6 Arial,sans-serif;color:#927f83}
-.stage{min-height:420px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(ellipse,#fff 0%,#faedf1 70%,transparent 100%);overflow:hidden;margin-top:18px}
-#character{width:min(100%,430px);min-height:300px;display:grid;place-items:center;position:relative}
-#character .luxe-companion-card{max-width:420px!important;width:100%;position:relative}
-#character svg{display:block;width:100%;height:auto;overflow:visible}
-.empty{max-width:390px;text-align:center;padding:30px}
-.primary,.secondary,.chip{border:0;border-radius:999px;padding:12px 18px;cursor:pointer;transition:.2s}
-.primary{background:linear-gradient(110deg,#d7b56d,#d99eae);color:white;font:600 13px Arial,sans-serif;letter-spacing:.04em}
-.secondary{background:#fff;border:1px solid #e8d4d9;color:#806579;font:13px Arial,sans-serif}
-.primary:hover,.secondary:hover,.chip:hover{transform:translateY(-1px);filter:brightness(.98)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.chip{background:#fff6f7;border:1px solid #efdce1;color:#806579;font:12px Arial,sans-serif}
-.chip.active{background:#806579;color:white;border-color:#806579}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-.field{display:grid;gap:7px}
-.field label{font:11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9a8188}
-select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;background:#fff;color:#705e60}
-.swatches{display:flex;flex-wrap:wrap;gap:9px}
-.swatch{width:30px;height:30px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #dfcbd1;cursor:pointer}
-.swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--plum)}
-.collection{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
-.item{border:1px solid #efdee2;border-radius:15px;background:#fff;padding:12px;text-align:left;cursor:pointer;color:#806579}
-.item strong{display:block;font-size:14px;font-weight:400;margin-bottom:4px}
-.item small{font:11px Arial,sans-serif;color:#a18d91}
-.item.selected{border-color:#c49b58;background:#fffaf1;box-shadow:0 0 0 1px #c49b58}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.status{min-height:20px;margin-top:12px;font:12px Arial,sans-serif;color:#927f83}
-.note{border-radius:14px;background:#fff8ef;padding:12px;margin-top:16px;font:12px/1.6 Arial,sans-serif;color:#927f83}
-.growth-card{margin-top:16px;padding:15px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.growth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.growth-stage{font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#b08b55}.growth-age{font:12px Arial,sans-serif;color:#927f83}.growth-track{height:8px;background:#f0e3e5;border-radius:99px;overflow:hidden;margin:11px 0 8px}.growth-fill{height:100%;width:0;background:linear-gradient(90deg,#c49b58,#d99eae);border-radius:99px;transition:width .3s}.growth-next{font:12px/1.5 Arial,sans-serif;color:#927f83}.growth-note{font:12px/1.55 Arial,sans-serif;color:#806579;margin-top:8px}.fit-status{margin-top:12px;padding:11px 13px;border-radius:13px;background:#fbf5f2;border:1px solid #eee0dc;font:12px/1.55 Arial,sans-serif;color:#806579}.fit-status strong{color:#987b59;font-weight:600}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.stage{min-height:350px}.controls{grid-template-columns:1fr 1fr}}
-.evolution-card{margin-top:12px;padding:15px;border:1px solid #e9d9c9;border-radius:17px;background:linear-gradient(135deg,#fffdf7,#f5f8ef)}.evolution-title{font:11px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#987b59}.evolution-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.evolution-pill{padding:6px 10px;border-radius:99px;background:#fff;border:1px solid #e8dfd1;font:11px Arial,sans-serif;color:#806579}.evolution-copy{font:12px/1.5 Arial,sans-serif;color:#927f83;margin-top:7px}</style>
-</head>
-<body>
-<div class="page">
-<header>
- <div class="eyebrow">Luxe Lens · Virtual Try-On & Companion Couture</div>
- <h1>Virtual Try-On · Your Little Luxe</h1>
- <p class="sub">Try every look on your one-of-a-kind living companion — no camera required.</p>
-</header>
-<div class="layout">
- <section class="panel">
-  <h2>Your personal companion</h2>
-  <p class="muted">Your companion is the character you style in Luxe Lens. Its biological identity stays its own while you experiment with fashion.</p>
-  <div class="stage"><div id="character"><div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Load your saved companion or create one from your biological egg.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div></div></div>
-  <div class="growth-card" id="growthCard" aria-live="polite"><div class="growth-top"><span class="growth-stage" id="growthStage">Baby stage</span><span class="growth-age" id="growthAge">Growing with you</span></div><div class="growth-track"><div class="growth-fill" id="growthFill"></div></div><div class="growth-next" id="growthNext">Your companion’s next growth milestone will appear here.</div><div class="growth-note" id="growthStyleNote">Its wardrobe will adapt as its body plan develops.</div></div>
-  <div class="evolution-card" id="evolutionCard" aria-live="polite"><div class="evolution-title">Living Biology · Evolution</div><div class="evolution-copy" id="evolutionCopy">Your companion’s inherited biology will shape its growth.</div><div class="evolution-list" id="evolutionList"></div></div>
-  <div class="actions">
-   <button class="secondary" id="resetOutfit">Remove outfit</button>
-   <button class="primary" id="saveOutfit">Save this look</button>
-  </div>
-  <div class="status" id="status" role="status"></div>
-  <div class="note">Your companion's biology and saved egg are not changed by styling. Looks are saved separately on this device for this companion.</div>
- </section>
- <section class="panel">
-  <h2>The wardrobe</h2>
-  <p class="muted">Choose a piece, then customize its color. Each piece adapts to the companion's body plan and inherited biological features.</p>
-  <div class="fit-status" id="fitStatus" aria-live="polite">Your companion’s anatomy will guide the garment fit.</div>
-  <div class="tabs" id="categoryTabs">
-   <button class="chip active" data-category="outfits">👚 Clothing</button>
-   <button class="chip" data-category="footwear">👟 Footwear</button>
-   <button class="chip" data-category="accessories">💎 Accessories</button>
-  </div>
-  <div id="outfitCollection" class="collection">
-   <button class="item selected" data-item="tshirt"><strong><span style="font-size:22px;margin-right:7px">👕</span>T-Shirt</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="womens"><strong><span style="font-size:22px;margin-right:7px">👚</span>Woman's Clothes</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="tie"><strong><span style="font-size:22px;margin-right:7px">👔</span>Necktie</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="coat"><strong><span style="font-size:22px;margin-right:7px">🧥</span>Coat</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="labcoat"><strong><span style="font-size:22px;margin-right:7px">🥼</span>Lab Coat</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="vest"><strong><span style="font-size:22px;margin-right:7px">🦺</span>Safety Vest</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="jeans"><strong><span style="font-size:22px;margin-right:7px">👖</span>Jeans</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="shorts"><strong><span style="font-size:22px;margin-right:7px">🩳</span>Shorts</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="dress"><strong><span style="font-size:22px;margin-right:7px">👗</span>Dress</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="kimono"><strong><span style="font-size:22px;margin-right:7px">👘</span>Kimono</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="sari"><strong><span style="font-size:22px;margin-right:7px">🥻</span>Sari</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="swimsuit"><strong><span style="font-size:22px;margin-right:7px">🩱</span>One-Piece Swimsuit</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="briefs"><strong><span style="font-size:22px;margin-right:7px">🩲</span>Briefs</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="bikini"><strong><span style="font-size:22px;margin-right:7px">👙</span>Bikini</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="none"><strong>✧ No clothing</strong><small>Show natural form</small></button>
-  </div>
-  <div id="footwearCollection" class="collection" hidden>
-   <button class="item selected" data-item="mens-shoe"><strong><span style="font-size:22px;margin-right:7px">👞</span>Man's Shoe</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="running-shoe"><strong><span style="font-size:22px;margin-right:7px">👟</span>Running Shoe</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="hiking-boot"><strong><span style="font-size:22px;margin-right:7px">🥾</span>Hiking Boot</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="flat"><strong><span style="font-size:22px;margin-right:7px">🥿</span>Flat Shoe</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="heel"><strong><span style="font-size:22px;margin-right:7px">👠</span>High-Heeled Shoe</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="sandal"><strong><span style="font-size:22px;margin-right:7px">👡</span>Woman's Sandal</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="ballet"><strong><span style="font-size:22px;margin-right:7px">🩰</span>Ballet Shoes</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="boot"><strong><span style="font-size:22px;margin-right:7px">👢</span>Woman's Boot</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="thong-sandal"><strong><span style="font-size:22px;margin-right:7px">🩴</span>Thong Sandal</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="socks"><strong><span style="font-size:22px;margin-right:7px">🧦</span>Socks</strong><small>Try on your companion</small></button>
-   <button class="item" data-item="none"><strong>✧ No footwear</strong><small>Show natural form</small></button>
-  </div>
-  <div id="accessoryCollection" class="collection" hidden>
-   <button class="item" data-item="crown"><strong>👑 Star crown</strong><small>Little celestial sparkle</small></button>
-   <button class="item" data-item="bow"><strong>🎀 Silk bow</strong><small>Sweet finishing detail</small></button>
-   <button class="item" data-item="necklace"><strong>📿 Charm necklace</strong><small>Golden charm</small></button>
-   <button class="item" data-item="none"><strong>✧ No accessory</strong><small>Keep it simple</small></button>
-  </div>
-  <div class="controls">
-   <div class="field"><label for="fabric">Fabric finish</label><select id="fabric"><option value="silk">Silk satin</option><option value="velvet">Soft velvet</option><option value="sheer">Sheer shimmer</option><option value="knit">Cozy knit</option></select></div>
-   <div class="field"><label for="fit">Fit</label><select id="fit"><option value="relaxed">Relaxed</option><option value="fitted">Fitted</option><option value="flowing">Flowing</option></select></div>
-  </div>
-  <div class="field" style="margin-top:18px"><label>Color palette</label><div class="swatches" id="swatches">
-   <button class="swatch" style="background:#d99eae" data-color="#d99eae" aria-label="Rose" aria-pressed="true"></button>
-   <button class="swatch" style="background:#c49b58" data-color="#c49b58" aria-label="Gold" aria-pressed="false"></button>
-   <button class="swatch" style="background:#b8c9df" data-color="#b8c9df" aria-label="Blue" aria-pressed="false"></button>
-   <button class="swatch" style="background:#a8c49d" data-color="#a8c49d" aria-label="Sage" aria-pressed="false"></button>
-   <button class="swatch" style="background:#b9a7d6" data-color="#b9a7d6" aria-label="Lavender" aria-pressed="false"></button>
-   <button class="swatch" style="background:#f1e5d1" data-color="#f1e5d1" aria-label="Pearl" aria-pressed="false"></button>
-   <button class="swatch" style="background:#6d536d" data-color="#6d536d" aria-label="Plum" aria-pressed="false"></button>
-  </div></div>
-  <div class="actions"><button class="secondary" id="randomLook">Surprise me</button><button class="primary" id="saveLook">Save outfit</button></div>
-  <div class="status" id="wardrobeStatus" role="status"></div>
- </section>
-</div>
-</div>
-<script type="module">
-import { deserializeCreature, renderCreature2D5D, deriveBiologicalEvolution } from "./luxe-biology-engine/creature-generator.js";
-
-const COMPANION_KEY = "luxe-life-companion-v1";
-const FASHION_KEY = "luxe-life-fashion-v1";
-const $ = id => document.getElementById(id);
-const state = { category:"outfits", item:"tshirt", footwear:"mens-shoe", accessory:"none", color:"#d99eae", fabric:"silk", fit:"relaxed", companion:null, saved:{} };
-const colors = ["#d99eae","#c49b58","#b8c9df","#a8c49d","#b9a7d6","#f1e5d1","#6d536d"];
-
-function readSaved(){
- try { const all=JSON.parse(localStorage.getItem(FASHION_KEY)||"{}"); return all && typeof all==="object" ? all : {}; }
- catch { return {}; }
-}
-function writeSaved(){ localStorage.setItem(FASHION_KEY,JSON.stringify(state.saved)); }
-function loadCompanion(){
- const raw=localStorage.getItem(COMPANION_KEY);
- if(!raw) return null;
- try { return deserializeCreature(raw); } catch(error){ console.warn("Saved companion couldn't be read",error); return null; }
-}
-function growthInfo(){
- const g=state.companion?.growth||{};
- const base=Math.max(0,Number(g.ageDays)||0);
- const stamp=Date.parse(g.lastUpdatedAt||state.companion?.createdAt||"");
- const elapsed=Number.isFinite(stamp)?Math.max(0,(Date.now()-stamp)/86400000):0;
- const ageDays=base+elapsed;
- const stage=ageDays<7?"baby":ageDays<30?"juvenile":"adult";
- const next=stage==="baby"?7:stage==="juvenile"?30:null;
- const start=stage==="baby"?0:7;
- const progress=next===null?100:Math.max(0,Math.min(100,((ageDays-start)/(next-start))*100));
- const remaining=next===null?0:Math.max(0,next-ageDays);
- return {ageDays,stage,next,progress,remaining};
-}
-function updateGrowthCard(){
- const card=$("growthCard");
- if(!card) return;
- if(!state.companion){card.hidden=true;return;}
- card.hidden=false;
- const info=growthInfo();
- const labels={baby:"Baby",juvenile:"Growing",adult:"Adult"};
- $("growthStage").textContent=labels[info.stage]+" stage";
- $("growthAge").textContent=info.ageDays<1?"Newly hatched":Math.floor(info.ageDays)+" day"+(Math.floor(info.ageDays)===1?"":"s")+" old";
- $("growthFill").style.width=info.progress+"%";
- $("growthNext").textContent=info.next===null
-  ?"Adult form reached · Your companion can continue developing new personal style through care and evolution."
-  :"Next milestone: "+(info.stage==="baby"?"Growing stage":"Adult stage")+" in about "+Math.max(1,Math.ceil(info.remaining))+" day"+(Math.ceil(info.remaining)===1?"":"s")+".";
- $("growthStyleNote").textContent=info.stage==="baby"
-  ?"Baby wardrobe: gentle wraps, soft fabrics and lightweight accessories that suit its delicate early form."
-  :info.stage==="juvenile"
-  ?"Growing wardrobe: explore layered looks and new styling details as its anatomy develops."
-  :"Adult wardrobe: enjoy the full couture collection, while keeping earlier-stage looks in its growth history.";
-}
-function updateFitStatus(){
- const node=$("fitStatus");
- if(!node||!state.companion) return;
- const bio=anatomyProfile();
- const shapeLabels={bell:"bell-shaped",pod:"pod-shaped",cluster:"clustered",orb:"rounded"};
- const features=[];
- if(bio.tendrils) features.push("trailing tendrils");
- if(bio.leaves) features.push("leaf structures");
- if(bio.fungal) features.push("fungal caps and surface details");
- const stage=growthInfo().stage;
- const stageLabel=stage==="baby"?"baby-sized":stage==="juvenile"?"growing":"adult";
- const body=shapeLabels[bio.shape]||"individual";
- const influence=features.length?features.join(", "):"its natural body outline";
- node.innerHTML="<strong>Tailoring profile:</strong> "+stageLabel+" fit for a "+body+" companion, shaped around "+influence+".";
-}
-
-function updateEvolutionCard(){
- const card=$("evolutionCard");
- if(!card||!state.companion) return;
- const info=growthInfo();
- const evolved=deriveBiologicalEvolution({...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}});
- const primary=evolved.primary?evolved.primary.replace(/-/g," "):"unique";
- const secondary=evolved.secondary.map(x=>x.replace(/-/g," "));
- $("evolutionCopy").textContent="Primary lineage: "+primary+(secondary.length?" · Influences: "+secondary.join(", "):"")+" · "+evolved.stage+" development. New structures emerge as inherited traits mature.";
- const list=$("evolutionList");
- list.replaceChildren();
- evolved.structures.forEach(label=>{const pill=document.createElement("span");pill.className="evolution-pill";pill.textContent=label;list.appendChild(pill);});
-}
-
-function anatomyProfile(){
- const a=state.companion?.appearance||{}, identity=state.companion?.biologicalIdentity||{};
- const primary=String(identity.primary||"").toLowerCase(), secondary=(identity.secondary||[]).map(x=>String(x).toLowerCase()), species=[primary,...secondary];
- const types=a.appendageTypes||[];
- const jelly=species.includes("jellyfish")||species.includes("anemone")||a.bodyShape==="bell"||types.includes("tendrils");
- return {shape:jelly?"bell":primary==="plants"?"pod":primary==="fungi"?"cluster":a.bodyShape||"orb",primary,species,
- leaves:species.includes("plants")||types.includes("leaves")||a.leafVeins,
- tendrils:jelly||types.includes("tendrils"),
- fungal:species.includes("fungi")||types.includes("spore-caps")||a.freckles,
- translucent:jelly||!!a.translucent};
-}
-function garmentSvg(){
- const bio=anatomyProfile(), fill=state.color, item=state.item;
- const stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
- const opacity=state.fabric==="sheer"?.48:state.fabric==="velvet"?.98:.9;
- if(!item||item==="none")return "";
- const scale=growthInfo().stage==="baby"?.82:growthInfo().stage==="juvenile"?.93:1;
- if(bio.shape==="bell"){
-  // The companion wears a continuous floating mantle around the lower bell.
-  // Nothing is placed across the eyes, cheeks or mouth.
-  const dressLike=["dress","womens","sari","kimono","coat","labcoat","shorts","jeans","bikini"].includes(item);
-  const width=dressLike?58:48, hem=dressLike?215:198;
-  const fabric=dressLike
-   ?'<path d="M105 160 C120 170 180 170 195 160 C202 181 210 207 211 224 Q150 242 89 224 C90 207 98 181 105 160Z"/>'
-   :'<path d="M'+(150-width)+' 158 Q150 171 '+(150+width)+' 158 Q'+(150+width+3)+' 181 150 207 Q'+(150-width-3)+' 181 '+(150-width)+' 158Z"/>';
-  const pleats='<path d="M150 166 Q137 192 139 '+(hem-3)+' M150 166 Q163 192 161 '+(hem-3)+' M'+(150-width+12)+' 166 Q126 190 125 '+(hem-8)+' M'+(150+width-12)+' 166 Q174 190 175 '+(hem-8)+'" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2"/>';
-  const leafTrim=bio.leaves?'<path d="M'+(150-width+3)+' 165 Q'+(150-width-17)+' 147 '+(150-width-11)+' 133 Q'+(150-width+9)+' 143 '+(150-width+3)+' 165 M'+(150+width-3)+' 165 Q'+(150+width+17)+' 147 '+(150+width+11)+' 133 Q'+(150+width-9)+' 143 '+(150+width-3)+' 165" fill="'+fill+'" fill-opacity=".7" stroke="'+stroke+'" stroke-width="1.5"/>':"";
-  const fungalDots=bio.fungal?'<g fill="#fff" fill-opacity=".85"><circle cx="132" cy="176" r="3"/><circle cx="168" cy="176" r="3"/><circle cx="150" cy="190" r="3"/></g>':"";
-  return '<g transform="translate(150 165) scale('+scale+') translate(-150 -165)" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2.2" stroke-linejoin="round">'+fabric+pleats+leafTrim+fungalDots+'</g>';
- }
- const shapes={tshirt:'<path d="M119 103 L137 96 Q150 105 163 96 L181 103 L202 124 L187 139 L177 129 L177 168 Q150 178 123 168 L123 129 L113 139 L98 124Z"/>',womens:'<path d="M124 102 Q150 111 176 102 L190 122 L178 139 L173 130 L190 190 Q150 207 110 190 L127 130 L122 139 L110 122Z"/>',tie:'<path d="M141 99 L159 99 L155 113 L164 163 L150 177 L136 163 L145 113Z"/>',coat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/>',labcoat:'<path d="M119 100 L137 94 L150 106 L163 94 L181 100 L199 126 L185 140 L176 130 L181 190 L119 190 L124 130 L115 140 L101 126Z"/>',vest:'<path d="M126 101 L139 96 L150 107 L161 96 L174 101 L186 125 L172 137 L166 126 L170 171 L130 171 L134 126 L128 137 L114 125Z"/>',jeans:'<path d="M122 151 Q150 158 178 151 L176 211 L157 211 L150 171 L143 211 L124 211Z"/>',shorts:'<path d="M121 151 Q150 159 179 151 L176 190 L153 190 L150 169 L145 190 L124 190Z"/>',dress:'<path d="M125 101 Q150 111 175 101 L188 125 L178 138 L171 129 Q179 159 194 194 Q150 211 106 194 Q121 159 129 129 L122 138 L112 125Z"/>',kimono:'<path d="M119 100 L137 94 L150 110 L163 94 L181 100 L207 133 L187 146 L175 130 L190 196 L110 196 L125 130 L113 146 L93 133Z"/>',sari:'<path d="M126 102 Q150 111 174 102 L187 126 L178 139 L170 128 L188 194 Q150 207 112 194 L130 130 L122 139 L112 126Z"/>',swimsuit:'<path d="M132 97 Q150 110 168 97 L181 117 L172 132 L170 181 Q150 193 130 181 L128 132 L119 117Z"/>',briefs:'<path d="M122 151 Q150 160 178 151 L174 184 L155 184 L150 169 L145 184 L126 184Z"/>',bikini:'<path d="M119 111 Q135 95 150 115 Q165 95 181 111 L174 133 Q150 142 126 133Z"/><path d="M127 153 Q150 160 173 153 L169 183 L155 183 L150 168 L145 183 L131 183Z"/>'};
- const markup=shapes[item]||"";if(!markup)return "";
- const fit=state.fit==="fitted"?.94:state.fit==="flowing"?1.06:1;
- return '<g transform="translate(150 125) scale('+fit+' '+scale+') translate(-150 -125)" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="2" stroke-linejoin="round">'+markup+'</g>';
-}
-function footwearSvg(){
- const item=state.footwear, c=state.color, bio=anatomyProfile();
- if(bio.shape==="bell") return "";
- if(!item||item==="none") return "";
- const y=bio.shape==="pod"?202:bio.shape==="bell"?198:bio.shape==="cluster"?201:200;
- const shapes={
-  "mens-shoe":'<path d="M2 7 Q9 2 17 5 L23 10 Q31 11 31 17 L2 17 Q-2 14 2 7Z"/>',
-  "running-shoe":'<path d="M1 9 Q8 3 14 6 L21 10 L30 11 L33 16 Q18 20 2 16Z"/><path d="M9 9 L17 13 M13 7 L21 12" fill="none" stroke="#fff" stroke-width="2"/>',
-  "hiking-boot":'<path d="M4 1 L18 1 L19 12 L30 14 L31 19 L2 19 L2 14 L5 11Z"/><path d="M7 5 L17 5 M7 9 L18 9" fill="none" stroke="#fff" stroke-width="1.6"/>',
-  "flat":'<path d="M2 9 Q10 2 20 7 Q29 10 30 16 L3 17 Q-1 14 2 9Z"/><path d="M8 8 Q15 4 22 10" fill="none" stroke="#fff" stroke-width="1.5"/>',
-  "heel":'<path d="M2 8 Q10 3 19 7 L26 11 L30 15 L12 16 L9 23 L6 23 L7 15 L2 14Z"/>',
-  "sandal":'<path d="M5 3 Q16 0 27 5 L29 17 Q16 20 3 17Z" fill-opacity=".35"/><path d="M8 5 L13 14 L23 5 M13 14 L21 15" fill="none" stroke-width="3"/>',
-  "ballet":'<path d="M3 8 Q12 1 21 7 Q29 11 28 17 L4 17 Q0 14 3 8Z"/><path d="M8 5 L4 -1 M20 6 L25 -1" fill="none" stroke-width="1.8"/>',
-  "boot":'<path d="M7 0 L20 0 L20 11 Q23 13 30 14 L30 19 L3 19 L3 14 L7 11Z"/><path d="M8 5 L19 5" fill="none" stroke="#fff" stroke-width="1.5"/>',
-  "thong-sandal":'<path d="M5 3 Q16 0 27 5 L29 17 Q16 20 3 17Z" fill-opacity=".3"/><path d="M16 4 L12 12 L16 15 L20 12Z" fill="none" stroke-width="2.5"/>',
-  "socks":'<path d="M6 0 L20 0 L20 11 Q26 13 29 17 L27 20 L4 20 L3 16 L7 11Z"/><path d="M7 5 L19 5" fill="none" stroke="#fff" stroke-width="2"/>'
- };
- const shape=shapes[item]; if(!shape) return "";
- const sole=item==="running-shoe"||item==="hiking-boot"||item==="mens-shoe"
-  ?'<path d="M2 17 Q16 20 31 17" fill="none" stroke="#fff" stroke-width="2.5"/>':"";
- const left='<g transform="translate(-34 0)">'+shape+sole+'</g>';
- const right='<g transform="translate(5 0)">'+shape+sole+'</g>';
- const growth=growthInfo();
- const stageScale=growth.stage==="baby"?.82:growth.stage==="juvenile"?.93:1;
- const shapeScale=bio.shape==="cluster"?1.05:bio.shape==="pod"?.86:bio.shape==="bell"?1.04:1;
- const floatOffset=bio.tendrils?5:bio.leaves?2:0;
- return '<g transform="translate(150 '+(y+floatOffset)+') scale('+(shapeScale*stageScale)+' '+stageScale+')" fill="'+c+'" stroke="#8c6579" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">'+left+right+'</g>';
-}
-function accessorySvg(){
- const bio=anatomyProfile(), c=state.color;
- const crown=bio.fungal?"M111 77 Q126 57 140 73 Q150 57 160 73 Q176 54 190 77":"M112 83 L126 62 L145 80 L160 56 L178 80 L193 63 L202 86";
- if(state.accessory==="crown") return '<g fill="none" stroke="'+c+'" stroke-width="4" stroke-linejoin="round"><path d="'+crown+' Z"/><circle cx="160" cy="54" r="4" fill="'+c+'"/></g>';
- if(state.accessory==="bow"){
-  const y=bio.leaves?104:91;
-  return '<g transform="translate(0 '+(y-91)+')" fill="'+c+'" stroke="#fff" stroke-width="1.5"><path d="M150 90 Q125 65 119 88 Q125 108 150 96 Q175 108 181 88 Q175 65 150 90Z"/><circle cx="150" cy="91" r="6"/></g>';
- }
- if(state.accessory==="necklace"){
-  const y=bio.shape==="pod"?170:bio.shape==="cluster"?158:164;
-  return '<g fill="none" stroke="'+c+'" stroke-width="3"><path d="M119 '+(y-12)+' Q150 '+(y+18)+' 181 '+(y-12)+'"/><circle cx="150" cy="'+(y+7)+'" r="6" fill="'+c+'"/></g>';
- }
- return "";
-}
-function draw(){
- updateGrowthCard();
- const root=$("character");
- if(!state.companion){ root.innerHTML='<div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Hatch your biological egg first, then come back here to style your companion.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div>'; return; }
- const info=growthInfo();
- const displayCompanion={...state.companion,growth:{...state.companion.growth,ageDays:info.ageDays,stage:info.stage}};
- root.innerHTML=renderCreature2D5D(displayCompanion);
- updateFitStatus();
- updateEvolutionCard();
- const svg=root.querySelector("svg");
- if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+footwearSvg()+accessorySvg()); }
-}
-function chooseItem(item){
- if(state.category==="outfits") state.item=item; else if(state.category==="footwear") state.footwear=item; else state.accessory=item;
- document.querySelectorAll("#outfitCollection .item,#footwearCollection .item,#accessoryCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===item && btn.closest("[hidden]")===null));
- draw();
-}
-function setCategory(category){
- state.category=category;
- $("outfitCollection").hidden=category!=="outfits";
- $("footwearCollection").hidden=category!=="footwear";
- $("accessoryCollection").hidden=category!=="accessories";
- document.querySelectorAll("[data-category]").forEach(btn=>btn.classList.toggle("active",btn.dataset.category===category));
-}
-function save(){
- if(!state.companion){ $("wardrobeStatus").textContent="Create or hatch your companion before saving an outfit."; return; }
- const previous=state.saved[state.companion.id]||{};
- const outfit={item:state.item,footwear:state.footwear,accessory:state.accessory,color:state.color,fabric:state.fabric,fit:state.fit};
- const info=growthInfo();
- const history=Array.isArray(previous.growthWardrobe)?previous.growthWardrobe.slice():[];
- const last=history[history.length-1];
- if(!last||last.stage!==info.stage||JSON.stringify(last.outfit)!==JSON.stringify(outfit)){
-  history.push({stage:info.stage,ageDays:Math.floor(info.ageDays),savedAt:new Date().toISOString(),outfit});
- }
- state.saved[state.companion.id]={...previous,outfit,growthWardrobe:history,updatedAt:new Date().toISOString()};
- writeSaved();
- $("wardrobeStatus").textContent="Your look has been saved for "+state.companion.name+".";
-}
-function applySaved(){
- if(!state.companion) return;
- const saved=state.saved[state.companion.id]?.outfit;
- if(!saved) return;
- Object.assign(state,saved);
- $("fabric").value=state.fabric; $("fit").value=state.fit;
- document.querySelectorAll(".swatch").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.color===state.color)));
- document.querySelectorAll("#outfitCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.item));
- document.querySelectorAll("#footwearCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.footwear));
- document.querySelectorAll("#accessoryCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.accessory));
-}
-state.saved=readSaved();
-state.companion=loadCompanion();
-applySaved();
-draw();
-
-document.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.category)));
-document.querySelectorAll("#outfitCollection .item,#footwearCollection .item,#accessoryCollection .item").forEach(btn=>btn.addEventListener("click",()=>chooseItem(btn.dataset.item)));
-document.querySelectorAll(".swatch").forEach(btn=>btn.addEventListener("click",()=>{
- state.color=btn.dataset.color;
- document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s===btn)));
- draw();
-}));
-$("fabric").addEventListener("change",e=>{state.fabric=e.target.value;draw();});
-$("fit").addEventListener("change",e=>{state.fit=e.target.value;draw();});
-$("saveOutfit").addEventListener("click",save);
-$("saveLook").addEventListener("click",save);
-$("resetOutfit").addEventListener("click",()=>{
- state.item="none";state.footwear="none";state.accessory="none";state.color="#d99eae";state.fabric="silk";state.fit="relaxed";
- $("fabric").value=state.fabric;$("fit").value=state.fit;
- document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s.dataset.color===state.color)));
- draw();$("status").textContent="Natural look restored. Your saved outfit is unchanged until you save again.";
-});
-$("randomLook").addEventListener("click",()=>{
- state.item=["tshirt","womens","coat","dress","kimono","sari","shorts"][Math.floor(Math.random()*7)];
- state.footwear=["mens-shoe","running-shoe","hiking-boot","flat","heel","sandal","ballet","boot","thong-sandal","socks"][Math.floor(Math.random()*10)];
- state.accessory=["crown","bow","necklace","none"][Math.floor(Math.random()*4)];
- state.color=colors[Math.floor(Math.random()*colors.length)];
- state.fabric=["silk","velvet","sheer","knit"][Math.floor(Math.random()*4)];
- $("fabric").value=state.fabric;
- document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s.dataset.color===state.color)));
- draw();
-});
-</script>
-</body>
-</html>
+button,input,textarea{font:inherit}.page{width:min(1080px,94%);margin:auto;padding:30px 0 60px}header{text-align:center;margin-bottom:24px}
+.eyebrow{letter-spacing:.25em;text-transform:uppercase;font:11px Arial,sans-serif;color:var(--gold)}h1{font-size:clamp(38px,6vw,58px);font-weight:400;margin:10px 0;color:#876b57}
+.sub,.muted{font:13px/1.7 Arial,sans-serif;color:#927f83}.sub{max-width:650px;margin:auto}
+.privacy{margin:0 auto 22px;padding:14px 18px;max-width:850px;border:1px solid #dfcda9;border-radius:16px;background:#fffaf0;font:13px/1.6 Arial,sans-serif;color:#806c55}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}.panel{background:#ffffffdf;border:1px solid #c49b583d;border-radius:24px;padding:22px;box-shadow:0 12px 35px #80576112}
+h2{font-size:25px;font-weight:400;margin:0 0 7px;color:#876b57}.tabs,.actions{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
+button{cursor:pointer}.tab,.btn{border-radius:999px;padding:11px 17px}.tab{background:#fff6f7;border:1px solid #efdce1;color:#806579;font:12px Arial,sans-serif}.tab.active{background:#806579;color:#fff}
+.btn.primary{border:0;background:linear-gradient(110deg,#d7b56d,#d99eae);color:white;font:600 13px Arial,sans-serif}.btn.secondary{background:#fff;border:1px solid #e8d4d9;color:#806579;font:13px Arial,sans-serif}
+.btn:disabled{opacity:.5;cursor:not-allowed}.field{display:grid;gap:7px;margin:14px 0}.field label{font:11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9a8188}
+input[type=text],textarea{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;background:#fff;color:#705e60}textarea{min-height:190px;resize:vertical;line-height:1.7}
+.record{padding:17px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.status{min-height:20px;margin-top:10px;font:12px/1.5 Arial,sans-serif;color:#927f83}
+.entries{display:grid;gap:10px;margin-top:14px}.entry{padding:14px;border:1px solid #efdee2;border-radius:16px;background:#fff}.entry h3{margin:0 0 5px;font-size:17px;font-weight:400;color:#806579}.entry small{font:11px Arial,sans-serif;color:#a18d91}.entry p{font:13px/1.5 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.entry-actions{display:flex;gap:7px;margin-top:10px}.entry-actions button{border:1px solid #ead8dc;background:#fff8f8;color:#806579;border-radius:99px;padding:7px 11px;font:11px Arial,sans-serif}
+.media{width:100%;max-height:300px;margin-top:10px;border-radius:12px;background:#f5edf0}.empty{padding:24px;text-align:center;border:1px dashed #e6cfd5;border-radius:16px;color:#a18d91;font:13px/1.6 Arial,sans-serif}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:17px}}
+</style></head><body><main class="page">
+<header><div class="eyebrow">Luxe Lens · A quiet space for you</div><h1>My Journal ♡</h1><p class="sub">A private place to write, speak, record, and keep the moments that matter to you.</p></header>
+<div class="privacy"><strong>♡ Your journal is yours.</strong> This first version saves entries privately in this browser on this device. They are not sent to your AI companion or shared with anyone. Clearing browser data may erase locally saved entries.</div>
+<div class="layout"><section class="panel"><h2>Create an entry</h2><p class="muted">Choose how you want to capture today. The microphone or camera is only requested when you press Start recording.</p>
+<div class="tabs"><button class="tab active" data-mode="written">✎ Written</button><button class="tab" data-mode="audio">♫ Audio diary</button><button class="tab" data-mode="video">▣ Video diary</button></div>
+<div id="writtenPanel"><div class="field"><label for="writtenTitle">Entry title</label><input id="writtenTitle" type="text" maxlength="100" placeholder="A little note to myself..."></div><div class="field"><label for="writtenBody">Your thoughts</label><textarea id="writtenBody" placeholder="What's on your mind today? This space is just for you."></textarea></div><button class="btn primary" id="saveWritten">Save journal entry</button></div>
+<div id="recordPanel" hidden><div class="field"><label for="recordTitle">Entry title</label><input id="recordTitle" type="text" maxlength="100" placeholder="Today's voice note..."></div><div class="record"><p class="muted" id="recordHint"></p><video id="livePreview" class="media" autoplay muted playsinline hidden></video><div id="recordState" class="status">Ready when you are.</div><div class="actions"><button class="btn primary" id="startRecord">Start recording</button><button class="btn secondary" id="stopRecord" disabled>Stop recording</button></div><div id="recordPreview"></div><div class="actions"><button class="btn primary" id="saveRecording" disabled>Save recording</button><button class="btn secondary" id="discardRecording" disabled>Discard</button></div></div></div>
+<div class="status" id="editorStatus" role="status"></div></section>
+<section class="panel"><h2>Your saved entries</h2><p class="muted">Entries saved in this browser profile appear here.</p><div class="field"><label for="filterEntries">Show</label><select id="filterEntries" style="padding:11px;border:1px solid #ead8dc;border-radius:12px;background:white;color:#705e60"><option value="all">All entries</option><option value="written">Written</option><option value="audio">Audio diaries</option><option value="video">Video diaries</option></select></div><div id="entries" class="entries"><div class="empty">Your journal is waiting for its first entry. ♡</div></div></section></div>
+<div class="actions" style="justify-content:center;margin-top:22px"><a class="btn secondary" href="./Luxe-Lens-Redesigned.html" style="text-decoration:none">← Back to Luxe Lens</a></div>
+</main>
+<script>
+const DB='luxe-private-journal-v1',TABLE='entries';let db,mode='written',recorder,stream,chunks=[],pendingBlob=null,pendingUrl=null,pendingType='';
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(TABLE))r.result.createObjectStore(TABLE,{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function transact(kind,fn){return new Promise((resolve,reject)=>{const tx=db.transaction(TABLE,kind),req=fn(tx.objectStore(TABLE));tx.oncomplete=()=>resolve(req&&req.result);tx.onerror=()=>reject(tx.error);});}
+async function all(){return (await transact('readonly',s=>s.getAll())).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));}
+async function save(e){await transact('readwrite',s=>s.put(e));await render();}
+async function render(){const root=$('entries'),filter=$('filterEntries').value,items=(await all()).filter(e=>filter==='all'||e.type===filter);root.replaceChildren();if(!items.length){root.innerHTML='<div class="empty">No entries here yet. Your moments will appear here when you save them. ♡</div>';return;}items.forEach(e=>{const card=document.createElement('article');card.className='entry';const h=document.createElement('h3');h.textContent=e.title||'Untitled entry';const meta=document.createElement('small');meta.textContent=(e.type==='written'?'Written':e.type==='audio'?'Audio diary':'Video diary')+' · '+new Date(e.createdAt).toLocaleString();card.append(h,meta);if(e.type==='written'){const p=document.createElement('p');p.textContent=e.body;card.append(p);}else if(e.blob){const media=document.createElement(e.type==='video'?'video':'audio');media.className='media';media.controls=true;media.src=URL.createObjectURL(e.blob);card.append(media);}const actions=document.createElement('div');actions.className='entry-actions';const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=async()=>{const v=prompt('Rename this entry:',e.title||'');if(v===null)return;e.title=v.trim()||'Untitled entry';await save(e);};const del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{if(confirm('Delete this entry from this browser?')){await transact('readwrite',s=>s.delete(e.id));await render();}};actions.append(rename,del);card.append(actions);root.append(card);});}
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('writtenPanel').hidden=m!=='written';$('recordPanel').hidden=m==='written';$('recordHint').textContent=m==='audio'?'Audio only: your microphone will be requested when recording starts.':'Video: your camera and microphone will be requested when recording starts.';$('editorStatus').textContent='';}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('saveWritten').onclick=async()=>{const body=$('writtenBody').value.trim();if(!body){$('editorStatus').textContent='Write a little something before saving.';return;}await save({id:crypto.randomUUID(),type:'written',title:$('writtenTitle').value.trim()||'Untitled entry',body,createdAt:new Date().toISOString()});$('writtenTitle').value='';$('writtenBody').value='';$('editorStatus').textContent='Saved privately in this browser.';};
+async function stopTracks(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+$('startRecord').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Recording is not supported in this browser. Try a recent Chrome, Safari, or Edge.');stream=await navigator.mediaDevices.getUserMedia(mode==='video'?{audio:true,video:true}:{audio:true});if(mode==='video'){$('livePreview').srcObject=stream;$('livePreview').hidden=false;}chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{pendingType=mode;pendingBlob=new Blob(chunks,{type:recorder.mimeType||'application/octet-stream'});if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl=URL.createObjectURL(pendingBlob);const el=document.createElement(mode==='video'?'video':'audio');el.className='media';el.controls=true;el.src=pendingUrl;$('recordPreview').replaceChildren(el);$('saveRecording').disabled=false;$('discardRecording').disabled=false;$('recordState').textContent='Recording ready. Preview it before saving.';$('livePreview').hidden=true;$('livePreview').srcObject=null;stopTracks();};recorder.start();$('recordState').textContent='Recording… Press Stop when finished.';$('startRecord').disabled=true;$('stopRecord').disabled=false;}catch(e){$('recordState').textContent=e.message;await stopTracks();}};
+$('stopRecord').onclick=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();$('startRecord').disabled=false;$('stopRecord').disabled=true;};
+function discard(){pendingBlob=null;if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl=null;$('recordPreview').replaceChildren();$('saveRecording').disabled=true;$('discardRecording').disabled=true;}
+$('discardRecording').onclick=discard;
+$('saveRecording').onclick=async()=>{if(!pendingBlob)return;await save({id:crypto.randomUUID(),type:pendingType,title:$('recordTitle').value.trim()||'Untitled '+pendingType+' diary',blob:pendingBlob,createdAt:new Date().toISOString()});$('recordTitle').value='';discard();$('editorStatus').textContent='Recording saved privately in this browser.';};
+$('filterEntries').onchange=render;window.addEventListener('beforeunload',()=>{stopTracks();if(pendingUrl)URL.revokeObjectURL(pendingUrl);});
+(async()=>{try{db=await openDB();await render();}catch(e){$('entries').textContent='Private journal storage could not be opened in this browser.';$('editorStatus').textContent=e.message;}})();
+</script></body></html>
