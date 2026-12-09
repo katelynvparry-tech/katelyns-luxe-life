@@ -111,4 +111,6 @@ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition
 if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang=navigator.language||"en-US";recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{$("voiceStatus").textContent="Listening…";setCharacterActivity("listening")};recognition.onresult=e=>{$("message").value=e.results[0][0].transcript;$("voiceStatus").textContent="Got it. Press Send when you're ready.";setCharacterActivity("idle")};recognition.onerror=e=>{$("voiceStatus").textContent="Microphone: "+e.error;setCharacterActivity("idle")};$("mic").addEventListener("click",()=>{try{recognition.start()}catch{$("voiceStatus").textContent="Microphone is already listening."}})}else{$("mic").disabled=true;$("voiceStatus").textContent="Speech recognition isn't available in this browser. You can still type and hear replies."}
 renderProfile();paintHistory();ensureSession().then(session=>{$("connectionStatus").textContent=session?"Your companion is ready. Send a message to test the Gemini connection; the local brain is always available.":"Local companion brain ready. You can chat without signing in.";});
 window.addEventListener("storage",e=>{if(e.key===COMPANION_KEY){renderProfile();$("connectionStatus").textContent=companion?"Your saved companion has been detected.":"No saved companion found in this browser."}});
-</script></body></html>
+</script>
+<script src="./luxe-biology-engine/companion-presence.js" defer></script>
+</body></html>
