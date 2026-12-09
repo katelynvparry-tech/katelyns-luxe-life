@@ -125,8 +125,24 @@
     @media(max-width:520px){body{padding:18px 13px 34px}.site-top{flex-direction:row;align-items:center;margin-bottom:24px}.site-top a{font-size:11px;padding:9px 11px}.mood-heading{margin-bottom:20px}.mood-title{font-size:40px}.mood-card,.mood-history-card,.mood-extra-card{padding:20px 17px}.mood-choices{gap:8px}.mood-choice{min-height:90px}.mood-sliders{grid-template-columns:1fr;gap:10px;padding-top:28px}.mood-actions{flex-direction:column}.mood-actions>*{width:100%}.mood-history-head{align-items:flex-start}.mood-history-head h3{font-size:24px}.mood-chart{gap:6px;padding-left:0;padding-right:0}.chart-date{font-size:9px}.mood-day{min-height:45px}.recent-heading-row{align-items:flex-start;flex-direction:column;gap:2px}}
 
   </style>
+<style id="luxe-global-navigation">
+.luxe-global-nav{position:sticky;top:0;z-index:1000;padding:10px clamp(12px,3vw,28px);background:rgba(255,253,249,.94);backdrop-filter:blur(14px);border-bottom:1px solid #eadfd4;box-shadow:0 5px 20px rgba(91,70,53,.045)}
+.luxe-global-nav-inner{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.luxe-global-nav a{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:999px;border:1px solid #eee3d8;background:#faf7f3;color:#786b62;text-decoration:none;font:600 12px Arial,sans-serif;white-space:nowrap;transition:all .2s}
+.luxe-global-nav a:hover{background:#fff;border-color:#d9b9b5;color:#a66f78;transform:translateY(-1px)}
+.luxe-global-nav a[aria-current="page"]{background:linear-gradient(110deg,#c9a34a,#d98f9d);border-color:transparent;color:#fff}
+@media(max-width:600px){.luxe-global-nav{padding:8px}.luxe-global-nav-inner{gap:6px}.luxe-global-nav a{padding:8px 11px;font-size:11px}}
+</style>
 </head>
 <body>
+<nav class="luxe-global-nav" aria-label="Katelyn's Luxe Life navigation"><div class="luxe-global-nav-inner">
+<a href="Luxe-Lens-Redesigned.html">⌂ Home</a>
+<a href="luxe-lens-companion-chat.html">✧ My Companion</a>
+<a href="luxe-virtual-try-on.html" aria-current="page">♡ My Journal</a>
+<a href="mood-tracker-refined.html">☼ Mood Tracker</a>
+<a href="luxe-wellness-coach.html">❀ Wellness Coach</a>
+<a href="my-planner.html">▦ My Luxe Planner</a>
+</div></nav>
   <header class="site-top"><span>♡ Katelyn's Luxe Life</span><a href="Luxe-Lens-Redesigned.html">← Back to Luxe Lens</a></header>
         <section class="mood-page">
           <div class="mood-heading">
