@@ -756,6 +756,76 @@ function renderAlienSVG(alien, size=220) {
   const leaf=(d,c=main)=>'<path d="'+d+'" fill="'+c+'" stroke="'+dark+'" stroke-width="3" stroke-linejoin="round"/>';
   const bead=(x,y,r=10)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+id+'glass)" stroke="#fff" stroke-width="2"/>';
   const eyes=(x,y,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')"><ellipse cx="-10" cy="0" rx="3.5" ry="5" fill="#51445b"/><ellipse cx="10" cy="0" rx="3.5" ry="5" fill="#51445b"/><circle cx="-11" cy="-2" r="1.2" fill="#fff"/><circle cx="9" cy="-2" r="1.2" fill="#fff"/></g>';
+  // Dedicated anatomy for the 12 foundational organism groups.
+  if(["carnivorous-plants","sea-anemones","mushrooms","succulents","barnacles","sea-squirts","sponges","corals","oysters","mussels","giant-clams","sea-lilies"].includes(rawSpeciesId)){
+    const g='<defs><linearGradient id="'+id+'g" x2="1" y2="1"><stop stop-color="'+light+'"/><stop offset=".65" stop-color="'+main+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>';
+    const p=(d,fill="url(#"+id+"g)",stroke=dark,w=3)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    const line=(d,c=dark,w=4)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+    const eye='<g fill="#51445b"><ellipse cx="110" cy="133" rx="4" ry="6"/><ellipse cx="130" cy="133" rx="4" ry="6"/></g>';
+    let a="";
+    switch(rawSpeciesId){
+      case "carnivorous-plants":
+        a+=line("M120 185V130","#659b6d",8)+p("M120 138Q44 133 47 62Q101 57 120 123Q139 57 193 62Q196 133 120 138","#a9d88f","#648d63",4);
+        a+=p("M120 127Q81 92 83 50Q120 61 120 127Z","#c3e6a0","#648d63")+line("M56 72l8 13m8-18 7 15m52-10 8-15m8 20 8-13","#f7f1d8",3)+eye;
+        break;
+      case "sea-anemones":
+        for(let i=0;i<18;i++){let t=(-180+i*20)*Math.PI/180,x=120+Math.cos(t)*85,y=102+Math.sin(t)*76;a+=line("M120 135Q"+(120+Math.cos(t)*48)+" 90 "+x+" "+y,i%2?"#d58dbd":"#efb0cf",6);a+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#fff0f8"/>';}
+        a+=p("M91 181Q78 148 91 113Q101 91 120 91Q139 91 149 113Q162 148 149 181Q120 196 91 181Z")+eye;
+        break;
+      case "mushrooms":
+        a+=p("M109 115Q105 145 99 185Q120 198 141 185Q135 145 131 115Z","#f4e6ee","#9c7d9a",3);
+        a+=p("M38 113Q44 46 120 38Q196 46 202 113Q174 139 120 123Q66 139 38 113Z","#c9a9d8","#8d6f9b",4);
+        a+=line("M73 111Q120 130 167 111","#f7e8f7",5)+eye;
+        break;
+      case "succulents":
+        a+='<ellipse cx="120" cy="184" rx="85" ry="12" fill="#9abf8a" opacity=".45"/>';
+        for(let i=0;i<10;i++){let t=(-180+i*20)*Math.PI/180,x=120+Math.cos(t)*53,y=140+Math.sin(t)*42;a+=p("M120 171Q"+(x-22)+" "+(y+5)+" "+x+" "+(y-43)+"Q"+(x+24)+" "+(y+4)+" 120 171Z",i%2?"#b6dba0":"#d1e9b8","#729d78",3);}
+        a+=p("M91 165Q120 91 149 165Q120 192 91 165Z","#b4dba4","#729d78")+eye;
+        break;
+      case "barnacles":
+        a+=p("M58 180L54 110Q59 49 120 31Q181 49 186 110L182 180Q120 204 58 180Z","#c7a889","#795e4c",5);
+        a+=line("M120 35V183M60 91Q120 119 180 91M56 130Q120 158 184 130M63 164Q120 188 177 164","#896b55",7);
+        a+=p("M91 50Q120 13 149 50Q120 70 91 50Z","#f1ddc1","#896b55",3);
+        break;
+      case "sea-squirts":
+        a+=p("M72 179Q60 137 71 86Q78 52 120 58Q162 52 169 86Q180 137 168 179Q120 199 72 179Z","#c5b1e8","#806ca3",4);
+        a+=p("M76 81Q65 44 88 31Q111 42 104 76Z","#b9a2dc","#806ca3",3)+p("M136 76Q129 42 152 31Q175 44 164 81Z","#b9a2dc","#806ca3",3);
+        a+='<ellipse cx="87" cy="35" rx="12" ry="5" fill="#fff0ff" stroke="#806ca3" stroke-width="3"/><ellipse cx="153" cy="35" rx="12" ry="5" fill="#fff0ff" stroke="#806ca3" stroke-width="3"/>'+eye;
+        break;
+      case "sponges":
+        a+=p("M48 181Q39 137 58 112L55 76Q54 47 76 53Q96 54 91 91L106 108L105 53Q106 25 126 31Q146 37 137 71L139 105L158 63Q172 39 189 55Q205 72 185 98L174 128Q193 159 183 181Q120 201 48 181Z","#e8c58e","#b08358",4);
+        for(let i=0;i<18;i++){let x=64+(i%6)*22,y=91+Math.floor(i/6)*29;a+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#9b744e" opacity=".7"/>';}
+        break;
+      case "corals":
+        a+=line("M120 185V135M120 151L83 113L68 75M120 151L158 110L177 68M83 113L51 99M158 110L192 95M101 130L99 88M140 130L143 85","#d68cba",9);
+        for(let i=0;i<7;i++){let x=[68,51,177,192,99,143,120][i],y=[75,99,68,95,88,85,135][i];a+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#f2c4df" stroke="#bd78a8" stroke-width="3"/>';}
+        a+=eye;
+        break;
+      case "oysters":
+        a+=p("M30 139Q40 58 119 56Q199 51 210 139Q190 192 120 190Q49 192 30 139Z","#927c91","#594d64",5);
+        a+=p("M45 133Q57 78 120 75Q182 72 195 133Q177 174 120 174Q63 174 45 133Z","#f5e7d6","#c9b2a4",4);
+        a+=p("M82 150Q84 113 120 111Q156 113 158 150Q120 173 82 150Z","#edb6cf","#b58b9f",2)+eye;
+        break;
+      case "mussels":
+        a+=p("M120 27Q175 44 181 111Q179 172 120 196Q61 172 59 111Q65 44 120 27Z","#514d72","#302d50",5);
+        a+=line("M120 34Q145 100 120 190M75 74Q112 92 165 74M66 111Q120 136 174 111M78 151Q120 169 162 151","#9c8caf",4);
+        a+=line("M110 177Q79 196 66 211M120 181Q120 200 120 215M130 177Q161 196 174 211","#d4b8a0",3);
+        break;
+      case "giant-clams":
+        a+=p("M22 145Q25 65 120 47Q215 65 218 145L193 184Q120 205 47 184Z","#806d9c","#514766",5);
+        a+=p("M36 142Q45 82 120 68Q195 82 204 142Q181 180 120 184Q59 180 36 142Z","#8ed6d2","#4d9c9c",4);
+        for(let i=0;i<9;i++){let x=48+i*18;a+=line("M120 175Q"+x+" 130 "+x+" 79",i%2?"#f1b9dc":"#b6f0e3",5);}
+        a+=eye;
+        break;
+      case "sea-lilies":
+        a+=line("M120 190V145","#c7a878",7)+p("M94 150Q92 124 120 113Q148 124 146 150Q120 166 94 150Z","#f0d9b5","#b38b69",3);
+        for(let i=0;i<12;i++){let t=(-170+i*28)*Math.PI/180,x=120+Math.cos(t)*91,y=87+Math.sin(t)*56;a+=line("M120 126Q"+(120+Math.cos(t)*45)+" 69 "+x+" "+y,i%2?"#c5a7d9":"#83bdb1",4);for(let j=1;j<4;j++){let bx=120+(x-120)*j/4,by=126+(y-126)*j/4;a+=line("M"+bx+" "+by+"l-10 -10m10 10l10 -10",i%2?"#c5a7d9":"#83bdb1",2);}}
+        a+=eye;
+        break;
+    }
+    const artSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" width="'+size+'" height="'+size+'" role="img" aria-label="'+escapeHTML(alien.name||"Alien organism")+' — '+escapeHTML(rawSpeciesId.replace(/-/g," "))+'"><defs>'+g+'</defs><ellipse cx="120" cy="210" rx="58" ry="6" fill="'+dark+'" opacity=".12"/>'+a+'</svg>';
+    return artSvg;
+  }
   let art="";
   switch(speciesId){
     case "string-of-pearls":
