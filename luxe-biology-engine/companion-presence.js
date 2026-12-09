@@ -173,11 +173,17 @@
     if (document.getElementById("violet-companion-navigation")) return;
     const pageLinks = [
       ["⌂ Home", "Luxe-Lens-Redesigned.html", "Luxe-Lens-Redesigned.html"],
+      ["♡ Login", "Luxe-Lens-Redesigned.html#login", "login"],
+      ["♙ Profile", "Luxe-Lens-Redesigned.html#profile", "profile"],
       ["✧ My Companion", "luxe-lens-companion-chat.html", "luxe-lens-companion-chat.html"],
       ["♡ My Journal", "luxe-virtual-try-on.html", "luxe-virtual-try-on.html"],
       ["☼ Mood Tracker", "mood-tracker-refined.html", "mood-tracker-refined.html"],
       ["❀ Wellness Coach", "luxe-wellness-coach.html", "luxe-wellness-coach.html"],
-      ["▦ My Planner", "my-planner.html", "my-planner.html"]
+      ["▦ Calendar", "my-planner.html", "my-planner.html"],
+      ["☷ My Planner", "Luxe-Lens-Redesigned.html#planner", "planner"],
+      ["📚 Homework", "Luxe-Lens-Redesigned.html#homework", "homework"],
+      ["🛍 Shopping List", "Luxe-Lens-Redesigned.html#shopping", "shopping"],
+      ["✨ Glow-Up Goals", "Luxe-Lens-Redesigned.html#glowup", "glowup"]
     ];
     const nav = document.createElement("nav");
     nav.id = "violet-companion-navigation";
