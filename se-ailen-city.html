@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SE AILEN CITY | A Living World</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<style>
+:root{--ink:#35434a;--muted:#718087;--cream:#fbf8f0;--rose:#d99aaa;--gold:#c9a85c;--mint:#b9d6c5;--lav:#d9cce8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e8f1ed,#f8edf0 55%,#f8f1df);font-family:Georgia,serif;color:var(--ink);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(14px,4vw,42px);background:#fff9;border-bottom:1px solid #fff;backdrop-filter:blur(12px)}
+.brand{font-size:clamp(20px,3vw,30px);letter-spacing:.12em;color:#627c78}.brand small{display:block;font:11px Arial,sans-serif;letter-spacing:.2em;color:#9a8791;margin-top:4px}
+.resources{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.resource{background:#fff;border:1px solid #eadfda;border-radius:20px;padding:8px 12px;font:13px Arial,sans-serif;box-shadow:0 3px 12px #6c777511}
+main{max-width:1200px;margin:auto;padding:18px clamp(12px,3vw,30px) 32px}.intro{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:6px 0 14px}.intro h1{font-size:clamp(23px,3vw,34px);font-weight:normal;margin:0 0 5px}.intro p{font:14px Arial,sans-serif;color:var(--muted);margin:0;line-height:1.5}
+.pill{border:1px solid #d9c9b5;background:#fff9;border-radius:20px;padding:8px 13px;font:12px Arial,sans-serif;color:#7d6b58;white-space:nowrap}
+.game-shell{background:#fff9;border:1px solid #fff;border-radius:25px;padding:10px;box-shadow:0 18px 50px #687d7420}
+#game{width:100%;height:min(66vh,620px);min-height:390px;border-radius:18px;overflow:hidden;background:linear-gradient(#cce6e3,#e8e6dc)}
+#game canvas{display:block;width:100%!important;height:100%!important;object-fit:contain}
+.below{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.panel{background:#fff9;border:1px solid #fff;border-radius:18px;padding:16px;box-shadow:0 8px 24px #687d7410}.panel h2{font-size:19px;font-weight:normal;margin:0 0 8px}.panel p{font:13px/1.5 Arial,sans-serif;color:var(--muted);margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:22px;padding:10px 15px;background:#718f83;color:white;font:13px Arial,sans-serif;cursor:pointer;transition:.18s}button:hover{transform:translateY(-1px);filter:brightness(1.05)}button.secondary{background:#eadde2;color:#715d66}button:focus-visible{outline:3px solid #c9a85c;outline-offset:2px}
+#notice{font:13px Arial,sans-serif;color:#657b70;margin-top:10px;min-height:18px}.species{display:flex;gap:10px;align-items:center;margin-top:12px}.creature-icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#e5f0e8;font-size:25px}.species strong{display:block;font-size:15px;font-weight:normal}.species span{font:12px Arial,sans-serif;color:var(--muted)}
+footer{text-align:center;padding:0 12px 22px;color:#89938f;font:11px Arial,sans-serif}
+@media(max-width:720px){header{align-items:flex-start;flex-direction:column}.resources{justify-content:flex-start}.intro{align-items:flex-start;flex-direction:column}.below{grid-template-columns:1fr}#game{height:56vh;min-height:350px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SE AILEN CITY<small>A LIVING ALIEN ECOSYSTEM</small></div>
+  <div class="resources">
+    <div class="resource">✧ Bio-energy <b id="energy">120</b></div>
+    <div class="resource">✿ Nutrients <b id="nutrients">60</b></div>
+    <div class="resource">◈ Research <b id="research">0</b></div>
+  </div>
+</header>
+<main>
+  <section class="intro"><div><h1>Your first living island</h1><p>Discover, nurture, and build a home for biologically inspired alien life.</p></div><div class="pill">WORLD 01 · ORIGIN ISLAND</div></section>
+  <section class="game-shell"><div id="game" aria-label="Interactive floating island game"></div></section>
+  <section class="below">
+    <div class="panel">
+      <h2>Island activities</h2>
+      <p>Tap a habitat or your alien to interact. Collect the island's natural resources and use them to care for your first species.</p>
+      <div class="actions">
+        <button id="collect">Collect bio-energy</button>
+        <button id="feed" class="secondary">Nourish your alien · 10 nutrients</button>
+        <button id="research" class="secondary">Study species · 5 energy</button>
+      </div>
+      <div id="notice" role="status">Welcome to Origin Island. Your first resident is waiting to meet you.</div>
+    </div>
+    <div class="panel">
+      <h2>Species field notes</h2>
+      <div class="species"><div class="creature-icon">🪼</div><div><strong>Pelagia · Anemonekin</strong><span>Oceanic-inspired · Juvenile · Level <b id="level">1</b></span></div></div>
+      <p style="margin-top:10px">Design note: the first resident is inspired by sessile marine invertebrates. Its anatomy, feeding, attachment, and life stages will be developed from the biological reference.</p>
+    </div>
+  </section>
+</main>
+<footer>SE AILEN CITY · An original game world grounded in the biology of sessile eukaryotes</footer>
+<script>
+(() => {
+  const SAVE_KEY='seAilenCityPrototype';
+  const defaults={energy:120,nutrients:60,research:0,level:1,care:0};
+  let state={...defaults};
+  try{const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(saved)state={...state,...saved}}catch(e){}
+  const $=id=>document.getElementById(id);
+  function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){};updateUI()}
+  function updateUI(){$('energy').textContent=state.energy;$('nutrients').textContent=state.nutrients;$('research').textContent=state.research;$('level').textContent=state.level}
+  function say(message){$('notice').textContent=message}
+  const config={type:Phaser.AUTO,parent:'game',width:1000,height:620,backgroundColor:'#cfe7e4',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:{preload,create,update}};
+  let sceneRef,alien,habitat,particles,dragStart=null;
+  function preload(){}
+  function create(){
+    sceneRef=this;
+    const g=this.add.graphics();
+    // distant clouds and soft sky details
+    for(let i=0;i<9;i++){let x=80+i*115,y=70+(i%3)*35;g.fillStyle(0xffffff,.35);g.fillEllipse(x,y,95,24);g.fillEllipse(x+25,y-8,60,28)}
+    // island shadow and layered floating landmass
+    g.fillStyle(0x7b9b91,.22);g.fillEllipse(510,460,690,130);
+    g.fillStyle(0x9a806e);g.fillPoints([{x:170,y:315},{x:500,y:430},{x:835,y:315},{x:500,y:520}],true);
+    g.fillStyle(0x83a88f);g.fillPoints([{x:170,y:290},{x:500,y:405},{x:835,y:290},{x:500,y:405}],true);
+    g.fillStyle(0xb9d2a8);g.fillPoints([{x:170,y:280},{x:500,y:390},{x:835,y:280},{x:500,y:390}],true);
+    // island top surface
+    g.fillStyle(0xd8e4c4);g.fillPoints([{x:170,y:280},{x:500,y:165},{x:835,y:280},{x:500,y:395}],true);
+    // paths
+    g.lineStyle(25,0xe9dfc8,1);g.beginPath();g.moveTo(500,365);g.lineTo(500,300);g.lineTo(355,250);g.strokePath();
+    g.lineStyle(3,0xc9b99c,.8);g.beginPath();g.moveTo(500,365);g.lineTo(500,300);g.lineTo(355,250);g.strokePath();
+    // rocks and vegetation
+    for(let i=0;i<24;i++){const x=210+(i*79)%580,y=220+((i*47)%135);if((x-500)**2/105000+(y-280)**2/9500<1){g.fillStyle(i%2?0x8faf91:0xa9c59a,1);g.fillEllipse(x,y,12+(i%4)*3,7+(i%3)*2)}}
+    // small crystal trees
+    [[265,250],[735,260],[605,330],[390,330]].forEach(([x,y],i)=>drawPlant(this,x,y,i));
+    // central incubation / research structure
+    drawBuilding(this,500,270,'✧','INCUBATOR',0xe7d6e9);
+    // habitat
+    habitat=drawHabitat(this,650,300);
+    // resource garden
+    drawGarden(this,340,310);
+    // creature
+    alien=drawAlien(this,650,260);
+    alien.setInteractive(new Phaser.Geom.Circle(0,0,46),Phaser.Geom.Circle.Contains);
+    alien.on('pointerdown',()=>{say('Pelagia is curious! Visit the habitat to learn about its oceanic-inspired biology.');alien.setScale(1.12);this.time.delayedCall(220,()=>alien.setScale(1));});
+    habitat.container.setInteractive(new Phaser.Geom.Rectangle(-70,-45,140,90),Phaser.Geom.Rectangle.Contains);
+    habitat.container.on('pointerdown',()=>say('Tideglass Habitat · A calm, shallow-water environment for your anemone-inspired species.'));
+    // island label
+    this.add.text(500,115,'ORIGIN ISLAND',{fontFamily:'Georgia',fontSize:'23px',color:'#617c73',letterSpacing:5}).setOrigin(.5);
+    this.add.text(500,143,'A small beginning for a living world',{fontFamily:'Arial',fontSize:'13px',color:'#81948a'}).setOrigin(.5);
+    // controls hint
+    this.add.text(500,565,'DRAG TO EXPLORE  ·  SCROLL TO ZOOM  ·  TAP OBJECTS TO INTERACT',{fontFamily:'Arial',fontSize:'12px',color:'#637d76',letterSpacing:1}).setOrigin(.5);
+    // subtle floating motes
+    particles=this.add.particles(0,0,'').setDepth(10);
+    this.input.on('pointermove',p=>{if(p.isDown&&dragStart){const dx=p.x-dragStart.x,dy=p.y-dragStart.y;this.cameras.main.scrollX-=dx/this.cameras.main.zoom;this.cameras.main.scrollY-=dy/this.cameras.main.zoom;dragStart={x:p.x,y:p.y}}});
+    this.input.on('pointerdown',p=>{dragStart={x:p.x,y:p.y}});
+    this.input.on('pointerup',()=>{dragStart=null});
+    this.input.on('wheel',(p,objs,dx,dy)=>{const c=this.cameras.main;c.setZoom(Phaser.Math.Clamp(c.zoom-dy*.001,0.8,1.5))});
+    this.cameras.main.setBounds(0,0,1000,620);this.cameras.main.centerOn(500,310);
+  }
+  function update(){}
+  function drawPlant(s,x,y,i){const c=s.add.container(x,y);const col=[0x7cae91,0x91b9a0,0x8ba6a2,0xb2a77b][i];s.add.graphics().fillStyle(0x78927b).fillEllipse(0,17,32,9);const gg=s.add.graphics();gg.fillStyle(col,1);gg.fillPoints([{x:0,y:10},{x:-8,y:-8},{x:0,y:-30},{x:8,y:-8}],true);gg.fillStyle(0xd7e5c9,1);gg.fillCircle(0,-15,4);c.add(gg);return c}
+  function drawBuilding(s,x,y,icon,label,color){const c=s.add.container(x,y);const g=s.add.graphics();g.fillStyle(0x718b80,.22);g.fillEllipse(0,35,120,25);g.fillStyle(0xc6b6a6,1);g.fillPoints([{x:-55,y:-5},{x:0,y:-28},{x:55,y:-5},{x:0,y:18}],true);g.fillStyle(color,1);g.fillPoints([{x:-42,y:-9},{x:0,y:-31},{x:42,y:-9},{x:0,y:13}],true);g.fillStyle(0xf8f2e6,1);g.fillRoundedRect(-25,-40,50,38,8);g.lineStyle(3,0xc4a85f,1);g.strokeRoundedRect(-25,-40,50,38,8);c.add(g);c.add(s.add.text(0,-21,icon,{fontSize:'25px'}).setOrigin(.5));c.add(s.add.text(0,28,label,{fontFamily:'Arial',fontSize:'10px',color:'#61776d',fontStyle:'bold'}).setOrigin(.5));return c}
+  function drawHabitat(s,x,y){const c=s.add.container(x,y);const g=s.add.graphics();g.fillStyle(0x8db9b1,.35);g.fillEllipse(0,18,130,35);g.fillStyle(0x9ccbc5,1);g.fillEllipse(0,0,118,48);g.lineStyle(4,0xf4f1df,1);g.strokeEllipse(0,0,118,48);g.fillStyle(0xb4d8d1,.8);g.fillEllipse(0,-10,85,32);g.lineStyle(2,0x6eaaa2,.8);g.strokeEllipse(0,-10,85,32);c.add(g);c.add(s.add.text(0,38,'TIDEGLASS HABITAT',{fontFamily:'Arial',fontSize:'10px',color:'#607e78',fontStyle:'bold'}).setOrigin(.5));return{container:c}}
+  function drawGarden(s,x,y){const c=s.add.container(x,y);const g=s.add.graphics();g.fillStyle(0xa6c18f,1);g.fillEllipse(0,0,95,42);g.lineStyle(3,0xe8e4ce,1);g.strokeEllipse(0,0,95,42);for(let i=0;i<5;i++){g.fillStyle(0x7ea77c,1);g.fillEllipse(-30+i*15,-4+(i%2)*7,12,7);g.fillStyle(0xd8c58c,1);g.fillCircle(-30+i*15,-8+(i%2)*7,3)}c.add(g);c.add(s.add.text(0,28,'NUTRIENT GARDEN',{fontFamily:'Arial',fontSize:'10px',color:'#607e68',fontStyle:'bold'}).setOrigin(.5));return c}
+  function drawAlien(s,x,y){const c=s.add.container(x,y);const g=s.add.graphics();g.fillStyle(0x547e80,.18);g.fillEllipse(0,35,72,16);g.fillStyle(0x79b8b2,1);g.fillEllipse(0,8,44,42);g.fillStyle(0x8bcac0,1);g.fillEllipse(0,-8,35,38);g.fillStyle(0xb4ddd0,1);g.fillEllipse(-9,-14,10,15);g.fillEllipse(9,-14,10,15);g.fillStyle(0x365f63,1);g.fillCircle(-7,-6,3);g.fillCircle(7,-6,3);g.lineStyle(4,0x79b8b2,1);for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/5;g.beginPath();g.moveTo(Math.cos(a)*12,3+Math.sin(a)*12);g.lineTo(Math.cos(a)*28,3+Math.sin(a)*29);g.strokePath();g.fillStyle(0x9ad2c4,1);g.fillCircle(Math.cos(a)*29,3+Math.sin(a)*29,5)}c.add(g);c.add(s.add.text(0,49,'PELAGIA',{fontFamily:'Arial',fontSize:'11px',color:'#547c77',fontStyle:'bold'}).setOrigin(.5));s.tweens.add({targets:c,y:y-5,duration:1500,ease:'Sine.inOut',yoyo:true,repeat:-1});return c}
+  const game=new Phaser.Game(config);
+  $('collect').addEventListener('click',()=>{state.energy+=15;save();say('You gathered 15 bio-energy from the island.');});
+  $('feed').addEventListener('click',()=>{if(state.nutrients<10){say('Not enough nutrients yet. Collect or grow more resources first.');return}state.nutrients-=10;state.care++;if(state.care%3===0){state.level++;say('Pelagia has grown! Its level is now '+state.level+'.')}else say('Pelagia has been nourished. Care progress: '+state.care+'/3.');save();});
+  $('research').addEventListener('click',()=>{if(state.energy<5){say('You need at least 5 bio-energy to research.');return}state.energy-=5;state.research+=1;save();say('Research note added to your field journal.');});
+  updateUI();
+})();
+</script>
+</body>
+</html>
