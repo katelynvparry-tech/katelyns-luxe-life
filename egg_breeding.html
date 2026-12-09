@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Nursery | Luxe Life</title>
+<style>
+:root {
+  --gold:#d4af37;
+  --pink:#e8a0b0;
+  --cream:#fffaf5;
+  --purple:#9b83bd;
+  --ink:#51445b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  min-height:100vh;
+  font-family:Georgia,serif;
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 15% 10%,#f7dce8 0%,transparent 35%),
+    radial-gradient(ellipse at 90% 80%,#dcd5f5 0%,transparent 40%),
+    linear-gradient(135deg,#fffaf5,#f7edf5,#eee9fa);
+}
+header {
+  text-align:center;
+  padding:35px 18px 15px;
+}
+header .eyebrow {
+  letter-spacing:4px;
+  font:11px Arial,sans-serif;
+  color:#a68a42;
+}
+h1 {font-size:clamp(30px,5vw,46px);margin:12px 0 8px}
+header p {color:#897b91;margin:0}
+.container {max-width:1100px;margin:auto;padding:20px}
+.panel {
+  background:#ffffffc9;
+  border:1px solid #ead8e6;
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 12px 35px #8f70921c;
+  margin-bottom:22px;
+}
+.section-title {text-align:center;margin:0 0 20px;font-size:23px}
+.parents {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+.parent-card {
+  background:linear-gradient(145deg,#fff,#fff4f8);
+  border:1px solid #ead6e5;
+  border-radius:20px;
+  padding:20px;
+  text-align:center;
+}
+.parent-card h3 {margin:8px 0}
+.alien-art {
+  width:125px;height:125px;
+  margin:8px auto 15px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:70px;
+  background:radial-gradient(circle,#fff 15%,#f4dce9 65%,#e5c9e8);
+  box-shadow:inset 0 0 20px #fff,0 5px 20px #c9a9ca55;
+}
+select {
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #dfc8db;
+  background:#fff;
+  color:var(--ink);
+  font:15px Georgia;
+  margin:10px 0;
+}
+.trait-list {
+  display:flex;flex-wrap:wrap;
+  justify-content:center;gap:7px;
+  margin-top:12px;
+}
+.trait {
+  background:#f6e8f1;
+  border:1px solid #ecd4e4;
+  border-radius:20px;
+  padding:6px 10px;
+  font:12px Arial,sans-serif;
+}
+.breed-area {text-align:center;padding:25px 10px}
+.breed-button {
+  border:0;
+  border-radius:30px;
+  padding:16px 38px;
+  color:white;
+  font:bold 16px Arial,sans-serif;
+  letter-spacing:1px;
+  cursor:pointer;
+  background:linear-gradient(110deg,#d4af37,#e8a0b0,#a88ac8);
+  box-shadow:0 8px 20px #b68ba655;
+  transition:.2s;
+}
+.breed-button:hover {transform:translateY(-3px);filter:brightness(1.05)}
+.breed-button:disabled {opacity:.45;cursor:not-allowed}
+.message {color:#987d91;font-size:14px;margin-top:12px}
+#babySection {display:none;text-align:center}
+.egg {
+  font-size:105px;
+  margin:12px auto;
+  animation:float 2.5s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-12px) rotate(3deg)}
+}
+.hatch {animation:hatch .7s ease}
+@keyframes hatch {
+  0%{transform:scale(.4) rotate(-20deg);opacity:.2}
+  70%{transform:scale(1.2) rotate(8deg)}
+  100%{transform:scale(1);opacity:1}
+}
+.baby-art {
+  width:180px;height:180px;
+  border-radius:50%;
+  margin:15px auto;
+  display:grid;place-items:center;
+  font-size:100px;
+  background:radial-gradient(circle,#fff 10%,#f8ddec 60%,#d9c9f0);
+  box-shadow:0 0 40px #d5a9db77,inset 0 0 20px white;
+}
+.baby-name {
+  font-size:27px;margin:10px 0 5px;
+}
+.muted {color:#988a9b;font:13px Arial,sans-serif}
+.baby-traits {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;text-align:left;margin-top:20px;
+}
+.baby-trait {
+  background:#fff;
+  border:1px solid #ead9e9;
+  padding:15px;
+  border-radius:15px;
+}
+.baby-trait strong {display:block;margin-bottom:5px}
+.origin {font:11px Arial,sans-serif;color:#a187a0}
+.mutation {
+  background:#f4e8ff;
+  border:1px solid #d8c2ee;
+  padding:12px;border-radius:14px;
+  margin:15px auto;max-width:500px;
+}
+.collection {
+  display:flex;flex-wrap:wrap;gap:10px;
+  justify-content:center;
+}
+.collection-item {
+  background:#fff;
+  padding:10px 14px;
+  border:1px solid #ead9e9;
+  border-radius:14px;
+  font:13px Arial,sans-serif;
+}
+@media(max-width:650px) {
+  .parents {grid-template-columns:1fr}
+  .panel {padding:16px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="eyebrow">THE SECRET LANGUAGE OF LIVING STATUES</div>
+  <h1>♡ Alien Nursery ♡</h1>
+  <p>Two lives. One new beginning. Endless possibilities.</p>
+</header>
+
+<main class="container">
+
+  <section class="panel">
+    <h2 class="section-title">Choose Your Parent Aliens</h2>
+
+    <div class="parents">
+      <div class="parent-card">
+        <div class="muted">FIRST PARENT</div>
+        <div class="alien-art" id="artA">🪼</div>
+        <h3 id="nameA">Luna</h3>
+        <select id="parentA" aria-label="Choose first parent"></select>
+        <div class="muted">Genetic traits</div>
+        <div class="trait-list" id="traitsA"></div>
+      </div>
+
+      <div class="parent-card">
+        <div class="muted">SECOND PARENT</div>
+        <div class="alien-art" id="artB">🍄</div>
+        <h3 id="nameB">Nova</h3>
+        <select id="parentB" aria-label="Choose second parent"></select>
+        <div class="muted">Genetic traits</div>
+        <div class="trait-list" id="traitsB"></div>
+      </div>
+    </div>
+
+    <div class="breed-area">
+      <button class="breed-button" id="breedButton" onclick="breed()">✧ BREED ALIENS ✧</button>
+      <div class="message" id="breedMessage">Select two different parents to begin.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="babySection">
+    <h2 class="section-title">A New Life Is Born!</h2>
+    <div class="egg" id="egg">🥚</div>
+    <div class="baby-art" id="babyArt">👾</div>
+    <div class="baby-name" id="babyName">Baby Alien</div>
+    <div class="muted" id="babyGeneration">Generation 2</div>
+    <p id="parentage" class="muted"></p>
+
+    <h3>Inherited Genetic Traits</h3>
+    <p class="muted">Discover what your baby received from each parent.</p>
+    <div class="baby-traits" id="babyTraits"></div>
+    <div id="mutationArea"></div>
+    <button class="breed-button" onclick="saveBaby()">♡ ADD TO COLLECTION ♡</button>
+    <div class="message" id="saveMessage"></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">Your Alien Collection</h2>
+    <div class="collection" id="collection">
+      <div class="collection-item">🪼 Luna · Generation 1</div>
+      <div class="collection-item">🍄 Nova · Generation 1</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ----------------------------------
+// 1. THE 15 TRAITS FROM OUR CATALOG
+// ----------------------------------
+
+const alienBreedingTraits = {
+  traits: [
+    {name:"Hydration Beads",category:"Climate",description:"Spherical water-storing leaves arranged along trailing vines."},
+    {name:"Subterranean Windows",category:"Climate",description:"Translucent leaf tips or windows that appear above the soil."},
+    {name:"Desiccation Shield",category:"Climate",description:"A compact protective shell that helps retain moisture."},
+    {name:"Abyssal Endurance",category:"Climate",description:"A pale body suited to cold, dim-water environments."},
+    {name:"Adhesive Capture",category:"Feeding",description:"Sticky tentacle-like stalks that capture food."},
+    {name:"Snap Trap",category:"Feeding",description:"Hinged lobes that close together like toothed jaws."},
+    {name:"Digestive Urn",category:"Feeding",description:"A hollow pitcher-shaped structure with a rim and lid."},
+    {name:"Filter Fans",category:"Feeding",description:"Feathery fans that sweep through water to collect food."},
+    {name:"Photosynthetic Symbiosis",category:"Feeding",description:"A green body with symbiotic algae living within its tissues."},
+    {name:"Stinging Crown",category:"Defense",description:"A crown of tentacles with stinging cells."},
+    {name:"Armored Shell",category:"Defense",description:"A hard outer shell or protective plates."},
+    {name:"Living Camouflage",category:"Defense",description:"Mottled coloring that blends with nearby surroundings."},
+    {name:"Regenerative Propagules",category:"Reproduction",description:"Detached, plump leaves that can produce new plantlets."},
+    {name:"Spore Veil",category:"Reproduction",description:"A delicate lace-like veil beneath a mushroom cap."},
+    {name:"Starburst Fruiting Body",category:"Reproduction",description:"A closed fruiting body that opens into a star-like form."}
+  ]
+};
+
+// ----------------------------------
+// 2. ALIEN COLLECTION
+// ----------------------------------
+
+let aliens = [
+  {
+    id:"luna",
+    name:"Luna",
+    emoji:"🪼",
+    generation:1,
+    traits:["Hydration Beads","Adhesive Capture","Stinging Crown"]
+  },
+  {
+    id:"nova",
+    name:"Nova",
+    emoji:"🍄",
+    generation:1,
+    traits:["Spore Veil","Living Camouflage","Photosynthetic Symbiosis"]
+  },
+  {
+    id:"pearl",
+    name:"Pearl",
+    emoji:"🐚",
+    generation:1,
+    traits:["Armored Shell","Filter Fans","Desiccation Shield"]
+  },
+  {
+    id:"sol",
+    name:"Sol",
+    emoji:"🌱",
+    generation:1,
+    traits:["Subterranean Windows","Regenerative Propagules","Snap Trap"]
+  }
+];
+
+let currentBaby = null;
+
+// ----------------------------------
+// 3. POPULATE PARENT SELECTORS
+// ----------------------------------
+
+function populateSelectors() {
+  const a = document.getElementById("parentA");
+  const b = document.getElementById("parentB");
+
+  a.innerHTML = "";
+  b.innerHTML = "";
+
+  aliens.forEach(alien => {
+    a.add(new Option(alien.name,alien.id));
+    b.add(new Option(alien.name,alien.id));
+  });
+
+  a.value = "luna";
+  b.value = "nova";
+
+  a.onchange = updateParents;
+  b.onchange = updateParents;
+
+  updateParents();
+}
+
+function getAlien(id) {
+  return aliens.find(alien => alien.id === id);
+}
+
+function updateParents() {
+  const a = getAlien(document.getElementById("parentA").value);
+  const b = getAlien(document.getElementById("parentB").value);
+
+  if (!a || !b) return;
+
+  document.getElementById("nameA").textContent = a.name;
+  document.getElementById("nameB").textContent = b.name;
+  document.getElementById("artA").textContent = a.emoji;
+  document.getElementById("artB").textContent = b.emoji;
+
+  document.getElementById("traitsA").innerHTML =
+    a.traits.map(t => `<span class="trait">${escapeHTML(t)}</span>`).join("");
+
+  document.getElementById("traitsB").innerHTML =
+    b.traits.map(t => `<span class="trait">${escapeHTML(t)}</span>`).join("");
+
+  const same = a.id === b.id;
+  document.getElementById("breedButton").disabled = same;
+  document.getElementById("breedMessage").textContent =
+    same ? "Choose two different aliens to breed." : "Your two parents are ready!";
+}
+
+// ----------------------------------
+// 4. BREEDING GENETICS
+// ----------------------------------
+
+function breedAliens(parentA,parentB,traitCatalog,options={}) {
+  const inheritanceChance = options.inheritanceChance ?? 0.5;
+  const mutationChance = options.mutationChance ?? 0.05;
+
+  const inherited = new Map();
+
+  function addTrait(name,parentName) {
+    const trait = traitCatalog.traits.find(t => t.name === name);
+    if (!trait) return;
+
+    if (!inherited.has(name)) {
+      inherited.set(name,{
+        ...trait,
+        inheritedFrom:[],
+        isMutation:false
+      });
+    }
+
+    const entry = inherited.get(name);
+    if (!entry.inheritedFrom.includes(parentName)) {
+      entry.inheritedFrom.push(parentName);
+    }
+  }
+
+  function inheritFrom(parent) {
+    const traits = parent.traits || [];
+    if (!traits.length) return;
+
+    // Guarantee at least one trait from each parent.
+    const guaranteed = traits[Math.floor(Math.random()*traits.length)];
+    addTrait(guaranteed,parent.name);
+
+    // Other traits have an independent inheritance chance.
+    traits.forEach(trait => {
+      if (trait !== guaranteed && Math.random() < inheritanceChance) {
+        addTrait(trait,parent.name);
+      }
+    });
+  }
+
+  inheritFrom(parentA);
+  inheritFrom(parentB);
+
+  // Mutation: a chance to gain a different catalog trait.
+  let mutation = null;
+
+  if (Math.random() < mutationChance) {
+    const available = traitCatalog.traits.filter(
+      t => !inherited.has(t.name)
+    );
+
+    if (available.length) {
+      mutation = available[Math.floor(Math.random()*available.length)];
+
+      inherited.set(mutation.name,{
+        ...mutation,
+        inheritedFrom:[],
+        isMutation:true
+      });
+    }
+  }
+
+  const traits = [...inherited.values()];
+
+  return {
+    id:"alien-"+Date.now()+"-"+Math.floor(Math.random()*10000),
+    name:"Baby Alien",
+    generation:Math.max(parentA.generation,parentB.generation)+1,
+    parents:[parentA.name,parentB.name],
+    traits,
+    mutation
+  };
+}
+
+// ----------------------------------
+// 5. BREED BUTTON
+// ----------------------------------
+
+function breed() {
+  const parentA = getAlien(document.getElementById("parentA").value);
+  const parentB = getAlien(document.getElementById("parentB").value);
+
+  if (!parentA || !parentB || parentA.id === parentB.id) return;
+
+  currentBaby = breedAliens(
+    parentA,
+    parentB,
+    alienBreedingTraits
+  );
+
+  const emojiOptions = ["👾","🪼","🍄","🪸","🐚","🌱","✨"];
+  const babyEmoji = emojiOptions[Math.floor(Math.random()*emojiOptions.length)];
+
+  document.getElementById("babySection").style.display = "block";
+  document.getElementById("babySection").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+  document.getElementById("egg").textContent = "🥚";
+  document.getElementById("babyArt").textContent = babyEmoji;
+  document.getElementById("babyArt").classList.remove("hatch");
+  document.getElementById("babyArt").style.display = "none";
+
+  document.getElementById("babyName").textContent = "A New Baby Alien!";
+  document.getElementById("babyGeneration").textContent =
+    "Generation " + currentBaby.generation;
+
+  document.getElementById("parentage").textContent =
+    parentA.name + " × " + parentB.name;
+
+  document.getElementById("babyTraits").innerHTML =
+    currentBaby.traits.map(trait => {
+      let origin = trait.isMutation
+        ? "✧ New mutation"
+        : "Inherited from " + trait.inheritedFrom.join(" & ");
+
+      return `
+        <div class="baby-trait">
+          <strong>${escapeHTML(trait.name)}</strong>
+          <div class="muted">${escapeHTML(trait.category)}</div>
+          <p>${escapeHTML(trait.description)}</p>
+          <div class="origin">${escapeHTML(origin)}</div>
+        </div>
+      `;
+    }).join("");
+
+  document.getElementById("mutationArea").innerHTML =
+    currentBaby.mutation
+    ? `<div class="mutation">✨ <strong>Mutation discovered!</strong><br>
+       Your baby developed ${escapeHTML(currentBaby.mutation.name)}!</div>`
+    : `<p class="muted">No new mutation this time. Every baby is unique!</p>`;
+
+  document.getElementById("saveMessage").textContent = "";
+
+  // Hatch animation
+  setTimeout(() => {
+    document.getElementById("egg").textContent = "🐣";
+    const art = document.getElementById("babyArt");
+    art.style.display = "grid";
+    art.classList.add("hatch");
+  },900);
+}
+
+// ----------------------------------
+// 6. SAVE BABY TO COLLECTION
+// ----------------------------------
+
+function saveBaby() {
+  if (!currentBaby) return;
+
+  const alreadySaved = aliens.some(a => a.id === currentBaby.id);
+  if (alreadySaved) return;
+
+  const parentA = getAlien(document.getElementById("parentA").value);
+  const parentB = getAlien(document.getElementById("parentB").value);
+
+  currentBaby.emoji = document.getElementById("babyArt").textContent;
+  currentBaby.name = "Baby " + (aliens.length);
+  currentBaby.traits = currentBaby.traits.map(t => t.name);
+
+  aliens.push(currentBaby);
+
+  document.getElementById("saveMessage").textContent =
+    currentBaby.name + " has joined your collection!";
+
+  renderCollection();
+  populateSelectors();
+
+  document.getElementById("parentA").value = parentA.id;
+  document.getElementById("parentB").value = parentB.id;
+  updateParents();
+}
+
+function renderCollection() {
+  document.getElementById("collection").innerHTML =
+    aliens.map(alien => `
+      <div class="collection-item">
+        ${escapeHTML(alien.emoji)} ${escapeHTML(alien.name)}
+        · Gen ${alien.generation}
+      </div>
+    `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+// Start nursery
+populateSelectors();
+renderCollection();
+</script>
+</body>
+</html>
+
