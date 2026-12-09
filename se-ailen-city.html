@@ -22,6 +22,7 @@ main{max-width:1200px;margin:auto;padding:14px 14px 110px}.topline{display:flex;
 .modal{display:none;position:fixed;z-index:10;inset:0;background:#244a3c88;align-items:flex-end;justify-content:center;padding:12px}.modal.open{display:flex}.sheet{width:min(760px,100%);max-height:83vh;overflow:auto;background:#fffdf2;border:4px solid white;border-radius:27px;padding:18px;box-shadow:0 15px 55px #244a3c55;animation:rise .2s ease}.sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-18px;background:#fffdf2;padding:4px 0 12px;z-index:2}.sheet h2{font:700 25px Fredoka;margin:0;color:#376b59}.close{background:#f9e2e5;color:#9b6572;border:0;border-radius:50%;width:37px;height:37px;font-size:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.card{background:#edf8ed;border:2px solid white;border-radius:18px;padding:13px;text-align:center;box-shadow:0 3px 12px #426b5012}.card .art{font-size:42px;height:55px}.card strong{display:block;font:700 15px Fredoka;color:#3b6a57}.card p{font-size:11px;min-height:28px;color:#799084;margin:4px 0 9px}.card button,.wide{width:100%}
 button{cursor:pointer;font-family:Nunito;font-weight:900;border:0;border-radius:13px;padding:10px 12px;background:#dff1e2;color:#376b59}button.primary{background:#72b98b;color:white}button.gold{background:#f0c768;color:#72551c}button.pink{background:#f5d6dc;color:#895c67}button:disabled{opacity:.45;cursor:default}
+.tutorial-shade{display:none;position:fixed;inset:0;z-index:30;background:#244a3c99;align-items:center;justify-content:center;padding:16px}.tutorial-shade.show{display:flex}.tutorial-box{width:min(460px,100%);background:#fffdf2;border:5px solid white;border-radius:27px;padding:22px;box-shadow:0 18px 60px #173e2d66;text-align:center}.tutorial-icon{font-size:56px}.tutorial-box h2{font:700 25px Fredoka;color:#376b59;margin:5px}.tutorial-box p{color:#718b7e;font-size:14px;line-height:1.55;min-height:66px}.tutorial-count{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#9aaf9e}.tutorial-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tutorial-actions button{min-width:100px}.helpbtn{border:2px solid white;background:#fff4d5;border-radius:50%;width:37px;height:37px;font-size:17px;margin-left:5px}
 .notice{padding:10px 13px;border-radius:13px;background:#fff3d5;font-size:12px;font-weight:800;margin:10px 0;color:#806b3e}
 .slot{border:2px dashed #b7d9bf;background:#f2faf1;border-radius:18px;padding:17px;text-align:center;margin-bottom:12px}.slot .art{font-size:54px}
 progress{width:100%;height:9px;accent-color:#76b98b}
@@ -30,7 +31,7 @@ progress{width:100%;height:9px;accent-color:#76b98b}
 </style>
 </head>
 <body>
-<header><div class="brand">🌿 SE <span>AILEN</span> CITY</div><div class="level">⭐ LEVEL <span id="level">1</span></div><div class="resources"><div class="res">🪙 <b id="coins">350</b></div><div class="res">🍎 <b id="food">60</b></div><div class="res">💎 <b id="gems">5</b></div></div></header>
+<header><div class="brand">🌿 SE <span>AILEN</span> CITY</div><div style="display:flex;align-items:center;gap:8px"><div class="level">⭐ LEVEL <span id="level">1</span></div><button class="helpbtn" id="helpButton" title="Tutorial">?</button></div><div class="resources"><div class="res">🪙 <b id="coins">350</b></div><div class="res">🍎 <b id="food">60</b></div><div class="res">💎 <b id="gems">5</b></div></div></header>
 <main>
  <div class="topline"><div class="island-name">Tideglass Island<small>YOUR FIRST FLOATING WORLD</small></div><div><div style="font-size:10px;font-weight:900;margin-bottom:4px">ISLAND XP <span id="xptext">0 / 100</span></div><div class="xp"><i id="xpbar"></i></div></div></div>
  <section id="world"><div id="game"></div><div class="tip">👆 Tap your creatures, habitats & buildings!</div><div class="quest"><strong>🌟 Island goal</strong><p id="questText">Feed Pelagia and collect your first habitat coins.</p></div></section>
@@ -43,6 +44,7 @@ progress{width:100%;height:9px;accent-color:#76b98b}
  <button class="navbtn" data-open="farm"><span class="ico">🌾</span>Food</button>
 </nav>
 <div class="modal" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Island</h2><button class="close" id="closeModal">×</button></div><div id="modalBody"></div></div></div>
+<div class="tutorial-shade" id="tutorial"><div class="tutorial-box"><div class="tutorial-count" id="tutorialCount">YOUR FIRST ADVENTURE · 1 OF 6</div><div class="tutorial-icon" id="tutorialIcon">🏝️</div><h2 id="tutorialTitle">Welcome to Tideglass Island!</h2><p id="tutorialText">This is your home base. Your creatures live here, and you will build habitats, hatch new species, grow food, and expand your world.</p><div class="tutorial-actions"><button class="pink" id="tutorialSkip">Skip</button><button class="primary" id="tutorialNext">Next →</button></div></div></div>
 <script>
 (()=> {
 const KEY="seAilenCityPrototype";
@@ -74,6 +76,22 @@ function feed(){if(s.nutrients<10){alert("You need more food. Plant a crop or vi
 $("closeModal").onclick=()=>open("island");$("modal").addEventListener("click",e=>{if(e.target===$("modal"))open("island")});
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>open(b.dataset.open));
 render();
+const tutorialSteps=[
+{icon:"🏝️",title:"Welcome to Tideglass Island!",text:"This is your home base! Tap the buildings and your creature on the island to interact. Your first resident is Pelagia."},
+{icon:"🪸",title:"Collect from your habitat",text:"Tap the Tidepool habitat on your island to collect coins and bio-energy. You need coins to buy eggs, food, and habitats."},
+{icon:"🛒",title:"Visit the Shop",text:"Use the Shop button at the bottom to buy species capsules. Each capsule contains a different living alien inspired by real sessile organisms."},
+{icon:"🥚",title:"Hatch a new creature",text:"Open the Hatchery, choose a capsule you own, and place it in the incubator. Wait for the timer, then tap HATCH CREATURE to welcome your new resident."},
+{icon:"🌾",title:"Grow food on your farm",text:"Open Food and plant a crop. When it is ready, harvest it to earn food and coins. Food is used to care for your creatures."},
+{icon:"💚",title:"Feed, level up & explore",text:"Open Creatures and feed your residents. Caring for them earns XP and helps you level up. Keep collecting, discovering, and expanding your floating world!"}
+];
+let tutorialIndex=0;
+function updateTutorial(){const t=tutorialSteps[tutorialIndex];$("tutorialCount").textContent="YOUR FIRST ADVENTURE · "+(tutorialIndex+1)+" OF "+tutorialSteps.length;$("tutorialIcon").textContent=t.icon;$("tutorialTitle").textContent=t.title;$("tutorialText").textContent=t.text;$("tutorialNext").textContent=tutorialIndex===tutorialSteps.length-1?"Let's play!":"Next →"}
+function showTutorial(){tutorialIndex=0;updateTutorial();$("tutorial").classList.add("show")}
+function closeTutorial(){$("tutorial").classList.remove("show");try{localStorage.setItem("seAilenTutorialSeen","yes")}catch(e){}}
+$("tutorialNext").onclick=()=>{if(tutorialIndex<tutorialSteps.length-1){tutorialIndex++;updateTutorial()}else closeTutorial()};
+$("tutorialSkip").onclick=closeTutorial;
+$("helpButton").onclick=showTutorial;
+try{if(!localStorage.getItem("seAilenTutorialSeen"))showTutorial()}catch(e){showTutorial()}
 if(!window.Phaser){$("game").innerHTML="<p style='padding:40px;text-align:center'>Game loading failed. Please refresh.</p>";return}
 class World extends Phaser.Scene{constructor(){super("World")}create(){
 this.cameras.main.setBackgroundColor("#aee1e5");
