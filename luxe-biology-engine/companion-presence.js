@@ -271,8 +271,20 @@
 
   // Render the existing saved creature with the same biology renderer used by Journal.
   import("./luxe-biology-engine/creature-generator.js").then(({deserializeCreature, renderCreature2D5D}) => {
+    const visual = renderCreature2D5D(deserializeCreature(companion), {animate:false});
     const target = document.getElementById("violetSharedVisual");
-    if (target) target.innerHTML = renderCreature2D5D(deserializeCreature(companion), {animate:false});
+    if (target) target.innerHTML = visual;
+    const wellnessTarget = document.getElementById("violetWellnessVisual");
+    if (wellnessTarget) {
+      wellnessTarget.innerHTML = visual;
+      wellnessTarget.style.maxWidth = "220px";
+      wellnessTarget.style.margin = "0 auto";
+      const svg = wellnessTarget.querySelector("svg");
+      if (svg) {
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", (companion.name || "Violet") + " character");
+      }
+    }
   }).catch(() => {});
   paintStats();
   window.addEventListener("storage", event => {
