@@ -167,4 +167,112 @@
       };
     });
   }
+
+  // Replace the ordinary site navigation with one companion-led navigation.
+  const installVioletNavigation = () => {
+    if (document.getElementById("violet-companion-navigation")) return;
+    const pageLinks = [
+      ["⌂ Home", "Luxe-Lens-Redesigned.html", "Luxe-Lens-Redesigned.html"],
+      ["✧ My Companion", "luxe-lens-companion-chat.html", "luxe-lens-companion-chat.html"],
+      ["♡ My Journal", "luxe-virtual-try-on.html", "luxe-virtual-try-on.html"],
+      ["☼ Mood Tracker", "mood-tracker-refined.html", "mood-tracker-refined.html"],
+      ["❀ Wellness Coach", "luxe-wellness-coach.html", "luxe-wellness-coach.html"],
+      ["▦ My Planner", "my-planner.html", "my-planner.html"]
+    ];
+    const nav = document.createElement("nav");
+    nav.id = "violet-companion-navigation";
+    nav.setAttribute("aria-label", name + "'s navigation");
+    nav.innerHTML = `
+      <div class="violet-nav-inner">
+        <a class="violet-nav-brand" href="Luxe-Lens-Redesigned.html" aria-label="Return to Luxe Life">
+          <span class="violet-nav-orb">✧</span>
+          <span><strong>${name}'s Luxe Life</strong><small>YOUR COMPANION, YOUR WORLD</small></span>
+        </a>
+        <div class="violet-nav-links" id="violetNavLinks"></div>
+        <div class="violet-nav-actions" id="violetNavActions" aria-label="${name}'s actions on this page"></div>
+      </div>`;
+    const style = document.createElement("style");
+    style.id = "violet-navigation-styles";
+    style.textContent = `
+      #violet-companion-navigation{position:relative;z-index:45;margin:0 auto 24px;padding:12px clamp(12px,3vw,30px);font-family:Arial,sans-serif}
+      #violet-companion-navigation .violet-nav-inner{max-width:1320px;margin:0 auto;padding:13px 16px;border:1px solid #d8d2df;border-radius:22px;background:linear-gradient(110deg,#f1f5ef 0%,#f3eef8 48%,#fff8ef 100%);box-shadow:0 8px 24px rgba(93,91,115,.08);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+      #violet-companion-navigation .violet-nav-brand{display:flex;align-items:center;gap:10px;color:#6f687e;text-decoration:none;white-space:nowrap;margin-right:auto}
+      #violet-companion-navigation .violet-nav-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0 15%,#c8d9d0 35%,#c9bddb 100%);color:#716b8c;font-size:21px;box-shadow:0 2px 10px #9e9ab433}
+      #violet-companion-navigation .violet-nav-brand strong{display:block;font:600 14px Georgia,serif}
+      #violet-companion-navigation .violet-nav-brand small{display:block;margin-top:3px;font-size:8px;letter-spacing:.15em;color:#91889a}
+      #violet-companion-navigation .violet-nav-links,#violet-companion-navigation .violet-nav-actions{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+      #violet-companion-navigation .violet-nav-links a,#violet-companion-navigation .violet-nav-actions button{border:1px solid #dcd6e2;border-radius:999px;background:#ffffffc9;color:#71677e;padding:9px 12px;font:600 11px Arial,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:all .2s}
+      #violet-companion-navigation .violet-nav-links a:hover,#violet-companion-navigation .violet-nav-actions button:hover{background:#fff;border-color:#b9a9c9;transform:translateY(-1px)}
+      #violet-companion-navigation .violet-nav-links a[aria-current="page"]{background:linear-gradient(110deg,#c9b4d8,#b8cec3);border-color:transparent;color:#514b62}
+      #violet-companion-navigation .violet-nav-actions{padding-left:10px;border-left:1px solid #ded7e3}
+      @media(max-width:850px){#violet-companion-navigation .violet-nav-inner{align-items:flex-start}#violet-companion-navigation .violet-nav-brand{width:100%}#violet-companion-navigation .violet-nav-actions{border-left:0;padding-left:0}}
+      @media(max-width:560px){#violet-companion-navigation .violet-nav-links,#violet-companion-navigation .violet-nav-actions{justify-content:flex-start;width:100%}#violet-companion-navigation .violet-nav-links a,#violet-companion-navigation .violet-nav-actions button{padding:8px 10px;font-size:10px}}
+    `;
+    document.head.appendChild(style);
+
+    // Remove the old six-link bar and the old main-app navigation wrapper.
+    document.querySelectorAll(".luxe-global-nav").forEach(el => el.remove());
+    const oldMainNav = document.getElementById("navigation");
+    if (oldMainNav) {
+      const wrapper = oldMainNav.closest(".sticky") || oldMainNav.parentElement?.parentElement;
+      (wrapper || oldMainNav).remove();
+    }
+
+    const currentPage = pageLinks.find(item => item[2] === page);
+    pageLinks.forEach(([label, href, key]) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = label;
+      if (currentPage && currentPage[2] === key) a.setAttribute("aria-current", "page");
+      nav.querySelector("#violetNavLinks").appendChild(a);
+    });
+
+    const actionRoot = nav.querySelector("#violetNavActions");
+    const action = (label, title, handler) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label; b.title = title; b.addEventListener("click", handler);
+      actionRoot.appendChild(b);
+    };
+    const scrollTo = selector => {
+      const target = document.querySelector(selector);
+      if (target) target.scrollIntoView({behavior:"smooth",block:"center"});
+      return target;
+    };
+    const openChat = () => { location.href = CHAT_URL; };
+
+    if (page === "luxe-virtual-try-on.html") {
+      action("✎ Write with " + name, "Go to the journal writing area", () => { scrollTo("#writtenBody"); document.getElementById("writtenBody")?.focus({preventScroll:true}); });
+      action("♫ Voice diary", "Open the audio diary controls", () => { scrollTo("#recordPanel"); document.querySelector('[data-mode="audio"]')?.click(); });
+      action("♡ Talk together", "Go to your voice conversation", () => scrollTo("#journalCompanionStage"));
+    } else if (page === "mood-tracker-refined.html") {
+      action("☼ Check in together", "Choose your current mood", () => scrollTo("#mood-buttons"));
+      action("♡ Violet's support", "See the response to your selected mood", () => scrollTo("#self-care-tip"));
+      action("✧ Talk together", "Open your companion conversation", openChat);
+    } else if (page === "luxe-wellness-coach.html") {
+      action("❀ Wellness goals", "Go to today's wellness goals", () => scrollTo(".goalCheck"));
+      action("💧 Hydration", "Go to your water tracker", () => scrollTo("#waterCount"));
+      action("♡ Talk together", "Open your companion conversation", openChat);
+    } else if (page === "my-planner.html") {
+      action("▦ Today's plan", "Go to your daily plan", () => scrollTo("#dailySections"));
+      action("✧ Organize with " + name, "Ask Violet to suggest an order for unfinished tasks", () => { const b=document.getElementById("violetOrganizeDay"); if(b){scrollTo("#dailySections");b.click();}else scrollTo("#dailySections"); });
+      action("＋ Add calendar event", "Open the existing calendar event form", () => document.getElementById("openEvent")?.click());
+    } else if (page === "luxe-lens-companion-chat.html") {
+      action("♡ Start chatting", "Focus the conversation box", () => { scrollTo("#message"); document.getElementById("message")?.focus({preventScroll:true}); });
+      action("✧ My identity", "Open your companion identity details", () => document.getElementById("openIdentity")?.click());
+    } else {
+      action("♡ Meet " + name, "Open your companion space", () => {
+        if (typeof window.showPage === "function") window.showPage("companion");
+        else openChat();
+      });
+      action("✧ Chat together", "Open your companion conversation", openChat);
+    }
+
+    // Put the companion navigation before the page content, below any page masthead.
+    const anchor = document.querySelector("header") || document.querySelector("main") || document.body.firstElementChild;
+    if (anchor && anchor.parentElement) anchor.insertAdjacentElement("beforebegin", nav);
+    else document.body.insertAdjacentElement("afterbegin", nav);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installVioletNavigation, {once:true});
+  else installVioletNavigation();
+
 })();
