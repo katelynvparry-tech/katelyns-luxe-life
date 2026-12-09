@@ -6,10 +6,10 @@
   const CARE_KEY = "luxe-violet-care-v1";
   const CHAT_URL = "luxe-lens-companion-chat.html";
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-  const companion = read(COMPANION_KEY, null);
-  if (!companion || companion.creatureVersion !== 1) return;
-
-  const name = companion.name || "Violet";
+  const savedCompanion = read(COMPANION_KEY, null);
+  const hasCompanion = !!(savedCompanion && savedCompanion.creatureVersion === 1);
+  const companion = hasCompanion ? savedCompanion : { id: "not-created-yet", name: "Your Companion", creatureVersion: 1 };
+  const name = companion.name || "Your Companion";
   const page = location.pathname.split("/").pop() || "index.html";
   let care = read(CARE_KEY, null);
   if (!care || care.companionId !== companion.id) {
@@ -229,7 +229,18 @@
       const a = document.createElement("a");
       a.href = href;
       a.textContent = label;
+      a.dataset.violetDestination = key;
       if (currentPage && currentPage[2] === key) a.setAttribute("aria-current", "page");
+      a.addEventListener("click", event => {
+        const destination = a.dataset.violetDestination;
+        if (["login","profile","planner","homework","shopping","glowup"].includes(destination) && typeof window.showPage === "function") {
+          event.preventDefault();
+          if (destination === "homework" || destination === "shopping" || destination === "glowup") window.showPlannerSection(destination);
+          else window.showPage(destination);
+          nav.querySelectorAll(".violet-nav-links a").forEach(link => link.removeAttribute("aria-current"));
+          a.setAttribute("aria-current","page");
+        }
+      });
       nav.querySelector("#violetNavLinks").appendChild(a);
     });
 
