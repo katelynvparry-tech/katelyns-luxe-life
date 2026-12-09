@@ -76,4 +76,6 @@ $('discardRecording').onclick=discard;
 $('saveRecording').onclick=async()=>{if(!pendingBlob)return;await save({id:crypto.randomUUID(),type:pendingType,title:$('recordTitle').value.trim()||'Untitled '+pendingType+' diary',blob:pendingBlob,createdAt:new Date().toISOString()});$('recordTitle').value='';discard();$('editorStatus').textContent='Recording saved privately in this browser.';};
 $('filterEntries').onchange=render;window.addEventListener('beforeunload',()=>{stopTracks();if(pendingUrl)URL.revokeObjectURL(pendingUrl);});
 (async()=>{try{db=await openDB();await render();}catch(e){$('entries').textContent='Private journal storage could not be opened in this browser.';$('editorStatus').textContent=e.message;}})();
-</script></body></html>
+</script>
+<script src="./luxe-biology-engine/companion-presence.js" defer></script>
+</body></html>
