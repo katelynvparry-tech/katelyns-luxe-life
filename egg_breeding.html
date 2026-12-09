@@ -372,8 +372,8 @@ select {
   </section>
 
   <section class="panel">
-    <h2 class="section-title">The 15 Foundational Alien Elements</h2>
-    <p class="gallery-intro">Each element has its own alien body plan, inspired by its biological adaptation.</p>
+    <h2 class="section-title">The 15 Foundational Alien Species</h2>
+    <p class="gallery-intro">Each alien species has recognizable organism-inspired anatomy. Biological elements are inherited adaptations layered onto its species body plan.</p>
     <div class="element-gallery" id="elementGallery"></div>
   </section>
 
@@ -482,12 +482,121 @@ const alienBreedingTraits = {
 };
 
 // ----------------------------------
+const alienSpecies = [
+  {
+    "id": "string-of-pearls",
+    "name": "String of Pearls",
+    "inspiration": "Curio rowleyanus",
+    "trait": "Hydration Beads",
+    "description": "Trailing stems lined with plump spherical water-storing beads."
+  },
+  {
+    "id": "baby-toes",
+    "name": "Baby Toes",
+    "inspiration": "Fenestraria rhopalophylla",
+    "trait": "Subterranean Windows",
+    "description": "Mostly buried body with upright fleshy fingers and translucent window tips."
+  },
+  {
+    "id": "little-brown-barnacle",
+    "name": "Little Brown Barnacle",
+    "inspiration": "Barnacle",
+    "trait": "Desiccation Shield",
+    "description": "Compact conical shell with overlapping plates and a closable opening."
+  },
+  {
+    "id": "baikal-hydra",
+    "name": "Baikal Hydra",
+    "inspiration": "Hydra",
+    "trait": "Abyssal Endurance",
+    "description": "Slender tubular polyp with a basal foot and fine tentacle crown."
+  },
+  {
+    "id": "sundew",
+    "name": "Sundew",
+    "inspiration": "Drosera",
+    "trait": "Adhesive Capture",
+    "description": "Low rosette with delicate stalks tipped by sparkling sticky droplets."
+  },
+  {
+    "id": "venus-flytrap",
+    "name": "Venus Flytrap",
+    "inspiration": "Dionaea muscipula",
+    "trait": "Snap Trap",
+    "description": "Paired hinged leaf traps with unmistakable tooth-like margins."
+  },
+  {
+    "id": "pitcher-plant",
+    "name": "Pitcher Plant",
+    "inspiration": "Nepenthes",
+    "trait": "Digestive Urn",
+    "description": "Hollow pitcher chambers with flared rims and little lids."
+  },
+  {
+    "id": "barnacle",
+    "name": "Barnacle",
+    "inspiration": "Barnacle",
+    "trait": "Filter Fans",
+    "description": "Plated shell that opens to reveal feathery jointed feeding fans."
+  },
+  {
+    "id": "green-hydra",
+    "name": "Green Hydra",
+    "inspiration": "Hydra viridissima",
+    "trait": "Photosynthetic Symbiosis",
+    "description": "Translucent green tubular hydra with a basal foot and tentacles."
+  },
+  {
+    "id": "sea-anemone",
+    "name": "Sea Anemone",
+    "inspiration": "Sea anemone",
+    "trait": "Stinging Crown",
+    "description": "Soft central column topped by a full crown of flowing tentacles."
+  },
+  {
+    "id": "armored-mollusk",
+    "name": "Armored Mollusk",
+    "inspiration": "Mollusks and barnacles",
+    "trait": "Armored Shell",
+    "description": "Soft mantle protected by a recognizable ridged, layered shell."
+  },
+  {
+    "id": "painted-anemone",
+    "name": "Painted Anemone",
+    "inspiration": "Painted anemone",
+    "trait": "Living Camouflage",
+    "description": "Soft anemone body and tentacles with mottled pebble-like markings."
+  },
+  {
+    "id": "plover-eggs-succulent",
+    "name": "Plover Eggs Succulent",
+    "inspiration": "Adromischus cooperi",
+    "trait": "Regenerative Propagules",
+    "description": "Plump spotted succulent leaves with detachable leaf-shaped plantlets."
+  },
+  {
+    "id": "veiled-lady",
+    "name": "Veiled Lady",
+    "inspiration": "Phallus indusiatus",
+    "trait": "Spore Veil",
+    "description": "Mushroom with a distinct cap, stem, and delicate hanging lace skirt."
+  },
+  {
+    "id": "devils-cigar",
+    "name": "Devil's Cigar",
+    "inspiration": "Chorioactis geaster",
+    "trait": "Starburst Fruiting Body",
+    "description": "Dark cigar-shaped fungal pod that splits into a many-pointed star."
+  }
+];
+
 // 2. ALIEN COLLECTION
 // ----------------------------------
 
 let aliens = [
   {
     id:"luna",
+    speciesId:"string-of-pearls",
     name:"Luna",
     emoji:"🪼",
     generation:1,
@@ -495,6 +604,7 @@ let aliens = [
   },
   {
     id:"nova",
+    speciesId:"veiled-lady",
     name:"Nova",
     emoji:"🍄",
     generation:1,
@@ -502,6 +612,7 @@ let aliens = [
   },
   {
     id:"pearl",
+    speciesId:"barnacle",
     name:"Pearl",
     emoji:"🐚",
     generation:1,
@@ -509,6 +620,7 @@ let aliens = [
   },
   {
     id:"sol",
+    speciesId:"baby-toes",
     name:"Sol",
     emoji:"🌱",
     generation:1,
@@ -638,7 +750,10 @@ function breedAliens(parentA,parentB,traitCatalog,options={}) {
 
   const traits = [...inherited.values()];
 
+  const speciesId = Math.random() < 0.5 ? (parentA.speciesId || "string-of-pearls") : (parentB.speciesId || "baby-toes");
+
   return {
+    speciesId,
     id:"alien-"+Date.now()+"-"+Math.floor(Math.random()*10000),
     name:"Baby Alien",
     generation:Math.max(parentA.generation,parentB.generation)+1,
@@ -730,6 +845,64 @@ function renderAlienSVG(alien, size=220) {
   if(has("Regenerative Propagules")) bodyPath='M77 144 Q59 118 79 91 Q91 71 120 79 Q149 71 161 91 Q181 118 163 144 Q120 167 77 144Z';
   if(has("Spore Veil")) bodyPath='M70 112 Q75 65 120 49 Q165 65 170 112 Q161 137 120 139 Q79 137 70 112Z';
   if(has("Starburst Fruiting Body")) bodyPath='M92 130 Q82 101 101 78 Q120 58 139 78 Q158 101 148 130 Q120 153 92 130Z';
+
+
+  // Species identity controls the recognizable organism-inspired body plan.
+  const speciesId=alien.speciesId || ({
+    "Hydration Beads":"string-of-pearls","Subterranean Windows":"baby-toes","Desiccation Shield":"little-brown-barnacle",
+    "Abyssal Endurance":"baikal-hydra","Adhesive Capture":"sundew","Snap Trap":"venus-flytrap","Digestive Urn":"pitcher-plant",
+    "Filter Fans":"barnacle","Photosynthetic Symbiosis":"green-hydra","Stinging Crown":"sea-anemone","Armored Shell":"armored-mollusk",
+    "Living Camouflage":"painted-anemone","Regenerative Propagules":"plover-eggs-succulent","Spore Veil":"veiled-lady","Starburst Fruiting Body":"devils-cigar"
+  })[names[0]] || "sea-anemone";
+  const speciesBodies={
+    "string-of-pearls":'M94 117 C91 94 103 77 120 77 C137 77 149 94 146 117 C143 137 132 148 120 148 C108 148 97 137 94 117Z',
+    "baby-toes":'M45 166 Q48 142 69 137 Q84 126 91 145 Q99 116 120 133 Q140 115 149 145 Q164 126 176 137 Q194 144 195 166 Q120 187 45 166Z',
+    "little-brown-barnacle":'M62 145 L57 105 Q60 61 120 43 Q180 61 183 105 L178 145 Q120 174 62 145Z',
+    "baikal-hydra":'M101 157 Q96 131 103 105 L108 72 Q120 59 132 72 L137 105 Q144 131 139 157 Q120 169 101 157Z',
+    "sundew":'M83 148 Q69 133 83 116 Q97 102 120 110 Q143 102 157 116 Q171 133 157 148 Q120 166 83 148Z',
+    "venus-flytrap":'M84 151 Q65 130 78 101 Q91 78 120 89 Q149 78 162 101 Q175 130 156 151 Q120 168 84 151Z',
+    "pitcher-plant":'M79 158 Q69 130 78 92 Q83 58 120 54 Q157 58 162 92 Q171 130 161 158 Q120 177 79 158Z',
+    "barnacle":'M61 146 L55 104 Q59 65 120 47 Q181 65 185 104 L179 146 Q120 174 61 146Z',
+    "green-hydra":'M101 157 Q96 131 103 105 L108 72 Q120 59 132 72 L137 105 Q144 131 139 157 Q120 169 101 157Z',
+    "sea-anemone":'M88 151 Q76 129 88 99 Q99 78 120 78 Q141 78 152 99 Q164 129 152 151 Q120 169 88 151Z',
+    "armored-mollusk":'M55 135 Q48 91 83 66 Q120 42 157 66 Q192 91 185 135 Q158 164 120 164 Q82 164 55 135Z',
+    "painted-anemone":'M87 151 Q72 129 86 99 Q100 75 120 79 Q140 75 154 99 Q168 129 153 151 Q120 169 87 151Z',
+    "plover-eggs-succulent":'M78 145 Q58 121 79 91 Q93 71 120 78 Q147 71 161 91 Q182 121 162 145 Q120 169 78 145Z',
+    "veiled-lady":'M82 111 Q77 74 120 51 Q163 74 158 111 Q147 128 120 128 Q93 128 82 111Z',
+    "devils-cigar":'M95 145 Q77 123 91 82 Q103 48 120 43 Q137 48 149 82 Q163 123 145 145 Q120 161 95 145Z'
+  };
+  bodyPath=speciesBodies[speciesId] || bodyPath;
+  // Species anatomy is always present; inherited elements add separate adaptations.
+  if(speciesId==="string-of-pearls"){
+    back.push(path('M120 132 C91 151 67 164 42 190 M120 132 C149 151 174 166 199 190 M120 133 Q120 168 120 201','none','#78b88c',5));
+    [[42,190,10],[69,174,12],[95,157,11],[120,201,10],[146,158,11],[173,175,12],[199,190,10]].forEach(([x,y,r])=>front.push(bead(x,y,r)));
+  }
+  if(speciesId==="baby-toes") front.push('<g fill="#d8fff0" fill-opacity=".92" stroke="#8dc9b8" stroke-width="3"><path d="M67 151 Q61 111 78 91 Q96 105 91 151Z"/><path d="M99 145 Q94 99 120 77 Q145 100 141 145Z"/><path d="M149 151 Q144 105 162 91 Q179 112 173 151Z"/></g><g fill="#fff" opacity=".8"><ellipse cx="79" cy="102" rx="8" ry="5"/><ellipse cx="120" cy="89" rx="11" ry="6"/><ellipse cx="161" cy="102" rx="8" ry="5"/></g>');
+  if(["little-brown-barnacle","barnacle","armored-mollusk"].includes(speciesId)){
+    front.push('<g fill="none" stroke="#a98770" stroke-width="5"><path d="M120 43 L120 157 M78 61 Q120 88 162 61 M63 91 Q120 119 177 91 M58 120 Q120 148 182 120"/></g>');
+    if(speciesId==="barnacle") front.push('<g fill="none" stroke="#c5a8d8" stroke-width="5" stroke-linecap="round"><path d="M120 53 Q91 26 82 9 M120 53 Q120 19 120 8 M120 53 Q149 26 158 9"/></g>');
+  }
+  if(["baikal-hydra","green-hydra"].includes(speciesId)){
+    for(let i=0;i<9;i++){const a=(-170+i*22.5)*Math.PI/180,x=120+Math.cos(a)*60,y=67+Math.sin(a)*39;back.push(path('M120 75 Q'+(120+Math.cos(a)*34)+' 35 '+x+' '+y,'none',speciesId==="green-hydra"?'#85c98e':'#a5d9e8',3));}
+    front.push('<ellipse cx="120" cy="155" rx="23" ry="7" fill="#a9d9d5" stroke="#f5ffff" stroke-width="2"/>');
+  }
+  if(speciesId==="sundew"){
+    for(let i=0;i<13;i++){const a=(-170+i*14)*Math.PI/180,x=120+Math.cos(a)*83,y=124+Math.sin(a)*61;back.push(path('M120 139 Q'+(120+Math.cos(a)*43)+' '+(120+Math.sin(a)*30)+' '+x+' '+y,'none','#77b88b',3));front.push('<circle cx="'+x+'" cy="'+y+'" r="6" fill="#ffb6d7" stroke="#fff" stroke-width="2"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="2" fill="#fff"/>');}
+  }
+  if(speciesId==="venus-flytrap"){
+    front.push('<g stroke="#668f68" stroke-width="4" fill="#a8d99c"><path d="M116 130 Q44 118 45 64 Q98 59 120 117 Q142 59 195 64 Q196 118 124 130Z"/></g>');
+    for(let i=0;i<7;i++){front.push(path('M'+(54+i*8)+' 70 l-3 -10','none','#f9f2d7',2));front.push(path('M'+(186-i*8)+' 70 l3 -10','none','#f9f2d7',2));}
+  }
+  if(speciesId==="pitcher-plant") front.push('<g><path d="M53 93 Q38 80 48 67 Q61 58 76 76 L78 151 Q64 165 53 151Z" fill="#d5b3e4" stroke="#9876ae" stroke-width="3"/><ellipse cx="62" cy="76" rx="17" ry="7" fill="#fff4ff" stroke="#9876ae" stroke-width="3"/><path d="M164 76 Q179 58 192 67 Q202 80 187 93 L187 151 Q176 165 162 151Z" fill="#d5b3e4" stroke="#9876ae" stroke-width="3"/><ellipse cx="178" cy="76" rx="17" ry="7" fill="#fff4ff" stroke="#9876ae" stroke-width="3"/></g>');
+  if(["sea-anemone","painted-anemone"].includes(speciesId)){
+    for(let i=0;i<18;i++){const a=(-180+i*20)*Math.PI/180,x=120+Math.cos(a)*88,y=103+Math.sin(a)*73;back.push(path('M120 111 Q'+(120+Math.cos(a)*50)+' '+(75+Math.sin(a)*30)+' '+x+' '+y,'none',i%2?'#d18ac6':'#f0a6c6',5));front.push('<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffe2f5" stroke="#fff" stroke-width="1.5"/>');}
+  }
+  if(speciesId==="plover-eggs-succulent") for(let i=0;i<7;i++){const x=38+i*24,y=161-(i%2)*18;front.push('<path d="M'+x+' '+y+' Q'+(x-17)+' '+(y-26)+' '+x+' '+(y-39)+' Q'+(x+17)+' '+(y-26)+' '+x+' '+y+'Z" fill="#a8d995" stroke="#6f9f70" stroke-width="2"/><circle cx="'+x+'" cy="'+(y-20)+'" r="3" fill="#e6c5a2"/>');}
+  if(speciesId==="veiled-lady"){
+    front.push('<path d="M120 115 Q93 125 66 205 Q120 184 174 205 Q147 125 120 115Z" fill="#fff9" stroke="#e7d9ed" stroke-width="2"/>');
+    for(let i=0;i<11;i++)front.push(path('M'+(75+i*9)+' 127 Q'+(68+i*10)+' 166 '+(65+i*11)+' 199','none','#d9c9e6',1.4));
+  }
+  if(speciesId==="devils-cigar") front.push('<path d="M120 18 L135 67 L180 39 L155 88 L207 91 L161 119 L189 169 L142 143 L120 205 L101 143 L51 169 L79 119 L33 91 L85 88 L60 39 L105 67Z" fill="#e7c1a2" fill-opacity=".78" stroke="#9e7668" stroke-width="3"/>');
 
   // Traits create anatomy, not floating badges.
   if(has("Hydration Beads")) {
@@ -875,12 +1048,13 @@ function renderCollection() {
 function renderElementGallery() {
   const gallery=document.getElementById("elementGallery");
   if(!gallery) return;
-  gallery.innerHTML=alienBreedingTraits.traits.map((trait,index)=>{
-    const specimen={id:"element-"+(index+1),name:trait.name,traits:[trait.name]};
+  gallery.innerHTML=alienSpecies.map((species,index)=>{
+    const specimen={id:"species-"+species.id,name:species.name,speciesId:species.id,traits:[]};
     return '<article class="element-card">'+renderAlienSVG(specimen,170)+
-      '<div class="element-category">'+escapeHTML(trait.category)+'</div>'+
-      '<h3>'+String(index+1).padStart(2,"0")+'. '+escapeHTML(trait.name)+'</h3>'+
-      '<p>'+escapeHTML(trait.visual_feature)+'</p></article>';
+      '<div class="element-category">SPECIES '+String(index+1).padStart(2,"0")+'</div>'+
+      '<h3>'+escapeHTML(species.name)+'</h3>'+
+      '<p><em>'+escapeHTML(species.inspiration)+'</em><br>'+escapeHTML(species.description)+'</p>'+
+      '<p class="muted">Associated element: '+escapeHTML(species.trait)+'</p></article>';
   }).join("");
 }
 
