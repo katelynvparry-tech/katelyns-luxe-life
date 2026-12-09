@@ -1,199 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SE AILEN CITY | Living Worlds</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SE AILEN CITY — Floating Worlds</title>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#fffaf1;--mint:#dceee2;--green:#648b73;--deep:#294d42;--gold:#d4ae65;--rose:#e9b8b9;--ink:#33483f}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f8f4e9,#e6f3e9,#f9e9e8);color:var(--ink);font-family:'DM Sans',sans-serif}
-header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font:700 26px 'Playfair Display',serif;color:var(--deep);letter-spacing:1px}.logo span{color:#bd9360}.subtitle{font-size:10px;letter-spacing:3px;color:#789184;margin-top:4px}
-header .season{background:#ffffffbd;border:1px solid white;padding:10px 15px;border-radius:30px;font-size:12px;color:#668373}
-main{max-width:1320px;margin:auto;padding:8px 20px 38px}.welcome{text-align:center;margin:12px 0 20px}.welcome h1{font:600 clamp(29px,5vw,43px) 'Playfair Display',serif;color:var(--deep);margin:0 0 6px}.welcome p{margin:0;color:#71877b;font-size:14px}
-.resources{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.resource{background:#ffffffd4;border:1px solid white;border-radius:16px;padding:12px;text-align:center;box-shadow:0 5px 18px #58796512}.resource .emoji{font-size:21px}.resource strong{display:block;font-size:21px;margin:3px 0;color:var(--deep)}.resource small{color:#819489;font-size:10px;letter-spacing:1px;text-transform:uppercase}
-.game-panel,.panel{background:#ffffffb8;border:1px solid white;border-radius:22px;padding:11px;box-shadow:0 10px 30px #557a6514}.game-top{display:flex;justify-content:space-between;align-items:center;padding:5px 8px 11px;gap:10px;flex-wrap:wrap}.game-top strong{font:600 20px 'Playfair Display',serif;color:var(--deep)}.game-top span{font-size:11px;color:#809487}#game{width:100%;min-height:340px;overflow:hidden;border-radius:16px;background:#dcefe7}#game canvas{display:block;max-width:100%;margin:auto}.game-caption{text-align:center;font-size:11px;color:#789184;padding:10px 4px 3px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:17px 0 12px}.tab{background:#ffffffbd;color:#547664;border:1px solid #fff;padding:10px 15px;border-radius:25px;font-size:12px}.tab.active{background:#648b73;color:white}
-.view{display:none}.view.active{display:block}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.panel{padding:19px}.panel h2{font:600 22px 'Playfair Display',serif;color:var(--deep);margin:0 0 7px}.panel p{color:#788b80;font-size:13px;line-height:1.55;margin:5px 0 12px}
-button{border:0;border-radius:12px;padding:11px 13px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;background:#e6f1e8;color:#426452;transition:.15s}button:hover{transform:translateY(-2px);filter:brightness(.98)}button.primary{background:linear-gradient(120deg,#678e78,#92b99b);color:white}button.gold{background:linear-gradient(120deg,#c59b59,#e0c58d);color:white}button.rose{background:#f5e2e1;color:#986d70}button:disabled{opacity:.48;cursor:not-allowed;transform:none}
-.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.creature-list,.habitat-list,.discovery-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
-.creature-card,.habitat-card,.discovery-card{background:#f0f7f0;border:1px solid #e5efe6;border-radius:16px;padding:13px;display:flex;gap:11px;align-items:center;min-width:0}
-.creature-icon,.habitat-icon,.discovery-icon{width:55px;height:55px;flex:0 0 55px;display:grid;place-items:center;background:white;border-radius:15px;font-size:30px}
-.creature-card strong,.habitat-card strong,.discovery-card strong{display:block;color:var(--deep);font-size:13px}.creature-card small,.habitat-card small,.discovery-card small{display:block;color:#819489;font-size:11px;margin-top:4px;line-height:1.4}
-.bar{height:7px;background:#dfe9e0;border-radius:20px;overflow:hidden;margin-top:7px}.bar div{height:100%;background:linear-gradient(90deg,#8ebca0,#d4ae65);width:0%}
-#message{min-height:22px;color:#658571;font-size:12px;margin-top:12px}.statline{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#71877b;padding:7px 0;border-bottom:1px solid #edf1e9}.statline strong{color:var(--deep)}
-.locked{opacity:.65}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f5e8d3;color:#927143;font-size:10px;margin-top:5px}
-.mission{background:#fbf5e8;border-radius:14px;padding:13px;margin-top:10px}.mission strong{font-size:13px;color:#6b6046}.mission p{margin:5px 0;font-size:12px}
-footer{text-align:center;padding:24px;color:#8ba094;font-size:11px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.resources{grid-template-columns:repeat(2,1fr)}#game{min-height:290px}.game-top strong{font-size:18px}}
+:root{--ink:#315348;--mint:#bfe6ce;--green:#6eb58a;--gold:#f4c96b;--pink:#f4b9c6;--cream:#fff9e9;--blue:#9edce5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#a9dfe2,#d5f0dd 55%,#f9edcf);color:var(--ink);font-family:Nunito,sans-serif;min-height:100vh}
+header{height:68px;padding:9px clamp(12px,4vw,44px);display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffffc9;box-shadow:0 4px 18px #456b5220;position:relative;z-index:3}
+.brand{font:700 25px Fredoka,sans-serif;letter-spacing:.5px;color:#376b59}.brand span{color:#df9eaa}.level{background:#fff1c9;border-radius:18px;padding:8px 13px;font-weight:900;font-size:12px}
+.resources{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.res{background:#fff;border:2px solid #ffffff;border-radius:22px;padding:6px 12px;box-shadow:0 3px 8px #52745b18;font-size:13px;font-weight:900;white-space:nowrap}.res b{margin-left:4px}
+main{max-width:1200px;margin:auto;padding:14px 14px 110px}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:3px 4px 10px}.island-name{font:700 23px Fredoka;color:#376b59}.island-name small{display:block;font:700 10px Nunito;letter-spacing:1.5px;color:#729887}
+.xp{height:9px;width:160px;background:#ffffffa8;border-radius:20px;overflow:hidden}.xp i{display:block;width:28%;height:100%;background:linear-gradient(90deg,#f1c66a,#f7df8b)}
+#world{height:min(64vh,590px);min-height:390px;border:5px solid #ffffffb8;border-radius:27px;overflow:hidden;box-shadow:0 12px 35px #47765b30;background:#b9e7e8;position:relative}
+#game,#game canvas{width:100%;height:100%;display:block}
+.tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#ffffffdb;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:900;white-space:nowrap;pointer-events:none}
+.quest{position:absolute;left:12px;bottom:12px;background:#fffdf0ed;border:2px solid white;border-radius:16px;padding:9px 12px;max-width:230px;box-shadow:0 4px 15px #456b5220}.quest strong{font:700 14px Fredoka}.quest p{font-size:11px;margin:3px 0 0;color:#718b7e}
+.bottom-nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffdf2f2;backdrop-filter:blur(12px);box-shadow:0 -5px 25px #476e5320;padding:9px max(12px,calc((100vw - 780px)/2)) calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;gap:6px}
+.navbtn{border:0;background:transparent;color:#6b8979;border-radius:15px;padding:7px 12px;font:800 11px Nunito;min-width:62px}.navbtn .ico{display:block;font-size:23px;margin-bottom:1px}.navbtn.active{background:#e2f4e6;color:#367459}
+.modal{display:none;position:fixed;z-index:10;inset:0;background:#244a3c88;align-items:flex-end;justify-content:center;padding:12px}.modal.open{display:flex}.sheet{width:min(760px,100%);max-height:83vh;overflow:auto;background:#fffdf2;border:4px solid white;border-radius:27px;padding:18px;box-shadow:0 15px 55px #244a3c55;animation:rise .2s ease}.sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-18px;background:#fffdf2;padding:4px 0 12px;z-index:2}.sheet h2{font:700 25px Fredoka;margin:0;color:#376b59}.close{background:#f9e2e5;color:#9b6572;border:0;border-radius:50%;width:37px;height:37px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.card{background:#edf8ed;border:2px solid white;border-radius:18px;padding:13px;text-align:center;box-shadow:0 3px 12px #426b5012}.card .art{font-size:42px;height:55px}.card strong{display:block;font:700 15px Fredoka;color:#3b6a57}.card p{font-size:11px;min-height:28px;color:#799084;margin:4px 0 9px}.card button,.wide{width:100%}
+button{cursor:pointer;font-family:Nunito;font-weight:900;border:0;border-radius:13px;padding:10px 12px;background:#dff1e2;color:#376b59}button.primary{background:#72b98b;color:white}button.gold{background:#f0c768;color:#72551c}button.pink{background:#f5d6dc;color:#895c67}button:disabled{opacity:.45;cursor:default}
+.notice{padding:10px 13px;border-radius:13px;background:#fff3d5;font-size:12px;font-weight:800;margin:10px 0;color:#806b3e}
+.slot{border:2px dashed #b7d9bf;background:#f2faf1;border-radius:18px;padding:17px;text-align:center;margin-bottom:12px}.slot .art{font-size:54px}
+progress{width:100%;height:9px;accent-color:#76b98b}
+@keyframes rise{from{transform:translateY(30px);opacity:.5}to{transform:translateY(0);opacity:1}}
+@media(max-width:600px){header{height:auto;min-height:65px;align-items:flex-start;flex-direction:column}.resources{justify-content:flex-start}.res{padding:5px 9px;font-size:12px}.brand{font-size:22px}main{padding:10px 9px 105px}#world{min-height:410px;height:57vh}.topline{margin:4px}.island-name{font-size:20px}.xp{width:100px}.navbtn{padding:6px 5px;min-width:0;flex:1}.navbtn .ico{font-size:21px}.navbtn{font-size:10px}}
 </style>
 </head>
 <body>
-<header><div><div class="logo">SE <span>AILEN</span> CITY</div><div class="subtitle">A LIVING WORLD · A BIOLOGICAL UNIVERSE</div></div><div class="season">🌱 FIRST EXPEDITION · ISLAND 01</div></header>
+<header><div class="brand">🌿 SE <span>AILEN</span> CITY</div><div class="level">⭐ LEVEL <span id="level">1</span></div><div class="resources"><div class="res">🪙 <b id="coins">350</b></div><div class="res">🍎 <b id="food">60</b></div><div class="res">💎 <b id="gems">5</b></div></div></header>
 <main>
-<section class="welcome"><h1>Build a world of living wonders</h1><p>Discover species. Create habitats. Grow your own floating-island sanctuary.</p></section>
-<section class="resources">
- <div class="resource"><div class="emoji">✨</div><strong id="energyCount">120</strong><small>Bio-energy</small></div>
- <div class="resource"><div class="emoji">🌿</div><strong id="nutrientCount">60</strong><small>Nutrients</small></div>
- <div class="resource"><div class="emoji">🔬</div><strong id="researchCount">0</strong><small>Research</small></div>
- <div class="resource"><div class="emoji">🥚</div><strong id="eggCount">0</strong><small>Eggs & capsules</small></div><div class="resource"><div class="emoji">🪙</div><strong id="coinCount">350</strong><small>Island coins</small></div>
-</section>
-<section class="game-panel">
- <div class="game-top"><strong id="islandTitle">Tideglass Isle</strong><span>Drag to explore · Select a building or creature</span></div>
- <div id="game"></div><div class="game-caption">Your island is a living sanctuary. Buildings and habitats will become more interactive as your collection grows.</div>
-</section>
-<nav class="tabs">
- <button class="tab active" data-view="islandView">🏝️ Island</button>
- <button class="tab" data-view="habitatsView">🪸 Habitats</button>
- <button class="tab" data-view="collectionView">📖 Collection</button>
- <button class="tab" data-view="hatcheryView">🥚 Hatchery</button>
- <button class="tab" data-view="shopView">🛍️ Game Store</button>
- <button class="tab" data-view="farmView">🌱 Farm</button>
-</nav>
-<section id="islandView" class="view active">
- <div class="layout">
-  <div class="panel"><h2>Welcome to Tideglass Isle</h2><p>Your first floating sanctuary is ready. Gather energy, grow nourishment, and care for the first organism in your collection.</p>
-   <div class="creature-card"><div class="creature-icon">🪼</div><div style="flex:1"><strong>Pelagia</strong><small>Starter companion · Anemone-inspired game species</small><div class="bar"><div id="growthBar"></div></div><small id="growthText">Level 1 · Care 0 / 3</small></div></div>
-   <div id="message">Your island is ready for its first adventure!</div>
-  </div>
-  <div class="panel"><h2>Island actions</h2><p>Collect from your habitat and complete small tasks to build your sanctuary.</p>
-   <div class="action-row"><button class="primary" id="collectButton">✨ Collect energy</button><button id="feedButton">🌿 Feed Pelagia</button><button class="gold" id="studyButton">🔬 Study species</button></div>
-   <div class="mission"><strong>FIRST ISLAND MISSION</strong><p id="missionText">Feed Pelagia 3 times and study your first species.</p><div class="bar"><div id="missionBar"></div></div><small id="missionProgress">0 / 4 actions completed</small></div>
-  </div>
- </div>
-</section>
-<section id="habitatsView" class="view">
- <div class="panel"><h2>Your habitats</h2><p>Habitats are homes for your collected species. Each habitat has a limited capacity. Future species will need suitable environments based on their real biology.</p><div class="habitat-list" id="habitatList"></div><div class="action-row"><button class="gold" id="unlockHabitatButton">🔓 Research a new habitat · 40 research</button></div></div>
-</section>
-<section id="collectionView" class="view">
- <div class="panel"><h2>Species collection</h2><p>Your field guide records the organisms you discover. Entries marked as future research are not yet playable species.</p><div class="creature-list" id="collectionList"></div></div>
-</section>
-<section id="hatcheryView" class="view">
- <div class="layout">
-  <div class="panel"><h2>🌸 The Hatchery</h2><p>Prepare a mystery egg for incubation. The first egg is a game discovery mechanic; species reproduction will be designed individually according to the biology of each organism.</p><div class="creature-card"><div class="creature-icon">🥚</div><div style="flex:1"><strong id="eggStatus">Incubator is empty</strong><small id="eggTimer">Research a mystery egg to begin.</small></div></div><div class="action-row"><select id="eggSelect" style="padding:10px;border:1px solid #dce9df;border-radius:10px;background:white;color:#426452;max-width:100%"><option value="">Choose a capsule in your inventory</option></select><button class="gold" id="startIncubationButton">🥚 Start incubation</button><button class="primary" id="hatchEggButton" disabled>✨ Hatch egg</button></div><small id="eggInventoryNote" style="display:block;color:#819489;margin-top:9px">Buy a species capsule in the Game Store to add it to your inventory.</small></div>
-  <div class="panel"><h2>Discovery notes</h2><div class="statline"><span>Eggs created</span><strong id="eggsCreated">0</strong></div><div class="statline"><span>Species discovered</span><strong id="speciesDiscovered">1</strong></div><div class="statline"><span>Open habitat spaces</span><strong id="openSpaces">3</strong></div><p>New discoveries will be added to your field guide as their biology and game design are developed.</p></div>
- </div>
-</section>
-<section id="shopView" class="view">
- <div class="panel"><h2>🛍️ The Island Market</h2><p>Spend island coins on the egg or biological starter capsule you want, plus nourishment for your residents. These are in-game purchases using earned coins—not real-money payments.</p>
-  <div class="statline"><span>Your available coins</span><strong id="shopCoins">350</strong></div>
-  <div class="creature-list">
-   <div class="discovery-card"><div class="discovery-icon">🪼</div><div style="flex:1"><strong>Anemonekin Egg Capsule</strong><small>Ocean-inspired starter lineage · 100 coins</small><button class="gold" data-buy="anemoneEgg" style="margin-top:8px">Buy capsule</button></div></div>
-   <div class="discovery-card"><div class="discovery-icon">🍄</div><div style="flex:1"><strong>Mycelium Spore Pod</strong><small>Fungal lineage discovery · 90 coins</small><button class="gold" data-buy="myceliumPod" style="margin-top:8px">Buy pod</button></div></div>
-   <div class="discovery-card"><div class="discovery-icon">🌱</div><div style="flex:1"><strong>Botanical Seed Capsule</strong><small>Plant-inspired lineage · 85 coins</small><button class="gold" data-buy="botanicalCapsule" style="margin-top:8px">Buy capsule</button></div></div>
-   <div class="discovery-card"><div class="discovery-icon">🐚</div><div style="flex:1"><strong>Clam Larva Capsule</strong><small>Giant-clam-inspired lineage · 120 coins</small><button class="gold" data-buy="clamCapsule" style="margin-top:8px">Buy capsule</button></div></div>
-   <div class="discovery-card"><div class="discovery-icon">🥬</div><div style="flex:1"><strong>Nutrient Food Pack</strong><small>+25 nourishment · 35 coins</small><button class="primary" data-buy="foodSmall" style="margin-top:8px">Buy food</button></div></div>
-   <div class="discovery-card"><div class="discovery-icon">🌟</div><div style="flex:1"><strong>Deluxe Food Crate</strong><small>+75 nourishment · 85 coins</small><button class="primary" data-buy="foodLarge" style="margin-top:8px">Buy food crate</button></div></div>
-  </div>
-  <div id="shopMessage" style="min-height:22px;color:#658571;font-size:12px;margin-top:12px">Choose what you'd like to bring home to your island.</div>
- </div>
-</section>
-<section id="farmView" class="view">
- <div class="layout">
-  <div class="panel"><h2>🌱 Nutrient garden</h2><p>Grow nourishment for your island residents. Plant a crop, wait for it to mature, then harvest the nutrients.</p><div class="creature-card"><div class="creature-icon" id="cropIcon">🌱</div><div style="flex:1"><strong id="cropStatus">Garden bed is ready</strong><small id="cropTimer">Plant a nutrient crop to begin.</small><div class="bar"><div id="cropBar"></div></div></div></div><div class="action-row"><button class="primary" id="plantButton">🌱 Plant crop · 5 energy</button><button class="gold" id="harvestButton" disabled>🧺 Harvest nutrients</button></div></div>
-  <div class="panel"><h2>Island expansion</h2><p>New islands will open more space for habitats, farms, and future species.</p><div class="statline"><span>Current islands</span><strong id="islandCount">1</strong></div><div class="statline"><span>Expansion research</span><strong id="expansionResearch">0 / 100</strong></div><div class="action-row"><button id="expandButton" class="rose">🏝️ Unlock next island · 100 research + 200 energy</button></div></div>
- </div>
-</section>
+ <div class="topline"><div class="island-name">Tideglass Island<small>YOUR FIRST FLOATING WORLD</small></div><div><div style="font-size:10px;font-weight:900;margin-bottom:4px">ISLAND XP <span id="xptext">0 / 100</span></div><div class="xp"><i id="xpbar"></i></div></div></div>
+ <section id="world"><div id="game"></div><div class="tip">👆 Tap your creatures, habitats & buildings!</div><div class="quest"><strong>🌟 Island goal</strong><p id="questText">Feed Pelagia and collect your first habitat coins.</p></div></section>
 </main>
-<footer>SE AILEN CITY · A WORLD OF LIVING DISCOVERIES</footer>
+<nav class="bottom-nav">
+ <button class="navbtn active" data-open="island"><span class="ico">🏝️</span>Island</button>
+ <button class="navbtn" data-open="shop"><span class="ico">🛒</span>Shop</button>
+ <button class="navbtn" data-open="hatchery"><span class="ico">🥚</span>Hatchery</button>
+ <button class="navbtn" data-open="collection"><span class="ico">🪼</span>Creatures</button>
+ <button class="navbtn" data-open="farm"><span class="ico">🌾</span>Food</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Island</h2><button class="close" id="closeModal">×</button></div><div id="modalBody"></div></div></div>
 <script>
-(() => {
- const KEY="seAilenCityPrototype";
- const defaults={energy:120,nutrients:60,research:0,coins:350,level:1,care:0,eggs:0,hatched:0,habitatUnlocked:false,islands:1,eggReadyAt:0,activeEgg:"",inventory:{anemoneEgg:0,myceliumPod:0,botanicalCapsule:0,clamCapsule:0},discovered:{},cropReadyAt:0,cropPlanted:false,missionDone:false};
- let state={...defaults};
- try{const old=JSON.parse(localStorage.getItem(KEY));if(old)state={...defaults,...old,inventory:{...defaults.inventory,...(old.inventory||{})},discovered:{...(old.discovered||{})}};}catch(e){}
- const $=id=>document.getElementById(id);
- const say=t=>{$("message").textContent=t;};
- const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();};
- const timerText=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s+"s";};
- function render(){
-  $("energyCount").textContent=state.energy;$("nutrientCount").textContent=state.nutrients;$("researchCount").textContent=state.research;$("eggCount").textContent=state.eggs+Object.values(state.inventory).reduce((a,b)=>a+b,0);$("coinCount").textContent=state.coins;$("shopCoins").textContent=state.coins;
-  const progress=state.care%3;$("growthBar").style.width=(progress/3*100)+"%";$("growthText").textContent="Level "+state.level+" · Care "+progress+" / 3";
-  const mission=Math.min(4,state.care+Math.min(1,state.research>0?1:0));$("missionBar").style.width=(mission/4*100)+"%";$("missionProgress").textContent=mission+" / 4 actions completed";
-  $("habitatList").innerHTML='<div class="habitat-card"><div class="habitat-icon">🪸</div><div><strong>Tideglass Habitat</strong><small>Ocean-inspired habitat · '+(1+(state.hatched||0))+'/3 residents</small><span class="pill">OPEN</span></div></div>'+
-   '<div class="habitat-card '+(!state.habitatUnlocked?'locked':'')+'"><div class="habitat-icon">🍄</div><div><strong>Mycelium Grove</strong><small>Fungal habitat · '+(state.habitatUnlocked?'Ready for discoveries':'Locked · Research needed')+'</small><span class="pill">'+(state.habitatUnlocked?'UNLOCKED':'LOCKED')+'</span></div></div>';
-  $("collectionList").innerHTML='<div class="creature-card"><div class="creature-icon">🪼</div><div><strong>Pelagia</strong><small>Anemone-inspired starter species · Level '+state.level+' · Collected</small></div></div>'+
-   '<div class="discovery-card locked"><div class="discovery-icon">🍄</div><div><strong>Mycelium Kin</strong><small>Future discovery · Biological profile pending</small><span class="pill">FIELD RESEARCH</span></div></div>'+
-   '<div class="discovery-card locked"><div class="discovery-icon">🌺</div><div><strong>Botanical Kin</strong><small>Future discovery · Biological profile pending</small><span class="pill">FIELD RESEARCH</span></div></div>'+
-   '<div class="discovery-card locked"><div class="discovery-icon">🐚</div><div><strong>Clam Kin</strong><small>Future discovery · Biological profile pending</small><span class="pill">FIELD RESEARCH</span></div></div>';
-  $("eggsCreated").textContent=state.eggs+state.hatched;$("speciesDiscovered").textContent=1+Object.keys(state.discovered).filter(k=>state.discovered[k]).length;$("openSpaces").textContent=state.habitatUnlocked?6:3;
-  $("islandCount").textContent=state.islands;$("expansionResearch").textContent=state.research+" / 100";
-  const eggActive=state.eggReadyAt>0;const eggLeft=state.eggReadyAt-Date.now();
-  const eggNames={anemoneEgg:"Anemonekin Egg Capsule",myceliumPod:"Mycelium Spore Pod",botanicalCapsule:"Botanical Seed Capsule",clamCapsule:"Clam Larva Capsule"};
-  $("eggSelect").innerHTML='<option value="">Choose a capsule in your inventory</option>'+Object.entries(eggNames).filter(([k])=>state.inventory[k]>0).map(([k,n])=>'<option value="'+k+'">'+n+' ('+state.inventory[k]+')</option>').join("");
-  $("eggSelect").disabled=eggActive; $("startIncubationButton").disabled=eggActive; $("eggInventoryNote").textContent=Object.values(state.inventory).reduce((a,b)=>a+b,0)+" capsule(s) in inventory. Select one to incubate.";
-  $("eggStatus").textContent=!eggActive?"Incubator is empty":eggLeft<=0?"Your egg is ready!":"Mystery egg incubating";
-  $("eggTimer").textContent=!eggActive?"Research a mystery egg to begin.":eggLeft<=0?"Ready to hatch and add to your collection.":"Time remaining: "+timerText(eggLeft);
-  $("hatchEggButton").disabled=!eggActive||eggLeft>0;
-  $("cropStatus").textContent=!state.cropPlanted?"Garden bed is ready":state.cropReadyAt<=Date.now()?"Your crop is ready to harvest":"Nutrient crop growing";
-  $("cropTimer").textContent=!state.cropPlanted?"Plant a nutrient crop to begin.":state.cropReadyAt<=Date.now()?"Harvest to collect 25 nutrients.":"Time remaining: "+timerText(state.cropReadyAt-Date.now());
-  $("cropIcon").textContent=!state.cropPlanted?"🌱":state.cropReadyAt<=Date.now()?"🌾":"🌿";
-  $("cropBar").style.width=!state.cropPlanted?"0%":state.cropReadyAt<=Date.now()?"100%":"45%";
-  $("harvestButton").disabled=!state.cropPlanted||state.cropReadyAt>Date.now();
-  $("plantButton").disabled=state.cropPlanted;
-  $("unlockHabitatButton").disabled=state.habitatUnlocked||state.research<40;
-  $("expandButton").disabled=state.islands>1||state.research<100||state.energy<200;
- }
- $("collectButton").onclick=()=>{state.energy+=15;state.coins+=8;say("✨ You collected 15 bio-energy and earned 8 island coins!");save();};
- document.querySelectorAll("[data-buy]").forEach(button=>button.addEventListener("click",()=>{
-  const catalog={anemoneEgg:{cost:100,type:"egg",label:"Anemonekin Egg Capsule"},myceliumPod:{cost:90,type:"egg",label:"Mycelium Spore Pod"},botanicalCapsule:{cost:85,type:"egg",label:"Botanical Seed Capsule"},clamCapsule:{cost:120,type:"egg",label:"Clam Larva Capsule"},foodSmall:{cost:35,type:"food",amount:25,label:"Nutrient Food Pack"},foodLarge:{cost:85,type:"food",amount:75,label:"Deluxe Food Crate"}};
-  const item=catalog[button.dataset.buy];if(!item)return;
-  if(state.coins<item.cost){$("shopMessage").textContent="Not enough island coins yet. Collect habitat rewards to earn more.";return;}
-  state.coins-=item.cost;
-  if(item.type==="egg"){state.inventory[button.dataset.buy]=(state.inventory[button.dataset.buy]||0)+1;$("shopMessage").textContent="Purchased "+item.label+"! Find it in your Hatchery inventory.";}
-  else{state.nutrients+=item.amount;$("shopMessage").textContent="Purchased "+item.label+"! Your nourishment supply increased by "+item.amount+".";}
-  save();
- }));
- $("feedButton").onclick=()=>{if(state.nutrients<10){say("Your food supply is low. Visit the Game Store or grow a crop.");return;}state.nutrients-=10;state.care++;if(state.care%3===0){state.level++;say("🌸 Pelagia grew to level "+state.level+"!");}else say("🌿 Pelagia enjoyed its nourishment. Keep caring for it!");save();};
- $("studyButton").onclick=()=>{if(state.energy<5){say("You need 5 bio-energy to study.");return;}state.energy-=5;state.research+=5;say("🔬 Field notes updated. You earned 5 research.");save();};
- $("unlockHabitatButton").onclick=()=>{if(state.research<40)return;state.research-=40;state.habitatUnlocked=true;say("🍄 Mycelium Grove is now unlocked! Its species will be added after biological research.");save();};
- $("startIncubationButton").onclick=()=>{const key=$("eggSelect").value;if(!key||!state.inventory[key]||state.eggReadyAt)return;state.inventory[key]--;state.activeEgg=key;state.eggs++;state.eggReadyAt=Date.now()+30000;say("🥚 Your selected capsule is incubating! It will be ready in 30 seconds.");save();};
- $("hatchEggButton").onclick=()=>{if(!state.eggReadyAt||Date.now()<state.eggReadyAt)return;const key=state.activeEgg;state.eggReadyAt=0;state.activeEgg="";state.eggs=Math.max(0,state.eggs-1);state.hatched++;state.discovered[key]=true;const names={anemoneEgg:"Pelagia kin",myceliumPod:"Mycelium kin",botanicalCapsule:"Botanical kin",clamCapsule:"Clam kin"};say("✨ "+(names[key]||"A new resident")+" has joined your collection!");save();};
- $("plantButton").onclick=()=>{if(state.energy<5){say("You need 5 energy to plant a crop.");return;}state.energy-=5;state.cropPlanted=true;state.cropReadyAt=Date.now()+20000;say("🌱 Your nutrient crop is growing. Harvest in 20 seconds.");save();};
- $("harvestButton").onclick=()=>{if(!state.cropPlanted||Date.now()<state.cropReadyAt)return;state.cropPlanted=false;state.cropReadyAt=0;state.nutrients+=25;state.coins+=5;say("🧺 Harvest complete! You collected 25 nutrients and 5 island coins.");save();};
- $("expandButton").onclick=()=>{if(state.islands>1||state.research<100||state.energy<200)return;state.research-=100;state.energy-=200;state.islands=2;say("🏝️ A second floating island has joined your world!");$("islandTitle").textContent="Tideglass Isles · 2 Islands";if(window.islandScene)window.islandScene.addSecondIsland();save();};
- document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));b.classList.add("active");$(b.dataset.view).classList.add("active");}));
- render();
- if(!window.Phaser){$("game").innerHTML="<p style='padding:40px;text-align:center'>The game engine could not load. Check your connection and refresh.</p>";return;}
- class IslandScene extends Phaser.Scene{
-  constructor(){super("IslandScene");}
-  create(){
-   window.islandScene=this;this.cameras.main.setBackgroundColor("#dcefe7");this.add.rectangle(500,300,1000,600,0xeaf5ed);
-   for(let i=0;i<9;i++){let x=65+i*120,y=70+(i%3)*35;let c=this.add.container(x,y);c.add([this.add.ellipse(0,0,85,25,0xffffff,.52),this.add.ellipse(20,-9,42,27,0xffffff,.52)]);}
-   this.drawIsland(500,340,1);
-   this.makeBuilding(335,300,"Incubator","🥚",0xe7c78f,"The hatchery prepares mystery eggs for discovery.");
-   this.makeBuilding(675,300,"Nutrient Farm","🌿",0xb7d4a5,"Plant crops and harvest nourishment for your residents.");
-   this.makeBuilding(500,390,"Tideglass Habitat","🪸",0x8ecac2,"Your ocean-inspired habitat is home to Pelagia.");
-   this.makeCreature(500,285);
-   this.add.text(500,28,"TIDEGLASS ISLE",{fontFamily:"DM Sans",fontSize:"17px",color:"#527b68",fontStyle:"bold",letterSpacing:3}).setOrigin(.5);
-   this.add.text(500,53,"EXPLORE · DISCOVER · GROW",{fontFamily:"DM Sans",fontSize:"10px",color:"#789184",letterSpacing:2}).setOrigin(.5);
-   this.input.on("wheel",(p,objs,dx,dy)=>this.cameras.main.setZoom(Phaser.Math.Clamp(this.cameras.main.zoom-dy*.001,.8,1.3)));
-   this.drag=null;this.input.on("pointerdown",p=>{this.drag={x:p.x,y:p.y,sx:this.cameras.main.scrollX,sy:this.cameras.main.scrollY};});
-   this.input.on("pointerup",()=>this.drag=null);this.input.on("pointermove",p=>{if(this.drag&&p.isDown){this.cameras.main.scrollX=this.drag.sx-(p.x-this.drag.x);this.cameras.main.scrollY=this.drag.sy-(p.y-this.drag.y);}});
-  }
-  drawIsland(x,y,scale){
-   const g=this.add.graphics();g.fillStyle(0x9d806b,1);g.fillPoints([{x:x-260,y:y-5},{x:x,y:y+95},{x:x+260,y:y-5},{x:x+190,y:y+120},{x:x,y:y+165},{x:x-190,y:y+120}],true);
-   g.fillStyle(0x91bb91,1);g.fillPoints([{x:x-300,y:y-25},{x:x,y:y-115},{x:x+300,y:y-25},{x:x,y:y+65}],true);g.lineStyle(4,0x709b79,1);g.strokePoints([{x:x-300,y:y-25},{x:x,y:y-115},{x:x+300,y:y-25},{x:x,y:y+65},{x:x-300,y:y-25}],true);
-   this.add.ellipse(x,y-3,170,45,0x9bd4d3).setStrokeStyle(4,0xd9f1e8);
-   for(let i=0;i<17;i++){let px=x-230+Math.random()*460,py=y-65+Math.random()*95;this.add.ellipse(px,py,10,22,0x568d6d).setRotation(Math.random()*2).setDepth(py);}
-  }
-  makeBuilding(x,y,name,emoji,color,description){
-   const group=this.add.container(x,y);group.add([this.add.ellipse(0,25,105,25,0x4b7560,.17),this.add.ellipse(0,10,92,35,0x8aab89),this.add.rectangle(0,-20,65,65,color).setStrokeStyle(3,0xffffff),this.add.triangle(0,-70,-43,25,43,25,0,-25,0xb88e65),this.add.text(0,-20,emoji,{fontSize:"32px"}).setOrigin(.5),this.add.text(0,45,name,{fontFamily:"DM Sans",fontSize:"11px",color:"#355b49",fontStyle:"bold",backgroundColor:"#ffffffdd",padding:{x:6,y:4}}).setOrigin(.5)]);
-   group.setSize(112,125);group.setInteractive(new Phaser.Geom.Rectangle(-56,-75,112,130),Phaser.Geom.Rectangle.Contains);group.on("pointerdown",()=>say(description));return group;
-  }
-  makeCreature(x,y){
-   const c=this.add.container(x,y);const glow=this.add.ellipse(0,0,95,85,0xf5b7b9,.25),body=this.add.ellipse(0,-5,60,53,0xe99fa9).setStrokeStyle(3,0xffe9dd),head=this.add.ellipse(0,-18,55,45,0xf3c0b9),eyes=[this.add.circle(-12,-20,4,0x455c50),this.add.circle(12,-20,4,0x455c50)],tentacles=this.add.graphics();
-   tentacles.lineStyle(5,0xd98f9b,1);for(let i=0;i<7;i++){let sx=-23+i*7;tentacles.beginPath();tentacles.moveTo(sx,12);tentacles.lineTo(sx-8+(i%2)*15,35+(i%3)*8);tentacles.strokePath();}
-   c.add([glow,tentacles,body,head,...eyes,this.add.text(0,55,"PELAGIA",{fontFamily:"DM Sans",fontSize:"11px",color:"#8a6268",fontStyle:"bold",letterSpacing:2}).setOrigin(.5)]);
-   c.setSize(100,110);c.setInteractive(new Phaser.Geom.Rectangle(-50,-45,100,110),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",()=>say("🪼 Pelagia is your first companion. Feed it and collect resources from its habitat."));this.tweens.add({targets:c,y:y-9,duration:1800,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
-  }
-  addSecondIsland(){this.drawIsland(850,440,.7);this.add.text(850,310,"NEW ISLE",{fontFamily:"DM Sans",fontSize:"12px",color:"#527b68",fontStyle:"bold"}).setOrigin(.5);}
- }
- new Phaser.Game({type:Phaser.AUTO,parent:"game",width:1000,height:600,backgroundColor:"#dcefe7",scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[IslandScene]});
- setInterval(()=>{if(state.eggReadyAt||state.cropPlanted)render();},1000);
+(()=> {
+const KEY="seAilenCityPrototype";
+const base={energy:120,nutrients:60,research:0,coins:350,gems:5,level:1,xp:0,care:0,eggs:0,hatched:0,habitatUnlocked:false,islands:1,eggReadyAt:0,activeEgg:"",inventory:{anemoneEgg:0,myceliumPod:0,botanicalCapsule:0,clamCapsule:0},discovered:{},cropReadyAt:0,cropPlanted:false,habitatCoins:0};
+let s={...base};try{const old=JSON.parse(localStorage.getItem(KEY));if(old)s={...base,...old,inventory:{...base.inventory,...old.inventory},discovered:{...old.discovered}};}catch(e){}
+const $=id=>document.getElementById(id), names={anemoneEgg:"Anemonekin",myceliumPod:"Mycelium Kin",botanicalCapsule:"Botanical Kin",clamCapsule:"Clam Kin"}, art={anemoneEgg:"🪼",myceliumPod:"🍄",botanicalCapsule:"🌺",clamCapsule:"🐚"};
+function save(){localStorage.setItem(KEY,JSON.stringify(s));render()}
+function message(t){$("questText").textContent=t}
+function render(){$("coins").textContent=s.coins;$("food").textContent=s.nutrients;$("gems").textContent=s.gems;$("level").textContent=s.level;$("xptext").textContent=s.xp+" / 100";$("xpbar").style.width=Math.min(100,s.xp)+"%"}
+function earnXP(n){s.xp+=n;while(s.xp>=100){s.xp-=100;s.level++;s.gems+=1;message("🎉 Level up! You earned a gem!")} }
+function open(name){document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.open===name));if(name==="island"){$("modal").classList.remove("open");return}buildModal(name);$("modal").classList.add("open")}
+function buildModal(name){const titles={shop:"🛒 Island Shop",hatchery:"🥚 Hatchery",collection:"🪼 Creature Collection",farm:"🌾 Food Farm"};$("modalTitle").textContent=titles[name];let html="";
+if(name==="shop"){const items=[["anemoneEgg","🪼","Anemonekin Egg","A curious ocean-dwelling species capsule",100],["myceliumPod","🍄","Mycelium Spore Pod","A fungal species discovery",90],["botanicalCapsule","🌺","Botanical Seed Capsule","A botanical species discovery",85],["clamCapsule","🐚","Clam Larva Capsule","A giant-clam inspired discovery",120],["foodSmall","🍎","Fruit Basket","+25 food",35],["foodLarge","🍉","Big Harvest Crate","+75 food",85],["habitat","🪸","Tidepool Habitat","A home for ocean species",180]];
+html='<div class="grid">'+items.map(i=>'<div class="card"><div class="art">'+i[1]+'</div><strong>'+i[2]+'</strong><p>'+i[3]+'</p><button class="gold" data-buy="'+i[0]+'">🪙 '+i[4]+' Buy</button></div>').join("")+'</div><div class="notice">Coins: '+s.coins+' · Earn coins by collecting from your habitats!</div>'}
+if(name==="hatchery"){const active=s.eggReadyAt>Date.now(),ready=s.eggReadyAt>0&&!active;const left=Math.max(0,Math.ceil((s.eggReadyAt-Date.now())/1000));html='<div class="slot"><div class="art">'+(s.eggReadyAt?'🥚':'🪺')+'</div><strong>'+(s.eggReadyAt?(ready?'Your egg is ready to hatch!':'Egg is incubating…'):'Your hatchery is waiting for an egg')+'</strong><p>'+(s.eggReadyAt?(ready?'Tap hatch to welcome your new creature.':'Time remaining: '+left+' seconds'):'Buy a species capsule in the Shop, then choose it below.')+'</p>'+(s.eggReadyAt?'<progress value="'+(30-left)+'" max="30"></progress>':'')+'</div>';
+if(!s.eggReadyAt){html+='<div class="grid">'+Object.keys(names).filter(k=>s.inventory[k]>0).map(k=>'<div class="card"><div class="art">'+art[k]+'</div><strong>'+names[k]+'</strong><p>Capsules owned: '+s.inventory[k]+'</p><button class="primary" data-incubate="'+k+'">Place in hatchery</button></div>').join("")+'</div>';if(!Object.values(s.inventory).some(v=>v>0))html+='<div class="notice">No eggs yet! Visit the Shop to buy your first species capsule.</div>'}else if(ready)html+='<button class="primary wide" id="hatchNow">✨ HATCH CREATURE</button>'}
+if(name==="collection"){const entries=[{n:"Pelagia",a:"🪼",d:"Ocean habitat · Level "+s.level,base:true},...Object.keys(s.discovered).filter(k=>s.discovered[k]).map(k=>({n:names[k],a:art[k],d:"New island resident · Newly discovered"}))];html='<div class="grid">'+entries.map(c=>'<div class="card"><div class="art">'+c.a+'</div><strong>'+c.n+'</strong><p>'+c.d+'</p><button class="pink" data-feed="1">🍎 Feed · 10 food</button></div>').join("")+'</div><div class="notice">Discovered: '+entries.length+' species · Keep exploring to grow your collection.</div>'}
+if(name==="farm"){const planted=s.cropPlanted,ready=planted&&s.cropReadyAt<=Date.now(),left=Math.max(0,Math.ceil((s.cropReadyAt-Date.now())/1000));html='<div class="slot"><div class="art">'+(ready?'🌽':planted?'🌱':'🌾')+'</div><strong>'+(ready?'Your crop is ready!':planted?'Growing your food…':'Your farm is ready to plant')+'</strong><p>'+(ready?'Harvest to collect 25 food and 5 coins.':planted?'Ready in '+left+' seconds':'Plant a crop to feed your creatures.')+'</p>'+(planted?'<progress value="'+(20-left)+'" max="20"></progress>':'')+'</div><button class="primary wide" id="plant" '+(planted?'disabled':'')+'>🌱 Plant crop · 5 energy</button><button class="gold wide" id="harvest" style="margin-top:8px" '+(!ready?'disabled':'')+'>🧺 Harvest food</button><div class="notice">Food: '+s.nutrients+' · Feed your creatures to help them grow and level up.</div>'}
+$("modalBody").innerHTML=html;
+$("modalBody").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+$("modalBody").querySelectorAll("[data-incubate]").forEach(b=>b.onclick=()=>{let k=b.dataset.incubate;s.inventory[k]--;s.activeEgg=k;s.eggs++;s.eggReadyAt=Date.now()+30000;save();buildModal("hatchery");});
+$("modalBody").querySelectorAll("[data-feed]").forEach(b=>b.onclick=feed);
+if($("hatchNow"))$("hatchNow").onclick=()=>{let k=s.activeEgg;s.eggReadyAt=0;s.activeEgg="";s.eggs=Math.max(0,s.eggs-1);s.hatched++;s.discovered[k]=true;earnXP(25);save();buildModal("collection");message("🎉 A new "+names[k]+" joined your island!")};
+if($("plant"))$("plant").onclick=()=>{if(s.energy<5){alert("You need 5 energy. Collect from your habitat!");return}s.energy-=5;s.cropPlanted=true;s.cropReadyAt=Date.now()+20000;save();buildModal("farm")};
+if($("harvest"))$("harvest").onclick=()=>{if(!s.cropPlanted||Date.now()<s.cropReadyAt)return;s.cropPlanted=false;s.cropReadyAt=0;s.nutrients+=25;s.coins+=5;earnXP(5);save();buildModal("farm")};
+}
+function buy(k){let catalog={anemoneEgg:[100,"egg"],myceliumPod:[90,"egg"],botanicalCapsule:[85,"egg"],clamCapsule:[120,"egg"],foodSmall:[35,"food",25],foodLarge:[85,"food",75],habitat:[180,"habitat"]},i=catalog[k];if(!i)return;if(s.coins<i[0]){alert("Not enough coins yet! Collect from your habitat or harvest crops.");return}s.coins-=i[0];if(i[1]==="egg")s.inventory[k]++;if(i[1]==="food")s.nutrients+=i[2];if(i[1]==="habitat"){s.habitatUnlocked=true;message("🪸 New habitat unlocked!");}save();buildModal("shop")}
+function feed(){if(s.nutrients<10){alert("You need more food. Plant a crop or visit the Shop.");return}s.nutrients-=10;s.care++;if(s.care%3===0){s.level++;earnXP(15);message("🌟 Pelagia grew to level "+s.level+"!")}else{earnXP(5);message("💚 Your creature loved its food!")};save();if($("modal").classList.contains("open"))buildModal("collection")}
+$("closeModal").onclick=()=>open("island");$("modal").addEventListener("click",e=>{if(e.target===$("modal"))open("island")});
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>open(b.dataset.open));
+render();
+if(!window.Phaser){$("game").innerHTML="<p style='padding:40px;text-align:center'>Game loading failed. Please refresh.</p>";return}
+class World extends Phaser.Scene{constructor(){super("World")}create(){
+this.cameras.main.setBackgroundColor("#aee1e5");
+for(let i=0;i<12;i++){let x=(i*137)%1050,y=35+(i*71)%170;this.add.ellipse(x,y,65,24,0xffffff,.48);this.add.ellipse(x+19,y-7,34,20,0xffffff,.5)}
+// Floating island layers
+let g=this.add.graphics();g.fillStyle(0x8a6c5b);g.fillPoints([{x:160,y:325},{x:500,y:445},{x:850,y:325},{x:765,y:440},{x:500,y:525},{x:245,y:440}],true);g.fillStyle(0x78b783);g.fillPoints([{x:120,y:320},{x:500,y:190},{x:890,y:320},{x:500,y:455}],true);g.lineStyle(8,0x55966e);g.strokePoints([{x:120,y:320},{x:500,y:190},{x:890,y:320},{x:500,y:455},{x:120,y:320}],true);
+g.fillStyle(0x9ad5ca);g.fillEllipse(500,326,210,54);g.lineStyle(5,0xd9f5df);g.strokeEllipse(500,326,210,54);
+for(let i=0;i<35;i++){let x=175+Math.random()*650,y=255+Math.random()*140;this.add.ellipse(x,y,8,17,Math.random()>.5?0x4e9a70:0x85b97e).setRotation(Math.random()*3).setDepth(y)}
+this.building(300,300,"HATCHERY","🥚",0xf4d38b,()=>open("hatchery"));this.building(700,300,"FOOD FARM","🌾",0x9bcf8c,()=>open("farm"));this.building(500,390,"TIDEPOOL","🪸",0x8ed3d2,()=>{s.coins+=15;s.energy+=10;earnXP(3);save();message("🪙 Collected 15 coins and 10 bio-energy from your habitat!")});
+this.creature(500,270);
+this.add.text(500,100,"TIDEGLASS ISLAND",{fontFamily:"Fredoka",fontSize:"25px",color:"#376b59",stroke:"#ffffff",strokeThickness:5}).setOrigin(.5);
+this.add.text(500,132,"A HOME FOR YOUR FIRST SPECIES",{fontFamily:"Nunito",fontSize:"11px",fontStyle:"bold",letterSpacing:3,color:"#58846c"}).setOrigin(.5);
+}
+building(x,y,label,emoji,color,fn){let c=this.add.container(x,y);c.add([this.add.ellipse(0,32,120,25,0x345b46,.18),this.add.ellipse(0,15,105,32,0x80b58a),this.add.rectangle(0,-15,73,62,color).setStrokeStyle(4,0xffffff),this.add.triangle(0,-62,-48,25,48,25,0,-28,0xc78e6d),this.add.text(0,-17,emoji,{fontSize:"36px"}).setOrigin(.5),this.add.text(0,48,label,{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#315c49",backgroundColor:"#fffdf0",padding:{x:8,y:4}}).setOrigin(.5)]);c.setSize(125,120);c.setInteractive(new Phaser.Geom.Rectangle(-62,-75,124,130),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",fn)}
+creature(x,y){let c=this.add.container(x,y);let t=this.add.graphics();t.lineStyle(7,0xd88f9f);for(let i=0;i<7;i++){t.beginPath();t.moveTo(-22+i*7,8);t.lineTo(-32+i*10,42+(i%3)*8);t.strokePath()}c.add([this.add.ellipse(0,3,93,75,0xf5b4c0,.25),t,this.add.ellipse(0,-7,68,60,0xe99eae).setStrokeStyle(4,0xffe9e4),this.add.ellipse(0,-24,55,42,0xf5c4bc),this.add.circle(-12,-25,4,0x38584d),this.add.circle(12,-25,4,0x38584d),this.add.ellipse(0,-13,13,5,0xc87986),this.add.text(0,62,"PELAGIA",{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#855a68"}).setOrigin(.5)]);c.setSize(100,120);c.setInteractive(new Phaser.Geom.Rectangle(-50,-55,100,120),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",()=>{open("collection")});this.tweens.add({targets:c,y:y-10,duration:1500,yoyo:true,repeat:-1,ease:"Sine.easeInOut"})}
+}
+new Phaser.Game({type:Phaser.AUTO,parent:"game",width:1000,height:560,transparent:false,scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[World]});
+setInterval(()=>{if(s.eggReadyAt||s.cropPlanted){render();if($("modal").classList.contains("open")){let title=$("modalTitle").textContent;if(title.includes("Hatchery"))buildModal("hatchery");if(title.includes("Food Farm"))buildModal("farm")}}},1000);
 })();
 </script>
-</body>
-</html>
+</body></html>
