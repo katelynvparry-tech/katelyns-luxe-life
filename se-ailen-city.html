@@ -103,8 +103,7 @@ footer{text-align:center;padding:0 12px 22px;color:#89938f;font:11px Arial,sans-
     this.add.text(500,143,'A small beginning for a living world',{fontFamily:'Arial',fontSize:'13px',color:'#81948a'}).setOrigin(.5);
     // controls hint
     this.add.text(500,565,'DRAG TO EXPLORE  ·  SCROLL TO ZOOM  ·  TAP OBJECTS TO INTERACT',{fontFamily:'Arial',fontSize:'12px',color:'#637d76',letterSpacing:1}).setOrigin(.5);
-    // subtle floating motes
-    particles=this.add.particles(0,0,'').setDepth(10);
+    // Soft floating atmosphere is created with the island artwork; no external assets required.
     this.input.on('pointermove',p=>{if(p.isDown&&dragStart){const dx=p.x-dragStart.x,dy=p.y-dragStart.y;this.cameras.main.scrollX-=dx/this.cameras.main.zoom;this.cameras.main.scrollY-=dy/this.cameras.main.zoom;dragStart={x:p.x,y:p.y}}});
     this.input.on('pointerdown',p=>{dragStart={x:p.x,y:p.y}});
     this.input.on('pointerup',()=>{dragStart=null});
