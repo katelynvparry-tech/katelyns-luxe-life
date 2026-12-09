@@ -1,34 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SE Alien City — Planet Collection</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SE Alien City — Island World</title>
 <style>
-:root{--ink:#624d70;--pink:#edb5cf;--gold:#d6b56e;--cream:#fffaf4}
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#fff0f6,transparent 30%),radial-gradient(circle at 85% 20%,#e9e1ff,transparent 32%),linear-gradient(140deg,#fffaf4,#f7eafa 60%,#fcebf1);min-height:100vh}
-header{text-align:center;padding:52px 18px 30px}.eyebrow{font:11px Arial;letter-spacing:.22em;text-transform:uppercase;color:#a47d9e}.title{font-size:clamp(38px,6vw,64px);margin:12px 0}.intro{max-width:680px;margin:auto;line-height:1.6;color:#89758f}
-main{width:min(1120px,92%);margin:auto}.heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:20px 0}.heading h2{margin:0;font-size:27px}.heading small{font:12px Arial;color:#9b879e}
-.feature{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:22px;border:1px solid #eed8e5;border-radius:26px;background:#ffffffbd;box-shadow:0 14px 35px #80618a18}.feature h2{font-size:30px;margin:12px 0}.feature p{line-height:1.65;color:#826f88}.tag{display:inline-block;border:1px solid #e5c6d8;border-radius:30px;padding:7px 12px;font:10px Arial;letter-spacing:.1em;text-transform:uppercase;color:#a36f8e}
-.map{position:relative;min-height:290px;border-radius:20px;overflow:hidden;background:linear-gradient(#f4cbe0 0%,#c1b2e9 45%,#8ed9d2 100%)}.moon{position:absolute;right:13%;top:-45px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4c8,#f2a8bd 50%,#9776bd);box-shadow:0 0 0 14px #fff4,0 0 45px #fff}.hills{position:absolute;bottom:0;width:120%;left:-10%;height:55%;background:#728c82;clip-path:polygon(0 65%,15% 45%,27% 65%,40% 20%,52% 62%,67% 30%,82% 62%,100% 35%,100% 100%,0 100%)}.river{position:absolute;bottom:0;width:100%;height:28%;background:#69cbd0;clip-path:polygon(0 35%,25% 10%,45% 55%,65% 20%,100% 40%,100% 100%,0 100%)}.region{position:absolute;background:#fffaf0eF;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;font:11px Arial;color:#624d70}.a{left:4%;top:38%}.b{right:4%;top:25%}.c{left:7%;bottom:10%}.d{right:5%;bottom:12%}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0 60px}.planet{background:#ffffffbd;border:1px solid #ead9e8;border-radius:21px;padding:18px;min-height:205px;text-align:center;box-shadow:0 8px 22px #80618a12}.orb{width:82px;height:82px;border-radius:50%;margin:0 auto 12px;background:var(--orb);display:grid;place-items:center;font-size:34px;box-shadow:inset -12px -12px 20px #45344b35,0 6px 16px #77608025}.planet h3{font-size:19px;margin:6px}.planet p{font:12px/1.5 Arial;color:#89778d;margin:7px 0}.status{font:10px Arial;letter-spacing:.1em;text-transform:uppercase;color:#a47b9a}
-footer{text-align:center;padding:0 18px 35px;font:12px Arial;color:#a08ca3}
-@media(max-width:720px){.feature{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.heading{display:block}.heading small{display:block;margin-top:8px}}@media(max-width:470px){.grid{grid-template-columns:1fr}}
-</style></head>
+:root{--ink:#57496d;--muted:#887b98;--pink:#e9a9c8;--gold:#d6b56e;--cream:#fffaf4;--line:#ead9e9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(ellipse at 15% 8%,#fff0f7,transparent 34%),radial-gradient(ellipse at 90% 18%,#e6e3ff,transparent 32%),linear-gradient(145deg,#fffaf4,#f6eafa 58%,#e8f8f4);min-height:100vh}
+header{text-align:center;padding:42px 18px 22px}
+.eyebrow{font:10px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#a47d9e}
+h1{font-size:clamp(38px,6vw,64px);margin:10px 0 8px}
+.intro{max-width:690px;margin:0 auto;color:var(--muted);line-height:1.65;font-size:15px}
+main{width:min(1120px,94%);margin:auto}
+.topline{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:22px 0 13px}
+.topline h2{font-size:26px;margin:0}.topline small{font:11px Arial;color:#9b8ba4}
+.world-map{position:relative;min-height:620px;border:1px solid #e5d8ec;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,#c9eaf0 0%,#d9e9f4 48%,#e9dcf2 100%);box-shadow:0 18px 45px #77628b18}
+.world-map:before,.world-map:after{content:"";position:absolute;border-radius:50%;background:#ffffff55;filter:blur(1px)}
+.world-map:before{width:260px;height:75px;left:8%;top:16%}.world-map:after{width:320px;height:85px;right:7%;top:35%}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1.4px,transparent 1.8px);background-size:76px 68px;opacity:.6}
+.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.path path{fill:none;stroke:#fff9d9;stroke-width:5;stroke-dasharray:3 13;stroke-linecap:round;opacity:.95}
+.island{position:absolute;width:178px;text-align:center;transform:translate(-50%,-50%);z-index:2}
+.island .land{height:66px;position:relative;margin:0 auto;background:linear-gradient(165deg,#a8d79c,#68aa88 70%,#548b7e);border-radius:50% 48% 42% 45%;border-bottom:12px solid #6d8e7b;box-shadow:0 13px 0 #7e739d55,0 20px 20px #5e6b8740}
+.island .land:before{content:"";position:absolute;left:20%;top:-20px;width:58%;height:34px;border-radius:50%;background:linear-gradient(145deg,#c4e7a9,#85c68d)}
+.island .land:after{content:"";position:absolute;left:43%;top:-34px;width:28px;height:40px;border-radius:70% 10% 65% 10%;background:linear-gradient(145deg,#b7db9b,#5f9d78);transform:rotate(28deg)}
+.island .emoji{position:absolute;z-index:3;left:50%;top:-40px;transform:translateX(-50%);font-size:34px;filter:drop-shadow(0 4px 3px #59627b55)}
+.island h3{font-size:15px;margin:12px 0 3px}.island p{font:10px Arial,sans-serif;color:#706c89;margin:0}
+.island .number{display:inline-block;margin-top:5px;padding:4px 9px;border-radius:20px;background:#fffaf0d9;border:1px solid #e6d5b2;font:9px Arial;letter-spacing:.1em;color:#8b7390;text-transform:uppercase}
+.island.start .land{background:linear-gradient(165deg,#b9df9b,#6cae7e 70%,#4f8d77);border-bottom-color:#638e70}
+.island.start h3{color:#77516f}
+.i1{left:50%;top:24%}.i2{left:22%;top:43%}.i3{left:77%;top:43%}.i4{left:50%;top:53%}.i5{left:14%;top:72%}.i6{left:38%;top:79%}.i7{left:63%;top:78%}.i8{left:87%;top:72%}.i9{left:25%;top:91%}.i10{left:50%;top:94%}.i11{left:75%;top:91%}
+.map-note{position:absolute;left:18px;top:16px;padding:9px 12px;border-radius:14px;background:#fffaf0d9;border:1px solid #fff;font:10px Arial;color:#786b8c;z-index:4}
+.legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:17px;font:11px Arial;color:#776d8c}
+.legend span{display:flex;align-items:center;gap:6px}
+.key{width:9px;height:9px;border-radius:50%;background:#86bd8e}.key.locked{background:#c8b8d9}
+.section-title{margin:35px 0 14px;font-size:25px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:48px}
+.card{background:#ffffffc9;border:1px solid var(--line);border-radius:19px;padding:16px;box-shadow:0 8px 20px #78648b10}
+.card strong{font-size:15px}.card p{font:12px/1.55 Arial;color:var(--muted);margin:7px 0 0}
+.card .mini{font-size:24px;margin-right:7px;vertical-align:middle}
+footer{text-align:center;padding:0 18px 30px;font:11px Arial;color:#a08ca3}
+@media(max-width:760px){.world-map{min-height:650px}.island{width:125px}.island h3{font-size:12px}.island p{font-size:9px}.island .land{height:51px}.island .emoji{font-size:28px;top:-33px}.i2{left:17%}.i3{left:83%}.i5{left:12%}.i8{left:88%}.i9{left:18%}.i11{left:82%}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){header{padding-top:32px}.topline{display:block}.topline small{display:block;margin-top:7px}.world-map{min-height:710px}.island{width:105px}.island h3{font-size:10px}.island p{display:none}.island .number{font-size:8px;padding:3px 6px}.i1{top:19%}.i2{left:18%;top:39%}.i3{left:82%;top:39%}.i4{top:51%}.i5{left:14%;top:68%}.i6{left:39%;top:77%}.i7{left:63%;top:77%}.i8{left:86%;top:68%}.i9{left:19%;top:91%}.i10{left:50%;top:95%}.i11{left:81%;top:91%}.cards{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
-<header><div class="eyebrow">A growing universe · 2D exploration</div><h1 class="title">SE Alien City</h1><p class="intro">A universe of living worlds. Begin with one planet, discover eggs, and unlock new habitats and alien species as your collection grows.</p></header>
+<header>
+  <div class="eyebrow">A growing universe · 2D island exploration</div>
+  <h1>SE Alien City</h1>
+  <p class="intro">Welcome to your floating-island world. Explore different living environments, discover the organisms that inspire each island, and raise your own aliens in habitats across the map.</p>
+</header>
 <main>
-<div class="heading"><h2>Your Planet Collection</h2><small>11 planet worlds · Barnacles are not included</small></div>
-<section class="feature"><div><span class="tag">Starting world · Planet 01</span><h2>🌱 Carnivorous Plant Planet</h2><p>A magical wetland world inspired by four real carnivorous plants. Its regions include sunny wetlands, tropical jungle, sparkling moss fields, and cool mountain marshes.</p><p><b>Explore its four regions:</b><br>🌿 Venus Flytrap Valley<br>🏵️ Pitcher Plant Jungle<br>✨ Sundew Fields<br>🐍 Cobra Lily Marshes</p><p>Hatched aliens can later be placed in the habitats you choose.</p></div><div class="map" aria-label="Concept map of four Carnivorous Plant Planet regions"><div class="moon"></div><div class="hills"></div><div class="river"></div><span class="region a">🌿 Flytrap Valley</span><span class="region b">🏵️ Pitcher Jungle</span><span class="region c">✨ Sundew Fields</span><span class="region d">🐍 Cobra Lily Marshes</span></div></section>
-<div class="heading"><h2>More Worlds to Discover</h2><small>Each world will have its own landscape and native life</small></div>
-<section class="grid">
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#ffe2f0,#ed8eae 50%,#925b91)">🪸</div><h3>Sea Anemone Planet</h3><p>Underwater meadows, tidal pools, waving tentacle gardens.</p><span class="status">World 02 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#f4e8bd,#b77a9c 50%,#64476e)">🍄</div><h3>Mushroom Planet</h3><p>Glowing fungal forests, spore clouds, and layered groves.</p><span class="status">World 03 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#e5f4b2,#8ebd78 50%,#477a6c)">🌵</div><h3>Succulent Planet</h3><p>Sunlit stone gardens, sculptural plants, and dry valleys.</p><span class="status">World 04 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#c9f8ed,#55b8ad 50%,#397b91)">🌊</div><h3>Sea Squirt Planet</h3><p>Clear ocean coves, reef walls, and underwater colonies.</p><span class="status">World 05 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#e4e9ff,#9aabd0 50%,#526b8e)">🫧</div><h3>Sponge Planet</h3><p>Porous reef caves, filtering currents, and sponge towers.</p><span class="status">World 06 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#ffe2c7,#ed987e 50%,#9b668d)">🪸</div><h3>Coral Planet</h3><p>Vast coral gardens, branching reefs, and warm turquoise seas.</p><span class="status">World 07 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#fff1d4,#d6a77c 50%,#8b6478)">🦪</div><h3>Oyster Planet</h3><p>Pearlescent shores, shell beds, and quiet coastal lagoons.</p><span class="status">World 08 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#d9f5ef,#80b6a8 50%,#527d8a)">🐚</div><h3>Mussel Planet</h3><p>Rocky tidal coasts, mussel beds, and wave-washed cliffs.</p><span class="status">World 09 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#fff2d7,#a8b9d8 50%,#68679e)">💎</div><h3>Giant Clam Planet</h3><p>Sunlit lagoons, brilliant shells, and shallow-water reefs.</p><span class="status">World 10 · To discover</span></article>
-<article class="planet"><div class="orb" style="--orb:radial-gradient(circle at 30% 25%,#e6f4d4,#9dbb9d 50%,#537d80)">🌺</div><h3>Sea Lily Planet</h3><p>Deep-sea gardens, feather-like arms, and drifting currents.</p><span class="status">World 11 · To discover</span></article>
-</section></main><footer>SE Alien City · Planet collection preview · 2D fantasy world direction</footer></body></html>
+  <div class="topline"><h2>Your Island World</h2><small>One connected world · 11 themed islands</small></div>
+  <section class="world-map" aria-label="Illustrated map of eleven floating islands">
+    <div class="stars"></div>
+    <div class="map-note">✦ Your world map · 2D view</div>
+    <svg class="path" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M500 150 C390 180 300 210 220 270 S170 390 140 440 M500 150 C620 190 720 210 780 270 S850 390 870 440 M500 150 C500 230 500 270 500 330 M140 440 C240 470 330 500 380 530 M500 330 C460 400 420 470 380 530 M500 330 C560 400 600 470 630 530 M780 270 C730 380 680 460 630 530 M380 530 C430 555 470 570 500 585 M630 530 C590 555 550 570 500 585"/>
+    </svg>
+    <div class="island start i1"><div class="land"><span class="emoji">🌱</span></div><h3>Carnivorous Plant</h3><p>Your starting island</p><span class="number">Island 01 · Open</span></div>
+    <div class="island i2"><div class="land"><span class="emoji">🪸</span></div><h3>Sea Anemone</h3><p>Underwater gardens</p><span class="number">Island 02</span></div>
+    <div class="island i3"><div class="land"><span class="emoji">🍄</span></div><h3>Mushroom</h3><p>Fungal forests</p><span class="number">Island 03</span></div>
+    <div class="island i4"><div class="land"><span class="emoji">🌵</span></div><h3>Succulent</h3><p>Sunlit stone gardens</p><span class="number">Island 04</span></div>
+    <div class="island i5"><div class="land"><span class="emoji">🌊</span></div><h3>Sea Squirt</h3><p>Ocean coves</p><span class="number">Island 05</span></div>
+    <div class="island i6"><div class="land"><span class="emoji">🫧</span></div><h3>Sponge</h3><p>Reef caves</p><span class="number">Island 06</span></div>
+    <div class="island i7"><div class="land"><span class="emoji">🪸</span></div><h3>Coral</h3><p>Branching reefs</p><span class="number">Island 07</span></div>
+    <div class="island i8"><div class="land"><span class="emoji">🦪</span></div><h3>Oyster</h3><p>Pearlescent shores</p><span class="number">Island 08</span></div>
+    <div class="island i9"><div class="land"><span class="emoji">🐚</span></div><h3>Mussel</h3><p>Rocky tidal coasts</p><span class="number">Island 09</span></div>
+    <div class="island i10"><div class="land"><span class="emoji">💎</span></div><h3>Giant Clam</h3><p>Sunlit lagoons</p><span class="number">Island 10</span></div>
+    <div class="island i11"><div class="land"><span class="emoji">🌺</span></div><h3>Sea Lily</h3><p>Deep-sea gardens</p><span class="number">Island 11</span></div>
+  </section>
+  <div class="legend"><span><i class="key"></i> Starting island</span><span><i class="key locked"></i> Other islands · discover as you progress</span></div>
+  <h2 class="section-title">Your Starting Island</h2>
+  <section class="cards">
+    <article class="card"><strong><span class="mini">🌿</span>Venus Flytrap Valley</strong><p>Sunny wetlands and acidic sandy bogs inspired by the Venus flytrap.</p></article>
+    <article class="card"><strong><span class="mini">🏵️</span>Pitcher Plant Jungle</strong><p>Humid tropical forests and mountain habitats inspired by pitcher plants.</p></article>
+    <article class="card"><strong><span class="mini">✨</span>Sundew Fields</strong><p>Moist bogs, marshes, and wet heathlands inspired by sundews.</p></article>
+    <article class="card"><strong><span class="mini">🐍</span>Cobra Lily Marshes</strong><p>Cool mountain bogs, spring-fed marshes, and streamside habitats.</p></article>
+  </section>
+</main>
+<footer>SE Alien City · Island world concept · Inspired by a collection-and-exploration game, with its own original world design</footer>
+</body>
+</html>
