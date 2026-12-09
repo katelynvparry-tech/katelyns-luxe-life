@@ -689,40 +689,77 @@ function addFeature(stage,className,description) {
 function renderAlienSVG(alien, size=220) {
   const names=(alien.traits||[]).map(t=>typeof t==="string"?t:t.name);
   const has=n=>names.includes(n);
-  let p={light:"#d9fff2",main:"#65cbb5",dark:"#267d83",accent:"#b9fff0"};
-  if(has("Spore Veil")||has("Starburst Fruiting Body"))p={light:"#f8e7ff",main:"#bb91d2",dark:"#79558e",accent:"#fff4ff"};
-  if(has("Photosynthetic Symbiosis")||has("Hydration Beads")||has("Regenerative Propagules"))p={light:"#efffc7",main:"#91ce83",dark:"#477c65",accent:"#d6f5a1"};
-  if(has("Abyssal Endurance"))p={light:"#e7ffff",main:"#8fc9dc",dark:"#467b99",accent:"#c9f6ff"};
-  if(has("Armored Shell")||has("Desiccation Shield"))p={light:"#fff0c8",main:"#c9a66e",dark:"#806447",accent:"#f8dfa0"};
-  const id="bio"+String(alien.id||"being").replace(/[^a-z0-9]/gi,"");
-  let back=[],front=[];
-  // Each inherited adaptation becomes a visible biological structure.
-  if(has("Stinging Crown"))for(let i=0;i<11;i++){let a=(-160+i*32)*Math.PI/180,x=120+Math.cos(a)*91,y=106+Math.sin(a)*78;back.push('<path d="M120 111 Q'+(120+Math.cos(a)*54)+' 55 '+x+' '+y+'" stroke="'+p.dark+'" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="'+p.accent+'" stroke="'+p.dark+'" stroke-width="1.5"/>')}
-  if(has("Adhesive Capture"))for(let i=0;i<6;i++){let x=45+i*30,y=154+(i%2)*7;back.push('<path d="M'+x+' '+y+' Q'+(x-17)+' 184 '+(x+(i%2?13:-13))+' 214" stroke="#9c78b9" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="'+(x+(i%2?13:-13))+'" cy="214" r="8" fill="#c9f8f0" stroke="white" stroke-width="2"/>')}
-  if(has("Filter Fans"))for(let s of [-1,1]){let x=120+s*57;back.push('<path d="M'+x+' 132 Q'+(x+s*25)+' 91 '+(x+s*39)+' 66" stroke="#987eb5" stroke-width="5" fill="none"/>');for(let j=0;j<6;j++)back.push('<path d="M'+(x+s*j*6)+' '+(126-j*6)+' Q'+(x+s*(18+j*4))+' '+(102-j*7)+' '+(x+s*(33+j*2))+' '+(78-j*5)+'" stroke="#c7a8d7" stroke-width="3" fill="none" stroke-linecap="round"/>')}
-  if(has("Hydration Beads"))for(let i=0;i<7;i++){let x=42+(i%4)*51,y=144+Math.floor(i/4)*34;front.push('<path d="M'+(x+9)+' '+(y+13)+' Q'+(x-1)+' '+(y-8)+' '+(x+12)+' '+(y-15)+'" stroke="#5d9d78" stroke-width="4" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="11" fill="#91d3a4" stroke="#eaffdf" stroke-width="3"/>')}
-  if(has("Snap Trap"))for(let s of [-1,1])front.push('<path d="M'+(120+s*44)+' 140 Q'+(120+s*84)+' 93 '+(120+s*79)+' 143 Q'+(120+s*64)+' 166 '+(120+s*44)+' 140Z" fill="#a6d27c" stroke="#557d59" stroke-width="3"/>');
-  if(has("Digestive Urn"))for(let s of [-1,1]){let x=120+s*70;front.push('<path d="M'+(x-15)+' 117 Q'+(x-23)+' 163 '+x+' 174 Q'+(x+23)+' 163 '+(x+15)+' 117Z" fill="#c8a7d9" stroke="#806b9c" stroke-width="3"/><ellipse cx="'+x+'" cy="117" rx="17" ry="6" fill="#fff0fa" stroke="#806b9c" stroke-width="2"/>')}
-  if(has("Armored Shell")||has("Desiccation Shield"))front.push('<path d="M120 59 C169 62 183 107 169 154 C157 190 139 198 120 198 C101 198 83 190 71 154 C57 107 71 62 120 59Z" fill="none" stroke="#d7b878" stroke-width="11"/><path d="M120 65V191 M76 111Q120 128 164 111 M72 151Q120 168 168 151" stroke="#f7e6bd" stroke-width="3" fill="none"/>');
-  if(has("Spore Veil"))front.push('<path d="M79 151 Q120 177 161 151 L180 218 Q120 197 60 218Z" fill="#fff9" stroke="#d9cce4" stroke-width="2"/><path d="M88 165L74 210 M105 172L99 214 M135 172L141 214 M152 165L166 210" stroke="#d8c9e2" stroke-width="2"/>');
-  if(has("Starburst Fruiting Body"))front.push('<path d="M120 22L134 69L171 39L153 84L202 82L161 111L190 151L145 132L120 183L103 132L54 153L81 110L38 80L88 82L70 39L108 69Z" fill="'+p.accent+'" opacity=".88" stroke="'+p.dark+'" stroke-width="3"/>');
-  if(has("Regenerative Propagules"))for(let i=0;i<5;i++){let x=36+i*42;front.push('<path d="M'+x+' 180 Q'+(x-19)+' 143 '+x+' 126 Q'+(x+19)+' 143 '+x+' 180Z" fill="#9acb8c" stroke="#5b956b" stroke-width="2"/><circle cx="'+x+'" cy="151" r="3.5" fill="#f4e4a7"/>')}
-  if(has("Subterranean Windows"))for(let x of [92,148])front.push('<ellipse cx="'+x+'" cy="105" rx="13" ry="19" fill="#e8ffff" stroke="#91c7c5" stroke-width="3" opacity=".95"/>');
-  if(has("Living Camouflage"))for(let i=0;i<13;i++)front.push('<ellipse cx="'+(83+(i%4)*20)+'" cy="'+(99+Math.floor(i/4)*22)+'" rx="7" ry="4" fill="'+(i%2?"#718b70":"#b7a47b")+'" opacity=".85"/>');
-  if(has("Photosynthetic Symbiosis"))front.push('<path d="M80 112Q120 83 160 112 M77 145Q120 174 163 145" stroke="#c6f39b" stroke-width="5" opacity=".85" fill="none"/>');
-  if(has("Abyssal Endurance"))back.push('<ellipse cx="120" cy="126" rx="92" ry="94" fill="#dff8ff" opacity=".22"/>');
-  // Distinct non-humanoid body plans: lobed colony, bell, or fungal/pod form.
-  let d=has("Spore Veil")||has("Starburst Fruiting Body")
-    ?"M120 65 C153 52 178 78 169 111 C190 132 161 175 132 169 C111 193 75 172 80 145 C53 122 76 82 99 85 C103 72 111 67 120 65Z"
-    :has("Subterranean Windows")||has("Hydration Beads")
-    ?"M120 57 C155 66 174 94 157 124 C178 151 146 190 120 181 C94 194 62 157 83 128 C62 98 86 64 120 57Z"
-    :"M120 53 C148 57 163 80 155 101 C179 116 167 151 143 154 C139 184 103 190 91 161 C61 153 61 119 84 105 C75 79 94 57 120 53Z";
-  const body='<path d="'+d+'" fill="url(#'+id+')" stroke="'+p.dark+'" stroke-width="3"/>';
-  const sensory='<g fill="'+p.accent+'" stroke="'+p.dark+'" stroke-width="1.5"><circle cx="99" cy="106" r="5"/><circle cx="143" cy="91" r="4"/><circle cx="132" cy="145" r="5"/><circle cx="91" cy="145" r="3.5"/></g>';
-  const core='<ellipse cx="120" cy="119" rx="24" ry="31" fill="'+p.light+'" opacity=".32"/><path d="M120 89Q137 116 120 149Q103 116 120 89Z" fill="'+p.accent+'" opacity=".72"/>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="'+size+'" height="'+size+'" role="img" aria-label="'+escapeHTML(alien.name||"Alien organism")+' with '+escapeHTML(names.join(", "))+'"><defs><radialGradient id="'+id+'"><stop offset="0" stop-color="'+p.light+'"/><stop offset=".72" stop-color="'+p.main+'"/><stop offset="1" stop-color="'+p.dark+'"/></radialGradient><filter id="'+id+'glow"><feGaussianBlur stdDeviation="8"/></filter></defs><ellipse cx="120" cy="218" rx="63" ry="9" fill="#8d789c" opacity=".15"/><ellipse cx="120" cy="120" rx="94" ry="91" fill="'+p.accent+'" opacity=".2" filter="url(#'+id+'glow)"/>'+back.join("")+body+core+sensory+front.join("")+'</svg>';
-}
+  const id="alien"+String(alien.id||"being").replace(/[^a-z0-9]/gi,"");
+  let palette={light:"#eaffff",main:"#a8e6e2",dark:"#5d9fa8",glow:"#d8ffff",accent:"#b9e8e8"};
+  if(has("Stinging Crown")||has("Spore Veil")||has("Starburst Fruiting Body")) palette={light:"#fff0ff",main:"#d6a6dc",dark:"#9564a7",glow:"#ffe2ff",accent:"#f7c8ed"};
+  if(has("Photosynthetic Symbiosis")||has("Hydration Beads")||has("Regenerative Propagules")) palette={light:"#f3ffd9",main:"#a9d99d",dark:"#628e75",glow:"#e6ffd2",accent:"#c8efb7"};
+  if(has("Abyssal Endurance")) palette={light:"#f1ffff",main:"#b8dce9",dark:"#789bad",glow:"#d9f7ff",accent:"#d7f6ff"};
+  if(has("Armored Shell")||has("Desiccation Shield")) palette={light:"#fff5dc",main:"#dfc69e",dark:"#a18168",glow:"#fff0ca",accent:"#f4dfb3"};
 
+  const back=[],front=[];
+  const path=(d,fill,stroke,width=2,extra="")=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
+  const bead=(x,y,r=8)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+id+'glass)" stroke="#f8ffff" stroke-width="2"/><circle cx="'+(x-r*.3)+'" cy="'+(y-r*.35)+'" r="'+(r*.22)+'" fill="#fff" opacity=".9"/>';
+  // Main body: a soft, translucent alien bell with a scalloped lower edge.
+  let bodyPath='M42 124 C40 72 76 37 120 36 C164 37 200 72 198 124 C191 139 178 147 164 142 C151 158 137 159 120 148 C103 159 89 158 76 142 C62 147 49 139 42 124Z';
+  if(has("Subterranean Windows")) bodyPath='M52 146 Q45 117 70 101 Q82 74 120 77 Q158 74 170 101 Q195 117 188 146 Q165 162 120 157 Q75 162 52 146Z';
+  if(has("Digestive Urn")) bodyPath='M55 111 Q58 55 120 48 Q182 55 185 111 Q181 151 151 158 Q120 169 89 158 Q59 151 55 111Z';
+  if(has("Starburst Fruiting Body")) bodyPath='M75 110 Q74 63 120 52 Q166 63 165 110 Q163 143 120 153 Q77 143 75 110Z';
+
+  // Traits create anatomy, not floating badges.
+  if(has("Hydration Beads")) {
+    for(let i=0;i<7;i++){const x=27+(i%4)*61,y=154+Math.floor(i/4)*28;back.push(path('M120 135 Q'+(x-12)+' '+(y-20)+' '+x+' '+y,'none','#76b99b',3));front.push(bead(x,y,8+(i%3)*2));}
+  }
+  if(has("Subterranean Windows")) {
+    back.push(path('M65 144 Q120 171 175 144','none','#7caeaa',5));
+    front.push('<g fill="#efffff" fill-opacity=".9" stroke="#a8dcd8" stroke-width="3"><path d="M78 111 Q70 75 91 64 Q111 78 101 113Z"/><path d="M139 113 Q129 78 150 64 Q171 75 162 111Z"/></g>');
+    front.push('<path d="M87 104Q91 81 94 77 M148 104Q152 81 155 77" stroke="#fff" stroke-width="3" fill="none"/>');
+  }
+  if(has("Desiccation Shield")||has("Armored Shell")) {
+    front.push('<g fill="none" stroke="#b58e67" stroke-width="7" stroke-linejoin="round"><path d="M120 39 Q177 42 188 101 L179 143 Q151 164 120 157 Q89 164 61 143 L52 101 Q63 42 120 39Z"/><path d="M68 83Q120 103 172 83 M58 116Q120 139 182 116 M83 145Q120 154 157 145"/></g>');
+    front.push('<g fill="#fff3d7" opacity=".78"><path d="M120 44L133 77L120 96L107 77Z"/><path d="M68 87L95 95L83 119L60 108Z"/><path d="M172 87L145 95L157 119L180 108Z"/></g>');
+  }
+  if(has("Abyssal Endurance")) {
+    back.push('<ellipse cx="120" cy="112" rx="104" ry="91" fill="#dffaff" opacity=".34" filter="url(#'+id+'blur)"/>');
+    front.push('<path d="M67 133Q120 165 173 133" fill="none" stroke="#d5f7ff" stroke-width="5" opacity=".8"/>');
+  }
+  if(has("Adhesive Capture")) {
+    for(let i=0;i<7;i++){const x=55+i*22,lean=(i-3)*8;back.push(path('M'+x+' 128 Q'+(x+lean)+' 161 '+(x+lean*1.5)+' 193','none','#83b8b4',3));front.push(bead(x+lean*1.5,193,6+(i%2)*2));}
+  }
+  if(has("Snap Trap")) {
+    front.push('<g stroke="#6f9d76" stroke-width="3" stroke-linejoin="round"><path d="M55 133 Q29 91 61 83 Q91 84 104 126 Q82 150 55 133Z" fill="#bde5a0"/><path d="M185 133 Q211 91 179 83 Q149 84 136 126 Q158 150 185 133Z" fill="#bde5a0"/></g>');
+    for(let i=0;i<5;i++){front.push(path('M'+(61+i*7)+' '+(93+i*5)+' l5 8','none','#f9f5d8',2));front.push(path('M'+(179-i*7)+' '+(93+i*5)+' l-5 8','none','#f9f5d8',2));}
+  }
+  if(has("Digestive Urn")) {
+    front.push('<g><path d="M43 104 Q34 92 49 87 Q63 83 75 96 L70 147 Q59 160 47 147Z" fill="#d8b9e8" stroke="#9878b0" stroke-width="3"/><ellipse cx="59" cy="96" rx="17" ry="7" fill="#fff5ff" stroke="#9878b0" stroke-width="3"/><path d="M165 96 Q177 83 191 87 Q206 92 197 104 L193 147 Q181 160 170 147Z" fill="#d8b9e8" stroke="#9878b0" stroke-width="3"/><ellipse cx="181" cy="96" rx="17" ry="7" fill="#fff5ff" stroke="#9878b0" stroke-width="3"/></g>');
+  }
+  if(has("Filter Fans")) {
+    for(let s of [-1,1]){const x=120+s*40;back.push(path('M'+x+' 126 Q'+(x+s*30)+' 87 '+(x+s*45)+' 63','none','#a58ac6',4));for(let j=0;j<7;j++)front.push(path('M'+(x+s*j*4)+' '+(124-j*5)+' Q'+(x+s*(22+j*3))+' '+(94-j*5)+' '+(x+s*(40+j*2))+' '+(69-j*3),'none',j%2?'#e7d8ff':'#b8a1df',2));}
+  }
+  if(has("Photosynthetic Symbiosis")) {
+    front.push('<g fill="#8ccf88" stroke="#eaffd8" stroke-width="2"><circle cx="79" cy="111" r="8"/><circle cx="95" cy="139" r="6"/><circle cx="159" cy="105" r="8"/><circle cx="174" cy="132" r="7"/><circle cx="120" cy="76" r="7"/><circle cx="137" cy="145" r="6"/></g><path d="M72 123Q120 159 168 123" fill="none" stroke="#9ee09b" stroke-width="5" opacity=".7"/>');
+  }
+  if(has("Stinging Crown")) {
+    for(let i=0;i<12;i++){const a=(-170+i*30)*Math.PI/180,x=120+Math.cos(a)*91,y=108+Math.sin(a)*79;back.push(path('M120 111 Q'+(120+Math.cos(a)*60)+' 63 '+x+' '+y,'none',i%2?'#c38acb':'#e6a5c9',5));front.push('<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+palette.accent+'" stroke="#fff" stroke-width="2"/>');}
+  }
+  if(has("Living Camouflage")) {
+    for(let i=0;i<18;i++){const x=68+(i%5)*21,y=83+Math.floor(i/5)*20;front.push('<ellipse cx="'+x+'" cy="'+y+'" rx="'+(5+i%3*2)+'" ry="'+(4+i%2*2)+'" fill="'+(i%2?'#a9a18a':'#839a85')+'" stroke="#d9d0b8" stroke-width="1.5"/>');}
+  }
+  if(has("Regenerative Propagules")) {
+    for(let i=0;i<6;i++){const x=40+i*32,y=166-(i%2)*12;front.push(path('M'+x+' '+y+' Q'+(x-15)+' '+(y-25)+' '+x+' '+(y-34)+' Q'+(x+15)+' '+(y-25)+' '+x+' '+y,'#a8d995','#6f9f70',2));front.push('<circle cx="'+x+'" cy="'+(y-21)+'" r="3" fill="#f6e4a9"/>');}
+  }
+  if(has("Spore Veil")) {
+    front.push('<path d="M75 139 Q120 160 165 139 L187 201 Q120 180 53 201Z" fill="#fff9" stroke="#e7d9ed" stroke-width="2"/>');
+    for(let i=0;i<9;i++)front.push(path('M'+(78+i*10)+' 147 Q'+(70+i*12)+' 175 '+(64+i*14)+' 195','none','#d9c9e6',1.5));
+  }
+  if(has("Starburst Fruiting Body")) {
+    front.push('<path d="M120 12 L133 65 L174 34 L153 82 L207 79 L164 111 L192 157 L145 137 L120 190 L103 137 L48 157 L77 111 L33 79 L87 82 L66 34 L107 65Z" fill="#f8d4ed" fill-opacity=".78" stroke="#c58ac5" stroke-width="3"/>');
+    front.push('<path d="M120 70Q137 94 120 119Q103 94 120 70Z" fill="#fff1c9" stroke="#d49bbd" stroke-width="2"/>');
+  }
+
+  const face='<g><ellipse cx="103" cy="112" rx="4.5" ry="6.5" fill="#59465f"/><ellipse cx="137" cy="112" rx="4.5" ry="6.5" fill="#59465f"/><circle cx="104" cy="110" r="1.5" fill="#fff"/><circle cx="138" cy="110" r="1.5" fill="#fff"/><path d="M113 130Q120 137 127 130" fill="none" stroke="#936b83" stroke-width="3" stroke-linecap="round"/><ellipse cx="88" cy="128" rx="8" ry="4" fill="#f3a6bd" opacity=".32"/><ellipse cx="152" cy="128" rx="8" ry="4" fill="#f3a6bd" opacity=".32"/></g>';
+  const shine='<path d="M61 116Q61 66 104 48Q137 38 164 66" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".62"/><path d="M120 50Q109 87 120 148" fill="none" stroke="#fff" stroke-width="2" opacity=".28"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 230" width="'+size+'" height="'+size+'" role="img" aria-label="'+escapeHTML(alien.name||"Alien organism")+' with '+escapeHTML(names.join(", "))+'"><defs><linearGradient id="'+id+'body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+palette.light+'" stop-opacity=".95"/><stop offset=".58" stop-color="'+palette.main+'" stop-opacity=".86"/><stop offset="1" stop-color="'+palette.dark+'" stop-opacity=".94"/></linearGradient><radialGradient id="'+id+'glass" cx="28%" cy="22%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#dfffff"/><stop offset="1" stop-color="#83c9d0"/></radialGradient><filter id="'+id+'blur"><feGaussianBlur stdDeviation="10"/></filter></defs><ellipse cx="120" cy="216" rx="61" ry="8" fill="'+palette.dark+'" opacity=".13"/><ellipse cx="120" cy="112" rx="92" ry="88" fill="'+palette.glow+'" opacity=".34" filter="url(#'+id+'blur)"/>'+back.join("")+'<path d="'+bodyPath+'" fill="url(#'+id+'body)" stroke="#f8ffff" stroke-opacity=".88" stroke-width="3"/><path d="M59 116Q61 66 104 48Q137 38 164 66Q177 82 181 110Q151 83 120 87Q87 82 59 116Z" fill="#fff" opacity=".18"/>'+shine+face+front.join("")+'</svg>';
+}
 function renderBabyAppearance(baby) {
   const stage=document.getElementById("babyArt");
   stage.innerHTML=renderAlienSVG(baby,240);
