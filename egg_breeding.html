@@ -372,8 +372,8 @@ select {
   </section>
 
   <section class="panel">
-    <h2 class="section-title">The 15 Foundational Alien Species</h2>
-    <p class="gallery-intro">Each alien species has recognizable organism-inspired anatomy. Biological elements are inherited adaptations layered onto its species body plan.</p>
+    <h2 class="section-title">The 12 Foundational Alien Species</h2>
+    <p class="gallery-intro">Each alien species has its own recognizable organism-inspired body plan. Genetic traits and elements are inherited adaptations layered onto that anatomy.</p>
     <div class="element-gallery" id="elementGallery"></div>
   </section>
 
@@ -483,111 +483,18 @@ const alienBreedingTraits = {
 
 // ----------------------------------
 const alienSpecies = [
-  {
-    "id": "string-of-pearls",
-    "name": "String of Pearls",
-    "inspiration": "Curio rowleyanus",
-    "trait": "Hydration Beads",
-    "description": "Trailing stems lined with plump spherical water-storing beads."
-  },
-  {
-    "id": "baby-toes",
-    "name": "Baby Toes",
-    "inspiration": "Fenestraria rhopalophylla",
-    "trait": "Subterranean Windows",
-    "description": "Mostly buried body with upright fleshy fingers and translucent window tips."
-  },
-  {
-    "id": "little-brown-barnacle",
-    "name": "Little Brown Barnacle",
-    "inspiration": "Barnacle",
-    "trait": "Desiccation Shield",
-    "description": "Compact conical shell with overlapping plates and a closable opening."
-  },
-  {
-    "id": "baikal-hydra",
-    "name": "Baikal Hydra",
-    "inspiration": "Hydra",
-    "trait": "Abyssal Endurance",
-    "description": "Slender tubular polyp with a basal foot and fine tentacle crown."
-  },
-  {
-    "id": "sundew",
-    "name": "Sundew",
-    "inspiration": "Drosera",
-    "trait": "Adhesive Capture",
-    "description": "Low rosette with delicate stalks tipped by sparkling sticky droplets."
-  },
-  {
-    "id": "venus-flytrap",
-    "name": "Venus Flytrap",
-    "inspiration": "Dionaea muscipula",
-    "trait": "Snap Trap",
-    "description": "Paired hinged leaf traps with unmistakable tooth-like margins."
-  },
-  {
-    "id": "pitcher-plant",
-    "name": "Pitcher Plant",
-    "inspiration": "Nepenthes",
-    "trait": "Digestive Urn",
-    "description": "Hollow pitcher chambers with flared rims and little lids."
-  },
-  {
-    "id": "barnacle",
-    "name": "Barnacle",
-    "inspiration": "Barnacle",
-    "trait": "Filter Fans",
-    "description": "Plated shell that opens to reveal feathery jointed feeding fans."
-  },
-  {
-    "id": "green-hydra",
-    "name": "Green Hydra",
-    "inspiration": "Hydra viridissima",
-    "trait": "Photosynthetic Symbiosis",
-    "description": "Translucent green tubular hydra with a basal foot and tentacles."
-  },
-  {
-    "id": "sea-anemone",
-    "name": "Sea Anemone",
-    "inspiration": "Sea anemone",
-    "trait": "Stinging Crown",
-    "description": "Soft central column topped by a full crown of flowing tentacles."
-  },
-  {
-    "id": "armored-mollusk",
-    "name": "Armored Mollusk",
-    "inspiration": "Mollusks and barnacles",
-    "trait": "Armored Shell",
-    "description": "Soft mantle protected by a recognizable ridged, layered shell."
-  },
-  {
-    "id": "painted-anemone",
-    "name": "Painted Anemone",
-    "inspiration": "Painted anemone",
-    "trait": "Living Camouflage",
-    "description": "Soft anemone body and tentacles with mottled pebble-like markings."
-  },
-  {
-    "id": "plover-eggs-succulent",
-    "name": "Plover Eggs Succulent",
-    "inspiration": "Adromischus cooperi",
-    "trait": "Regenerative Propagules",
-    "description": "Plump spotted succulent leaves with detachable leaf-shaped plantlets."
-  },
-  {
-    "id": "veiled-lady",
-    "name": "Veiled Lady",
-    "inspiration": "Phallus indusiatus",
-    "trait": "Spore Veil",
-    "description": "Mushroom with a distinct cap, stem, and delicate hanging lace skirt."
-  },
-  {
-    "id": "devils-cigar",
-    "name": "Devil's Cigar",
-    "inspiration": "Chorioactis geaster",
-    "trait": "Starburst Fruiting Body",
-    "description": "Dark cigar-shaped fungal pod that splits into a many-pointed star."
-  }
+  {id:"carnivorous-plants",name:"Carnivorous Plants",inspiration:"Venus flytraps, pitcher plants and sundews",trait:"Carnivorous Adaptations",description:"Living plant bodies with hinged traps, pitcher chambers, sticky capture leaves and specialized feeding structures."},
+  {id:"sea-anemones",name:"Sea Anemones",inspiration:"Sea anemones",trait:"Stinging Tentacles",description:"A soft central column anchored by a basal foot and surrounded by a crown of flowing tentacles."},
+  {id:"mushrooms",name:"Mushrooms",inspiration:"Fungi",trait:"Spore Structures",description:"Fungal bodies with recognizable caps, stems, gills, pores or delicate veils."},
+  {id:"succulents",name:"Succulents",inspiration:"Succulent plants",trait:"Water Storage",description:"Compact plant bodies built from thick water-storing leaves, rosettes, stems and plantlets."},
+  {id:"barnacles",name:"Barnacles",inspiration:"Barnacles",trait:"Protective Plates",description:"Conical, plated shells with a closable opening and feathery feeding appendages."},
+  {id:"sea-squirts",name:"Sea Squirts",inspiration:"Tunicates",trait:"Siphon Filters",description:"Soft, sac-like bodies with two distinct siphon openings that draw in and expel water."},
+  {id:"sponges",name:"Sponges",inspiration:"Marine sponges",trait:"Porous Waterways",description:"Porous branching or vase-shaped bodies with visible openings and flowing water channels."},
+  {id:"corals",name:"Corals",inspiration:"Hard and soft corals",trait:"Colony Branching",description:"Branching, plated or rounded colonies made of many tiny polyps with small tentacle crowns."},
+  {id:"oysters",name:"Oysters",inspiration:"Oysters",trait:"Ruffled Shell",description:"Irregular layered shells opening around a soft mantle and pearly inner surface."},
+  {id:"mussels",name:"Mussels",inspiration:"Marine mussels",trait:"Byssal Threads",description:"Elongated dark two-part shells with a narrow hinge and strong attachment threads."},
+  {id:"giant-clams",name:"Giant Clams",inspiration:"Giant clams",trait:"Mantle Folds",description:"Large ribbed paired shells framing a vivid, folded and colorful mantle."},
+  {id:"sea-lilies",name:"Sea Lilies",inspiration:"Crinoids",trait:"Feathered Arms",description:"A stalked marine animal with a central cup and many feathery, branching arms."}
 ];
 
 // 2. ALIEN COLLECTION
@@ -596,7 +503,7 @@ const alienSpecies = [
 let aliens = [
   {
     id:"luna",
-    speciesId:"string-of-pearls",
+    speciesId:"sea-anemones",
     name:"Luna",
     emoji:"🪼",
     generation:1,
@@ -604,7 +511,7 @@ let aliens = [
   },
   {
     id:"nova",
-    speciesId:"veiled-lady",
+    speciesId:"mushrooms",
     name:"Nova",
     emoji:"🍄",
     generation:1,
@@ -612,7 +519,7 @@ let aliens = [
   },
   {
     id:"pearl",
-    speciesId:"barnacle",
+    speciesId:"oysters",
     name:"Pearl",
     emoji:"🐚",
     generation:1,
@@ -620,7 +527,7 @@ let aliens = [
   },
   {
     id:"sol",
-    speciesId:"baby-toes",
+    speciesId:"succulents",
     name:"Sol",
     emoji:"🌱",
     generation:1,
@@ -824,7 +731,8 @@ function renderAlienSVG(alien, size=220) {
     "Filter Fans":"barnacle","Photosynthetic Symbiosis":"green-hydra","Stinging Crown":"sea-anemone","Armored Shell":"armored-mollusk",
     "Living Camouflage":"painted-anemone","Regenerative Propagules":"plover-eggs-succulent","Spore Veil":"veiled-lady","Starburst Fruiting Body":"devils-cigar"
   };
-  const speciesId=alien.speciesId || speciesByTrait[names[0]] || "sea-anemone";
+  const rawSpeciesId=alien.speciesId || speciesByTrait[names[0]] || "sea-anemone";
+  const speciesId=({"carnivorous-plants":"venus-flytrap","sea-anemones":"sea-anemone","mushrooms":"veiled-lady","succulents":"plover-eggs-succulent","barnacles":"barnacle","sea-squirts":"baikal-hydra","sponges":"pitcher-plant","corals":"sea-anemone","oysters":"armored-mollusk","mussels":"armored-mollusk","giant-clams":"armored-mollusk","sea-lilies":"sea-anemone"})[rawSpeciesId] || rawSpeciesId;
   const palettes={
     "string-of-pearls":["#d8f5c9","#79b98a","#477e68"],
     "baby-toes":["#e2f7d9","#a8d8ae","#6b9e83"],
