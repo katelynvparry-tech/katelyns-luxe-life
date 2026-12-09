@@ -93,20 +93,105 @@ $("tutorialSkip").onclick=closeTutorial;
 $("helpButton").onclick=showTutorial;
 try{if(!localStorage.getItem("seAilenTutorialSeen"))showTutorial()}catch(e){showTutorial()}
 if(!window.Phaser){$("game").innerHTML="<p style='padding:40px;text-align:center'>Game loading failed. Please refresh.</p>";return}
-class World extends Phaser.Scene{constructor(){super("World")}create(){
-this.cameras.main.setBackgroundColor("#aee1e5");
-for(let i=0;i<12;i++){let x=(i*137)%1050,y=35+(i*71)%170;this.add.ellipse(x,y,65,24,0xffffff,.48);this.add.ellipse(x+19,y-7,34,20,0xffffff,.5)}
-// Floating island layers
-let g=this.add.graphics();g.fillStyle(0x8a6c5b);g.fillPoints([{x:160,y:325},{x:500,y:445},{x:850,y:325},{x:765,y:440},{x:500,y:525},{x:245,y:440}],true);g.fillStyle(0x78b783);g.fillPoints([{x:120,y:320},{x:500,y:190},{x:890,y:320},{x:500,y:455}],true);g.lineStyle(8,0x55966e);g.strokePoints([{x:120,y:320},{x:500,y:190},{x:890,y:320},{x:500,y:455},{x:120,y:320}],true);
-g.fillStyle(0x9ad5ca);g.fillEllipse(500,326,210,54);g.lineStyle(5,0xd9f5df);g.strokeEllipse(500,326,210,54);
-for(let i=0;i<35;i++){let x=175+Math.random()*650,y=255+Math.random()*140;this.add.ellipse(x,y,8,17,Math.random()>.5?0x4e9a70:0x85b97e).setRotation(Math.random()*3).setDepth(y)}
-this.building(300,300,"HATCHERY","🥚",0xf4d38b,()=>open("hatchery"));this.building(700,300,"FOOD FARM","🌾",0x9bcf8c,()=>open("farm"));this.building(500,390,"TIDEPOOL","🪸",0x8ed3d2,()=>{s.coins+=15;s.energy+=10;earnXP(3);save();message("🪙 Collected 15 coins and 10 bio-energy from your habitat!")});
-this.creature(500,270);
-this.add.text(500,100,"TIDEGLASS ISLAND",{fontFamily:"Fredoka",fontSize:"25px",color:"#376b59",stroke:"#ffffff",strokeThickness:5}).setOrigin(.5);
-this.add.text(500,132,"A HOME FOR YOUR FIRST SPECIES",{fontFamily:"Nunito",fontSize:"11px",fontStyle:"bold",letterSpacing:3,color:"#58846c"}).setOrigin(.5);
+class World extends Phaser.Scene{
+constructor(){super("World")}
+create(){
+ const cam=this.cameras.main;
+ cam.setBackgroundColor("#9edce5");
+ // Soft sky, distant cloud banks and tiny floating islets.
+ for(let i=0;i<13;i++){
+   const x=35+(i*173)%930, y=38+(i*67)%155;
+   this.add.ellipse(x,y,82,25,0xffffff,.42);
+   this.add.ellipse(x+20,y-9,43,24,0xffffff,.48);
+   this.add.ellipse(x-22,y-4,37,19,0xffffff,.38);
+ }
+ const g=this.add.graphics();
+ const poly=(pts,color,alpha=1,stroke=null,width=1)=>{
+   g.fillStyle(color,alpha);g.fillPoints(pts,true);
+   if(stroke!==null){g.lineStyle(width,stroke,1);g.strokePoints(pts,true)}
+ };
+ // Distant floating islets give the world a sense of scale.
+ [[95,215,62],[875,190,76],[890,410,45],[125,420,38]].forEach(([x,y,r],i)=>{
+   this.add.ellipse(x,y+14,r*1.55,r*.48,0x6d9e9c,.22);
+   this.add.ellipse(x,y,r*1.5,r*.55,0x75b8b4,.8);
+   this.add.ellipse(x,y-5,r*1.25,r*.42,0x9dd9c6,.95);
+   this.add.circle(x-10,y-15,7,0x74b58a,.9);
+ });
+ // Waterfall ribbons behind the island.
+ const falls=this.add.graphics();
+ [[340,368,25,145],[660,368,22,130]].forEach(([x,y,w,h])=>{
+   falls.fillStyle(0x65c6d2,.75);falls.fillPoints([{x:x-w/2,y},{x:x+w/2,y},{x:x+w*.9,y:y+h},{x:x-w*.7,y:y+h}],true);
+   falls.fillStyle(0xd8ffff,.65);falls.fillPoints([{x:x-4,y:y+5},{x:x+3,y:y+5},{x:x+10,y:y+h-8},{x:x+2,y:y+h-8}],true);
+   for(let k=0;k<5;k++)this.add.circle(x+(k-2)*10,y+h+Math.random()*13,3+Math.random()*3,0xd7ffff,.55);
+ });
+ // Floating island: layered rock underside and lush, faceted top.
+ poly([{x:500,y:345},{x:850,y:270},{x:790,y:405},{x:500,y:515},{x:210,y:405},{x:150,y:270}],0x765b50);
+ poly([{x:500,y:380},{x:790,y:300},{x:750,y:410},{x:500,y:495},{x:250,y:410},{x:210,y:300}],0x9a7660);
+ poly([{x:500,y:130},{x:865,y:275},{x:500,y:430},{x:135,y:275}],0x579b72,1,0x3e805e,7);
+ poly([{x:500,y:145},{x:837,y:277},{x:500,y:415},{x:163,y:277}],0x8bc98d);
+ poly([{x:500,y:145},{x:837,y:277},{x:500,y:300},{x:163,y:277}],0xa5d99b,.55);
+ // Small rock strata on the island's front edge.
+ for(let i=0;i<15;i++){
+   const x=240+i*36,y=405+Math.sin(i*.48)*24;
+   this.add.ellipse(x,y,27,9,i%2?0x8b6d5a:0xb18a6d,.9).setDepth(2);
+ }
+ // Lagoon, shallow water and sandy shoreline.
+ this.add.ellipse(500,294,290,110,0x5db9b7,.78).setDepth(3);
+ this.add.ellipse(500,286,250,82,0x8ed8d0,.92).setDepth(4);
+ this.add.ellipse(500,278,190,52,0xb5e7d7,.65).setDepth(5);
+ // Meandering pale stone path across the island.
+ const path=this.add.graphics();
+ path.lineStyle(31,0xc9b88d,1);path.beginPath();path.moveTo(280,285);path.lineTo(365,315);path.lineTo(450,300);path.lineTo(530,335);path.lineTo(625,315);path.lineTo(720,278);path.strokePath();
+ path.lineStyle(22,0xeee0b8,1);path.beginPath();path.moveTo(280,285);path.lineTo(365,315);path.lineTo(450,300);path.lineTo(530,335);path.lineTo(625,315);path.lineTo(720,278);path.strokePath();
+ // A little arched bridge over the lagoon.
+ const bridge=this.add.container(500,316);
+ bridge.add([this.add.ellipse(0,13,130,25,0x376d62,.2),this.add.rectangle(0,0,116,15,0x9a7152).setStrokeStyle(3,0xf1d7a0),this.add.rectangle(-48,-8,5,26,0x815c46),this.add.rectangle(-24,-8,5,26,0x815c46),this.add.rectangle(0,-8,5,26,0x815c46),this.add.rectangle(24,-8,5,26,0x815c46),this.add.rectangle(48,-8,5,26,0x815c46)]);
+ bridge.setDepth(9);
+ // Trees and flowering plants, arranged around the playable clearing.
+ const tree=(x,y,scale=1,tone=0x438d62)=>{
+   const c=this.add.container(x,y);
+   c.add([this.add.ellipse(0,22,48*scale,14*scale,0x315f4c,.2),this.add.rectangle(0,0,10*scale,34*scale,0x8b6548),this.add.circle(-10*scale,-17*scale,20*scale,tone),this.add.circle(10*scale,-23*scale,23*scale,tone===0x438d62?0x5aa66f:0x70b779),this.add.circle(0,-39*scale,17*scale,0x83c77d)]);
+   c.setDepth(y);this.tweens.add({targets:c,angle:{from:-1.4,to:1.4},duration:2200+Math.random()*900,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+ };
+ [[215,252,.9],[280,218,.7],[380,205,.65],[620,204,.7],[725,225,.9],[790,270,.72],[230,340,.72],[760,345,.8],[355,370,.55],[650,370,.6]].forEach((v,i)=>tree(v[0],v[1],v[2],i%3===0?0x367e5b:0x4b9866));
+ for(let i=0;i<48;i++){
+   const x=190+Math.random()*620,y=225+Math.random()*150;
+   if((x>405&&x<600&&y>265&&y<350)||(x>270&&x<370&&y>270&&y<330)||(x>650&&x<760&&y>260&&y<325))continue;
+   const flower=this.add.container(x,y);
+   flower.add([this.add.ellipse(0,3,5,10,0x5a9a68),this.add.circle(-4,-2,3,i%3===0?0xf5b6c5:i%3===1?0xffe28e:0xffffff),this.add.circle(4,-2,3,i%3===0?0xf5b6c5:i%3===1?0xffe28e:0xffffff),this.add.circle(0,-6,3,0xffe8a6)]);
+   flower.setDepth(y);
+ }
+ // Soft stepping stones along the path.
+ for(let i=0;i<14;i++){const x=300+i*29,y=290+Math.sin(i*.8)*20;this.add.ellipse(x,y+9,16,7,0xb7a77e).setDepth(8)}
+ // Buildings and resident creature sit on the island rather than on top of a UI panel.
+ this.building(315,285,"HATCHERY","🥚",0xf4d38b,()=>open("hatchery"));
+ this.building(700,278,"FOOD FARM","🌾",0x9bcf8c,()=>open("farm"));
+ this.building(500,374,"TIDEPOOL","🪸",0x8ed3d2,()=>{s.coins+=15;s.energy+=10;earnXP(3);save();message("🪙 Collected 15 coins and 10 bio-energy from your habitat!")});
+ this.creature(500,244);
+ this.add.text(500,76,"TIDEGLASS ISLAND",{fontFamily:"Fredoka",fontSize:"27px",color:"#376b59",stroke:"#ffffff",strokeThickness:6}).setOrigin(.5).setDepth(30);
+ this.add.text(500,108,"A LIVING HOME ABOVE THE SEA",{fontFamily:"Nunito",fontSize:"11px",fontStyle:"bold",letterSpacing:3,color:"#58846c",stroke:"#ffffff",strokeThickness:3}).setOrigin(.5).setDepth(30);
+ // Mouse wheel gently zooms the island; drag empty sky to look around.
+ cam.setBounds(0,0,1000,560);
+ this.input.on("wheel",(pointer,objects,dx,dy)=>{cam.setZoom(Phaser.Math.Clamp(cam.zoom-dy*.0007,.82,1.35))});
+ let drag=null;
+ this.input.on("pointerdown",p=>{if(p.downElement&&p.downElement.tagName==="CANVAS"&&p.button===0)drag={x:p.x,y:p.y,sx:cam.scrollX,sy:cam.scrollY}});
+ this.input.on("pointerup",()=>drag=null);
+ this.input.on("pointermove",p=>{if(drag&&p.isDown){cam.scrollX=drag.sx-(p.x-drag.x)/cam.zoom;cam.scrollY=drag.sy-(p.y-drag.y)/cam.zoom}});
 }
-building(x,y,label,emoji,color,fn){let c=this.add.container(x,y);c.add([this.add.ellipse(0,32,120,25,0x345b46,.18),this.add.ellipse(0,15,105,32,0x80b58a),this.add.rectangle(0,-15,73,62,color).setStrokeStyle(4,0xffffff),this.add.triangle(0,-62,-48,25,48,25,0,-28,0xc78e6d),this.add.text(0,-17,emoji,{fontSize:"36px"}).setOrigin(.5),this.add.text(0,48,label,{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#315c49",backgroundColor:"#fffdf0",padding:{x:8,y:4}}).setOrigin(.5)]);c.setSize(125,120);c.setInteractive(new Phaser.Geom.Rectangle(-62,-75,124,130),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",fn)}
-creature(x,y){let c=this.add.container(x,y);let t=this.add.graphics();t.lineStyle(7,0xd88f9f);for(let i=0;i<7;i++){t.beginPath();t.moveTo(-22+i*7,8);t.lineTo(-32+i*10,42+(i%3)*8);t.strokePath()}c.add([this.add.ellipse(0,3,93,75,0xf5b4c0,.25),t,this.add.ellipse(0,-7,68,60,0xe99eae).setStrokeStyle(4,0xffe9e4),this.add.ellipse(0,-24,55,42,0xf5c4bc),this.add.circle(-12,-25,4,0x38584d),this.add.circle(12,-25,4,0x38584d),this.add.ellipse(0,-13,13,5,0xc87986),this.add.text(0,62,"PELAGIA",{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#855a68"}).setOrigin(.5)]);c.setSize(100,120);c.setInteractive(new Phaser.Geom.Rectangle(-50,-55,100,120),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",()=>{open("collection")});this.tweens.add({targets:c,y:y-10,duration:1500,yoyo:true,repeat:-1,ease:"Sine.easeInOut"})}
+building(x,y,label,emoji,color,fn){
+ const c=this.add.container(x,y);
+ c.add([this.add.ellipse(0,35,130,27,0x345b46,.2),this.add.ellipse(0,17,112,35,0x70ad7c),this.add.rectangle(0,-10,76,62,color).setStrokeStyle(4,0xfff9e9),this.add.triangle(0,-58,-51,25,51,25,0,-28,0xb77f61).setStrokeStyle(3,0xf8e5bc),this.add.rectangle(0,8,18,36,0x8d654b),this.add.text(0,-19,emoji,{fontSize:"34px"}).setOrigin(.5),this.add.text(0,56,label,{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#315c49",backgroundColor:"#fffdf0",padding:{x:8,y:4}}).setOrigin(.5)]);
+ c.setDepth(y);c.setSize(130,130);c.setInteractive(new Phaser.Geom.Rectangle(-65,-76,130,138),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",fn);
+}
+creature(x,y){
+ const c=this.add.container(x,y);
+ const tent=this.add.graphics();tent.lineStyle(8,0xd88f9f,1);
+ for(let i=0;i<8;i++){const a=(i/8)*Math.PI*2;tent.beginPath();tent.moveTo(Math.cos(a)*18,Math.sin(a)*13+18);tent.lineTo(Math.cos(a)*34,Math.sin(a)*35+31);tent.strokePath()}
+ c.add([this.add.ellipse(0,34,105,22,0x315f4c,.18),tent,this.add.ellipse(0,8,76,61,0xe99eae).setStrokeStyle(4,0xffe9e4),this.add.ellipse(0,-13,62,48,0xf5c4bc),this.add.circle(-14,-14,5,0x38584d),this.add.circle(14,-14,5,0x38584d),this.add.ellipse(0,0,15,6,0xc87986),this.add.circle(-22,-25,5,0xffe2d9,.8),this.add.circle(22,-25,5,0xffe2d9,.8),this.add.text(0,63,"PELAGIA",{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#855a68"}).setOrigin(.5)]);
+ c.setDepth(y+2);c.setSize(110,130);c.setInteractive(new Phaser.Geom.Rectangle(-55,-57,110,130),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",()=>open("collection"));
+ this.tweens.add({targets:c,y:y-9,duration:1550,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+ this.tweens.add({targets:tent,angle:4,duration:2100,yoyo:true,repeat:-1,ease:"Sine.easeInOut"});
+}
 }
 new Phaser.Game({type:Phaser.AUTO,parent:"game",width:1000,height:560,transparent:false,scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[World]});
 setInterval(()=>{if(s.eggReadyAt||s.cropPlanted){render();if($("modal").classList.contains("open")){let title=$("modalTitle").textContent;if(title.includes("Hatchery"))buildModal("hatchery");if(title.includes("Food Farm"))buildModal("farm")}}},1000);
