@@ -135,6 +135,14 @@ create(){
    const x=240+i*36,y=405+Math.sin(i*.48)*24;
    this.add.ellipse(x,y,27,9,i%2?0x8b6d5a:0xb18a6d,.9).setDepth(2);
  }
+ // Exposed rock facets and tiny hanging roots give the floating land a natural underside.
+ const rockG=this.add.graphics();
+ rockG.fillStyle(0x6e5148,.55);
+ [[255,386,46,15],[335,430,58,17],[425,458,45,14],[560,460,60,18],[675,425,50,16],[755,386,42,13]].forEach(([x,y,w,h])=>rockG.fillEllipse(x,y,w,h));
+ for(let i=0;i<22;i++){
+   const x=245+i*24,y=425+Math.sin(i*.42)*30;
+   if(i%3===0)this.add.line(x,y,x-5,y+20,0x8d735e,.8).setLineWidth(3);
+ }
  // Lagoon, shallow water and sandy shoreline.
  this.add.ellipse(500,294,290,110,0x5db9b7,.78).setDepth(3);
  this.add.ellipse(500,286,250,82,0x8ed8d0,.92).setDepth(4);
@@ -161,6 +169,18 @@ create(){
    flower.add([this.add.ellipse(0,3,5,10,0x5a9a68),this.add.circle(-4,-2,3,i%3===0?0xf5b6c5:i%3===1?0xffe28e:0xffffff),this.add.circle(4,-2,3,i%3===0?0xf5b6c5:i%3===1?0xffe28e:0xffffff),this.add.circle(0,-6,3,0xffe8a6)]);
    flower.setDepth(y);
  }
+ // Ground cover: small moss cushions, fern fronds and scattered stones.
+ for(let i=0;i<18;i++){
+   const x=205+(i*37)%585,y=238+(i*53)%142;
+   if((x>420&&x<585&&y>270&&y<345)||(x>285&&x<370&&y>270&&y<330)||(x>650&&x<750&&y>265&&y<330))continue;
+   this.add.ellipse(x,y,25+(i%4)*5,9+(i%3)*3,i%2?0x68ad78:0x9bcf85,.72).setDepth(y-1);
+   if(i%3===0){
+     const fern=this.add.graphics();fern.lineStyle(2,0x397c58,.9);
+     fern.beginPath();fern.moveTo(x,y+4);fern.lineTo(x+2,y-15);fern.strokePath();
+     for(let k=0;k<3;k++){fern.lineBetween(x+1,y-3-k*5,x-7,y-7-k*5);fern.lineBetween(x+1,y-3-k*5,x+8,y-7-k*5)}
+     fern.setDepth(y+1);
+   }
+ }
  // Soft stepping stones along the path.
  for(let i=0;i<14;i++){const x=300+i*29,y=290+Math.sin(i*.8)*20;this.add.ellipse(x,y+9,16,7,0xb7a77e).setDepth(8)}
  // Buildings and resident creature sit on the island rather than on top of a UI panel.
@@ -180,8 +200,30 @@ create(){
 }
 building(x,y,label,emoji,color,fn){
  const c=this.add.container(x,y);
- c.add([this.add.ellipse(0,35,130,27,0x345b46,.2),this.add.ellipse(0,17,112,35,0x70ad7c),this.add.rectangle(0,-10,76,62,color).setStrokeStyle(4,0xfff9e9),this.add.triangle(0,-58,-51,25,51,25,0,-28,0xb77f61).setStrokeStyle(3,0xf8e5bc),this.add.rectangle(0,8,18,36,0x8d654b),this.add.text(0,-19,emoji,{fontSize:"34px"}).setOrigin(.5),this.add.text(0,56,label,{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#315c49",backgroundColor:"#fffdf0",padding:{x:8,y:4}}).setOrigin(.5)]);
- c.setDepth(y);c.setSize(130,130);c.setInteractive(new Phaser.Geom.Rectangle(-65,-76,130,138),Phaser.Geom.Rectangle.Contains);c.on("pointerdown",fn);
+ const shade=this.add.ellipse(0,39,142,30,0x315b49,.22);
+ const base=this.add.ellipse(0,20,120,38,0x5f9e70);
+ const wall=this.add.rectangle(0,-8,82,65,color).setStrokeStyle(4,0xfff8e8);
+ const side=this.add.rectangle(37,-8,9,61,0x9a795c,.5);
+ const roof=this.add.triangle(0,-48,-56,30,56,30,0,-34,0xa96f55).setStrokeStyle(4,0xf6d9a8);
+ const roofTrim=this.add.triangle(0,-47,-49,25,49,25,0,-28,0xd59a70);
+ const eave=this.add.rectangle(0,-18,112,8,0x805840);
+ const door=this.add.rectangle(0,9,22,39,0x805b45).setStrokeStyle(2,0xf2d9b0);
+ const knob=this.add.circle(7,10,2,0xf8d78b);
+ const winL=this.add.rectangle(-25,-9,16,19,0xbce9e5).setStrokeStyle(3,0xfff6dd);
+ const winR=this.add.rectangle(25,-9,16,19,0xbce9e5).setStrokeStyle(3,0xfff6dd);
+ const sign=this.add.text(0,59,label,{fontFamily:"Nunito",fontSize:"12px",fontStyle:"900",color:"#315c49",backgroundColor:"#fffdf0",padding:{x:9,y:5}}).setOrigin(.5);
+ c.add([shade,base,wall,side,roof,roofTrim,eave,winL,winR,door,knob,sign]);
+ // Distinct little roof details make each building readable without relying on emoji glyphs.
+ if(label==="HATCHERY"){
+   c.add([this.add.ellipse(0,-23,26,19,0xfff7df).setStrokeStyle(2,0xd6b17a),this.add.ellipse(0,-25,14,11,0xf2d9a1),this.add.circle(0,-27,4,0xfffdf1)]);
+ }else if(label==="FOOD FARM"){
+   c.add([this.add.rectangle(0,-27,33,4,0x5c9868),this.add.rectangle(-12,-36,4,19,0x5c9868).setAngle(-28),this.add.rectangle(0,-37,4,22,0x5c9868),this.add.rectangle(12,-35,4,18,0x5c9868).setAngle(28),this.add.ellipse(-12,-45,9,15,0x8fbd68).setAngle(-35),this.add.ellipse(0,-48,9,16,0xa3cb72),this.add.ellipse(12,-44,9,15,0x8fbd68).setAngle(35)]);
+ }else{
+   c.add([this.add.ellipse(0,-22,34,17,0x75c9c9),this.add.ellipse(-11,-25,11,15,0xff9b83),this.add.ellipse(0,-29,10,19,0xffd27f),this.add.ellipse(12,-25,11,15,0xf18fae)]);
+ }
+ c.setDepth(y);c.setSize(145,150);
+ c.setInteractive(new Phaser.Geom.Rectangle(-72,-91,144,160),Phaser.Geom.Rectangle.Contains);
+ c.on("pointerdown",fn);
 }
 creature(x,y){
  const c=this.add.container(x,y);
