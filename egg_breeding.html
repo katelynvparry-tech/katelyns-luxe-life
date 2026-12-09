@@ -302,6 +302,14 @@ select {
   border-radius:14px;
   font:13px Arial,sans-serif;
 }
+.gallery-intro {text-align:center;color:#988a9b;font:14px Arial,sans-serif;margin:-8px 0 22px}
+.element-gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.element-card {background:linear-gradient(145deg,#fff,#fff7fb);border:1px solid #ead9e9;border-radius:18px;padding:13px 10px;text-align:center}
+.element-card svg {display:block;width:100%;max-width:170px;height:auto;margin:0 auto 2px}
+.element-card h3 {font-size:16px;margin:2px 0 5px;color:#68546c}
+.element-card .element-category {font:10px Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#aa8a9f;margin-bottom:7px}
+.element-card p {font:12px/1.45 Arial,sans-serif;color:#8d8090;margin:0}
+
 @media(max-width:650px) {
   .parents {grid-template-columns:1fr}
   .panel {padding:16px}
@@ -361,6 +369,12 @@ select {
     <div id="mutationArea"></div>
     <button class="breed-button" onclick="saveBaby()">♡ ADD TO COLLECTION ♡</button>
     <div class="message" id="saveMessage"></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title">The 15 Foundational Alien Elements</h2>
+    <p class="gallery-intro">Each element has its own alien body plan, inspired by its biological adaptation.</p>
+    <div class="element-gallery" id="elementGallery"></div>
   </section>
 
   <section class="panel">
@@ -699,11 +713,23 @@ function renderAlienSVG(alien, size=220) {
   const back=[],front=[];
   const path=(d,fill,stroke,width=2,extra="")=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
   const bead=(x,y,r=8)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+id+'glass)" stroke="#f8ffff" stroke-width="2"/><circle cx="'+(x-r*.3)+'" cy="'+(y-r*.35)+'" r="'+(r*.22)+'" fill="#fff" opacity=".9"/>';
-  // Main body: a soft, translucent alien bell with a scalloped lower edge.
-  let bodyPath='M42 124 C40 72 76 37 120 36 C164 37 200 72 198 124 C191 139 178 147 164 142 C151 158 137 159 120 148 C103 159 89 158 76 142 C62 147 49 139 42 124Z';
-  if(has("Subterranean Windows")) bodyPath='M52 146 Q45 117 70 101 Q82 74 120 77 Q158 74 170 101 Q195 117 188 146 Q165 162 120 157 Q75 162 52 146Z';
-  if(has("Digestive Urn")) bodyPath='M55 111 Q58 55 120 48 Q182 55 185 111 Q181 151 151 158 Q120 169 89 158 Q59 151 55 111Z';
-  if(has("Starburst Fruiting Body")) bodyPath='M75 110 Q74 63 120 52 Q166 63 165 110 Q163 143 120 153 Q77 143 75 110Z';
+  // Each element has its own body plan rather than sharing one generic cell.
+  let bodyPath='M65 139 C48 119 55 76 84 60 C101 43 139 43 156 60 C185 76 192 119 175 139 C157 162 83 162 65 139Z';
+  if(has("Hydration Beads")) bodyPath='M81 125 C70 106 80 76 104 69 Q120 54 136 69 C160 76 170 106 159 125 Q145 147 120 145 Q95 147 81 125Z';
+  if(has("Subterranean Windows")) bodyPath='M39 157 Q48 124 77 119 Q91 101 120 111 Q149 101 163 119 Q192 124 201 157 Q167 179 120 174 Q73 179 39 157Z';
+  if(has("Desiccation Shield")) bodyPath='M58 124 Q53 71 120 48 Q187 71 182 124 Q174 160 120 165 Q66 160 58 124Z';
+  if(has("Abyssal Endurance")) bodyPath='M92 151 Q83 127 91 101 Q96 72 120 62 Q144 72 149 101 Q157 127 148 151 Q120 168 92 151Z';
+  if(has("Adhesive Capture")) bodyPath='M78 145 Q63 127 77 108 Q87 91 120 94 Q153 91 163 108 Q177 127 162 145 Q143 161 120 158 Q97 161 78 145Z';
+  if(has("Snap Trap")) bodyPath='M87 147 Q69 126 84 96 Q96 77 120 81 Q144 77 156 96 Q171 126 153 147 Q120 164 87 147Z';
+  if(has("Digestive Urn")) bodyPath='M77 151 Q65 127 74 92 Q83 62 120 55 Q157 62 166 92 Q175 127 163 151 Q120 174 77 151Z';
+  if(has("Filter Fans")) bodyPath='M76 147 Q63 126 76 104 Q87 85 120 87 Q153 85 164 104 Q177 126 164 147 Q120 167 76 147Z';
+  if(has("Photosynthetic Symbiosis")) bodyPath='M70 139 Q49 116 68 91 Q79 71 101 80 Q111 51 133 68 Q161 57 172 88 Q193 113 170 141 Q120 169 70 139Z';
+  if(has("Stinging Crown")) bodyPath='M91 151 Q77 128 87 97 Q96 74 120 73 Q144 74 153 97 Q163 128 149 151 Q120 166 91 151Z';
+  if(has("Armored Shell")) bodyPath='M57 123 Q55 71 120 45 Q185 71 183 123 Q173 161 120 166 Q67 161 57 123Z';
+  if(has("Living Camouflage")) bodyPath='M61 142 Q43 119 66 99 L58 80 Q83 67 97 78 Q111 49 132 69 Q158 57 165 82 Q194 89 181 115 Q199 139 169 153 Q119 171 61 142Z';
+  if(has("Regenerative Propagules")) bodyPath='M77 144 Q59 118 79 91 Q91 71 120 79 Q149 71 161 91 Q181 118 163 144 Q120 167 77 144Z';
+  if(has("Spore Veil")) bodyPath='M70 112 Q75 65 120 49 Q165 65 170 112 Q161 137 120 139 Q79 137 70 112Z';
+  if(has("Starburst Fruiting Body")) bodyPath='M92 130 Q82 101 101 78 Q120 58 139 78 Q158 101 148 130 Q120 153 92 130Z';
 
   // Traits create anatomy, not floating badges.
   if(has("Hydration Beads")) {
@@ -846,6 +872,18 @@ function renderCollection() {
     `).join("");
 }
 
+function renderElementGallery() {
+  const gallery=document.getElementById("elementGallery");
+  if(!gallery) return;
+  gallery.innerHTML=alienBreedingTraits.traits.map((trait,index)=>{
+    const specimen={id:"element-"+(index+1),name:trait.name,traits:[trait.name]};
+    return '<article class="element-card">'+renderAlienSVG(specimen,170)+
+      '<div class="element-category">'+escapeHTML(trait.category)+'</div>'+
+      '<h3>'+String(index+1).padStart(2,"0")+'. '+escapeHTML(trait.name)+'</h3>'+
+      '<p>'+escapeHTML(trait.visual_feature)+'</p></article>';
+  }).join("");
+}
+
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -859,6 +897,7 @@ function escapeHTML(value) {
 // Start nursery
 populateSelectors();
 renderCollection();
+renderElementGallery();
 </script>
 </body>
 </html>
