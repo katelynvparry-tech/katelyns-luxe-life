@@ -123,13 +123,128 @@ select {
   100%{transform:scale(1);opacity:1}
 }
 .baby-art {
-  width:180px;height:180px;
-  border-radius:50%;
-  margin:15px auto;
-  display:grid;place-items:center;
-  font-size:100px;
-  background:radial-gradient(circle,#fff 10%,#f8ddec 60%,#d9c9f0);
-  box-shadow:0 0 40px #d5a9db77,inset 0 0 20px white;
+  position:relative;
+  width:260px;height:250px;
+  margin:18px auto;
+  display:flex;align-items:center;justify-content:center;
+  isolation:isolate;overflow:visible;
+  --alien-light:#e8d8f6;--alien-color:#b99bd6;--alien-dark:#80659f;
+}
+.creature-body {
+  position:relative;z-index:3;width:112px;height:132px;
+  border:2px solid #ffffffa0;border-radius:48% 48% 43% 43%;
+  background:radial-gradient(circle at 35% 25%,#fff9,transparent 28%),
+    linear-gradient(145deg,var(--alien-light),var(--alien-color) 65%,var(--alien-dark));
+  box-shadow:inset -12px -12px 22px #34234b30,inset 8px 8px 20px #ffffff70,0 12px 30px #80638b35;
+}
+.creature-eyes {
+  position:absolute;top:48px;left:0;width:100%;text-align:center;
+  color:#45384f;font:24px Arial;letter-spacing:17px;padding-left:17px;
+}
+.feature {position:absolute;pointer-events:none}
+.feature-hydration {inset:0;z-index:2}
+.feature-hydration i {
+  position:absolute;width:19px;height:19px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#eaffd8,#70c89a 60%,#368d70);
+  box-shadow:inset -3px -3px 5px #245c4c55;
+}
+.feature-hydration i:nth-child(1){left:15px;top:65px}
+.feature-hydration i:nth-child(2){left:27px;top:92px}
+.feature-hydration i:nth-child(3){right:15px;top:70px}
+.feature-hydration i:nth-child(4){right:27px;top:100px}
+.feature-hydration i:nth-child(5){left:45px;top:155px}
+.feature-vines {
+  width:190px;height:180px;border-left:4px solid #6baf82;
+  border-right:4px solid #6baf82;border-radius:50%;transform:rotate(12deg);z-index:1;
+}
+.feature-vines:before,.feature-vines:after {
+  content:"";position:absolute;width:45px;height:20px;background:#78bd8b;border-radius:100% 0 100% 0;
+}
+.feature-vines:before{left:-20px;top:35px;transform:rotate(35deg)}
+.feature-vines:after{right:-20px;bottom:35px;transform:rotate(215deg)}
+.feature-tentacles,.feature-sticky,.feature-fans,.feature-propagules {
+  width:190px;height:190px;z-index:5;
+}
+.feature-tentacles i,.feature-sticky i,.feature-fans i {
+  position:absolute;left:94px;top:70px;width:6px;height:75px;
+  border-radius:50%;transform-origin:top center;
+}
+.feature-tentacles i {background:linear-gradient(#e8c0dc,#a67bb9)}
+.feature-tentacles i:nth-child(1){transform:rotate(-78deg)}
+.feature-tentacles i:nth-child(2){transform:rotate(-50deg)}
+.feature-tentacles i:nth-child(3){transform:rotate(-25deg)}
+.feature-tentacles i:nth-child(4){transform:rotate(25deg)}
+.feature-tentacles i:nth-child(5){transform:rotate(50deg)}
+.feature-tentacles i:nth-child(6){transform:rotate(78deg)}
+.feature-sticky i {height:55px;background:#b27caa}
+.feature-sticky i:after {
+  content:"";position:absolute;width:12px;height:12px;left:-3px;top:-7px;
+  border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#b9e7e6 55%,#9e83c5);
+  box-shadow:0 0 10px #b9e7e6;
+}
+.feature-sticky i:nth-child(1){transform:rotate(-65deg)}
+.feature-sticky i:nth-child(2){transform:rotate(-35deg)}
+.feature-sticky i:nth-child(3){transform:rotate(35deg)}
+.feature-sticky i:nth-child(4){transform:rotate(65deg)}
+.feature-shell {
+  width:145px;height:160px;border:9px ridge #d4af70;border-radius:48% 48% 43% 43%;
+  z-index:2;box-shadow:inset 0 0 0 5px #fff7;
+}
+.feature-windows {width:100px;height:35px;top:48px;left:80px;display:flex;gap:12px;z-index:5}
+.feature-windows i {
+  width:30px;height:30px;border-radius:45%;
+  background:radial-gradient(circle,#fff,#c4f4e9aa 65%,#80b6b5);border:2px solid #c6e9e1;
+}
+.feature-pitchers {width:180px;height:160px;z-index:4}
+.feature-pitchers i {
+  position:absolute;width:28px;height:55px;top:70px;
+  background:linear-gradient(90deg,#9a8dca,#e9b8cf,#9a8dca);
+  border:2px solid #fff9;border-radius:8px 8px 45% 45%;
+}
+.feature-pitchers i:before {
+  content:"";position:absolute;width:36px;height:9px;left:-6px;top:-5px;
+  border-radius:50%;background:#d9b5d7;
+}
+.feature-pitchers i:first-child{left:15px;transform:rotate(-20deg)}
+.feature-pitchers i:last-child{right:15px;transform:rotate(20deg)}
+.feature-fans i {height:55px;background:#b9a4d8;transform-origin:bottom}
+.feature-fans i:after {
+  content:"";position:absolute;width:22px;height:35px;left:-9px;top:-28px;
+  border-radius:50% 50% 15% 15%;
+  background:repeating-linear-gradient(90deg,#c4a9d7 0 2px,#f8eafa 2px 4px);
+}
+.feature-fans i:nth-child(1){transform:rotate(-65deg)}
+.feature-fans i:nth-child(2){transform:rotate(-35deg)}
+.feature-fans i:nth-child(3){transform:rotate(35deg)}
+.feature-fans i:nth-child(4){transform:rotate(65deg)}
+.feature-algae {border-radius:50%;box-shadow:0 0 35px 12px #8be1a055}
+.feature-camouflage {
+  width:100px;height:120px;border-radius:50%;z-index:4;
+  background:radial-gradient(ellipse at 20% 30%,#8a9778 0 8%,transparent 10%),
+  radial-gradient(ellipse at 75% 65%,#b1a17c 0 10%,transparent 12%),
+  radial-gradient(ellipse at 45% 85%,#7e927c 0 7%,transparent 9%);
+}
+.feature-propagules i {
+  position:absolute;width:23px;height:34px;border-radius:60% 40% 60% 40%;
+  background:#8fbe88;border:1px solid #e4efc9;
+}
+.feature-propagules i:after {
+  content:"";position:absolute;left:9px;top:13px;width:4px;height:4px;background:#e8d6a0;border-radius:50%;
+}
+.feature-propagules i:nth-child(1){left:10px;top:75px;transform:rotate(-30deg)}
+.feature-propagules i:nth-child(2){right:10px;top:75px;transform:rotate(30deg)}
+.feature-propagules i:nth-child(3){left:25px;bottom:15px;transform:rotate(-45deg)}
+.feature-propagules i:nth-child(4){right:25px;bottom:15px;transform:rotate(45deg)}
+.feature-veil {
+  width:150px;height:95px;top:145px;border-radius:10% 10% 50% 50%;z-index:5;
+  background:repeating-linear-gradient(45deg,#fff9 0 2px,#e9d8ed88 2px 5px);
+  clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);opacity:.9;
+}
+.feature-starburst {
+  width:180px;height:180px;z-index:1;
+  background:repeating-conic-gradient(from 0deg,#e8c9a0 0deg 8deg,transparent 8deg 30deg);
+  clip-path:polygon(50% 0,60% 30%,90% 10%,75% 45%,100% 55%,70% 65%,90% 95%,55% 75%,40% 100%,35% 70%,5% 90%,25% 55%,0 40%,35% 35%);
+  opacity:.7;
 }
 .baby-name {
   font-size:27px;margin:10px 0 5px;
@@ -213,7 +328,7 @@ select {
   <section class="panel" id="babySection">
     <h2 class="section-title">A New Life Is Born!</h2>
     <div class="egg" id="egg">🥚</div>
-    <div class="baby-art" id="babyArt">👾</div>
+    <div class="baby-art" id="babyArt" aria-label="Baby alien appearance"></div>
     <div class="baby-name" id="babyName">Baby Alien</div>
     <div class="muted" id="babyGeneration">Generation 2</div>
     <p id="parentage" class="muted"></p>
@@ -242,22 +357,91 @@ select {
 // ----------------------------------
 
 const alienBreedingTraits = {
-  traits: [
-    {name:"Hydration Beads",category:"Climate",description:"Spherical water-storing leaves arranged along trailing vines."},
-    {name:"Subterranean Windows",category:"Climate",description:"Translucent leaf tips or windows that appear above the soil."},
-    {name:"Desiccation Shield",category:"Climate",description:"A compact protective shell that helps retain moisture."},
-    {name:"Abyssal Endurance",category:"Climate",description:"A pale body suited to cold, dim-water environments."},
-    {name:"Adhesive Capture",category:"Feeding",description:"Sticky tentacle-like stalks that capture food."},
-    {name:"Snap Trap",category:"Feeding",description:"Hinged lobes that close together like toothed jaws."},
-    {name:"Digestive Urn",category:"Feeding",description:"A hollow pitcher-shaped structure with a rim and lid."},
-    {name:"Filter Fans",category:"Feeding",description:"Feathery fans that sweep through water to collect food."},
-    {name:"Photosynthetic Symbiosis",category:"Feeding",description:"A green body with symbiotic algae living within its tissues."},
-    {name:"Stinging Crown",category:"Defense",description:"A crown of tentacles with stinging cells."},
-    {name:"Armored Shell",category:"Defense",description:"A hard outer shell or protective plates."},
-    {name:"Living Camouflage",category:"Defense",description:"Mottled coloring that blends with nearby surroundings."},
-    {name:"Regenerative Propagules",category:"Reproduction",description:"Detached, plump leaves that can produce new plantlets."},
-    {name:"Spore Veil",category:"Reproduction",description:"A delicate lace-like veil beneath a mushroom cap."},
-    {name:"Starburst Fruiting Body",category:"Reproduction",description:"A closed fruiting body that opens into a star-like form."}
+  "catalog_name": "Alien Breeding Game — Sessile Eukaryote Trait Catalog",
+  "catalog_version": 1,
+  "trait_count": 15,
+  "categories": [
+    "climate",
+    "feeding",
+    "defense",
+    "reproduction"
+  ],
+  "traits": [
+    {
+      "name": "Hydration Beads",
+      "category": "climate",
+      "visual_feature": "Spherical, water-storing green leaves arranged along cascading trailing vines."
+    },
+    {
+      "name": "Subterranean Windows",
+      "category": "climate",
+      "visual_feature": "Mostly buried body with translucent leaf tips or windows exposed above the soil."
+    },
+    {
+      "name": "Desiccation Shield",
+      "category": "climate",
+      "visual_feature": "A compact, hard shell that closes to help retain moisture when exposed to air."
+    },
+    {
+      "name": "Abyssal Endurance",
+      "category": "climate",
+      "visual_feature": "A pale, subdued hydra-like body suited to the catalog's cold, dim-water concept."
+    },
+    {
+      "name": "Adhesive Capture",
+      "category": "feeding",
+      "visual_feature": "Fine tentacle-like stalks tipped with glistening sticky droplets."
+    },
+    {
+      "name": "Snap Trap",
+      "category": "feeding",
+      "visual_feature": "Paired hinged leaf lobes that close together like toothed jaws."
+    },
+    {
+      "name": "Digestive Urn",
+      "category": "feeding",
+      "visual_feature": "A hollow, fluid-holding pitcher-shaped leaf with a rim and lid."
+    },
+    {
+      "name": "Filter Fans",
+      "category": "feeding",
+      "visual_feature": "Feathery, jointed cirri that extend from the shell and sweep through the water."
+    },
+    {
+      "name": "Photosynthetic Symbiosis",
+      "category": "feeding",
+      "visual_feature": "A green body associated with symbiotic algae living within its tissues."
+    },
+    {
+      "name": "Stinging Crown",
+      "category": "defense",
+      "visual_feature": "A crown of tentacles armed with stinging cells surrounding the central body."
+    },
+    {
+      "name": "Armored Shell",
+      "category": "defense",
+      "visual_feature": "A hard outer shell or plates that protect the soft body and can close over it."
+    },
+    {
+      "name": "Living Camouflage",
+      "category": "defense",
+      "visual_feature": "Mottled coloration and a surface that can blend with nearby rock, shell, or pebble textures."
+    },
+    {
+      "name": "Regenerative Propagules",
+      "category": "reproduction",
+      "visual_feature": "Plump, spotted leaves; detached leaves can produce new plantlets."
+    },
+    {
+      "name": "Spore Veil",
+      "category": "reproduction",
+      "visual_feature": "A delicate, lace-like white skirt hanging beneath the cap and helping attract flies to the spores."
+    },
+    {
+      "name": "Starburst Fruiting Body",
+      "category": "reproduction",
+      "visual_feature": "A closed, cigar-shaped fruiting body that splits into a star-like form as it opens."
+    }
   ]
 };
 
@@ -429,77 +613,153 @@ function breedAliens(parentA,parentB,traitCatalog,options={}) {
 }
 
 // ----------------------------------
-// 5. BREED BUTTON
+// 5. UNIQUE NAME + TRAIT APPEARANCE
+// ----------------------------------
+
+const alienNameParts = {
+  first:["Ael","Auri","Cyr","Ely","Iri","Lumi","Mira","Nym","Nyx","Ori","Syl","Vey","Zae","Zy","Astra","Evo","Kael","Xy"],
+  middle:["la","ra","ri","the","va","lune","mora","nix","ora","yra","elle","zen","vex","umi","ara","ith","ova","ae"],
+  ending:["a","is","ia","une","yx","ora","elle","ith","ion","ara","umi","os"]
+};
+
+function generateAlienName() {
+  const existing = new Set(aliens.map(a => a.name.toLowerCase()));
+  for (let attempt=0; attempt<200; attempt++) {
+    const pick = list => list[Math.floor(Math.random()*list.length)];
+    const raw = pick(alienNameParts.first)+pick(alienNameParts.middle)+pick(alienNameParts.ending);
+    const name = raw.charAt(0).toUpperCase()+raw.slice(1);
+    if (!existing.has(name.toLowerCase())) return name;
+  }
+  return "Auralith"+Date.now().toString().slice(-6);
+}
+
+const visualTraitMap = {
+  "Hydration Beads":["feature-hydration","feature-vines"],
+  "Subterranean Windows":["feature-windows"],
+  "Desiccation Shield":["feature-shell"],
+  "Abyssal Endurance":["feature-abyssal"],
+  "Adhesive Capture":["feature-sticky"],
+  "Snap Trap":["feature-snap"],
+  "Digestive Urn":["feature-pitchers"],
+  "Filter Fans":["feature-fans"],
+  "Photosynthetic Symbiosis":["feature-algae"],
+  "Stinging Crown":["feature-tentacles"],
+  "Armored Shell":["feature-shell"],
+  "Living Camouflage":["feature-camouflage"],
+  "Regenerative Propagules":["feature-propagules"],
+  "Spore Veil":["feature-veil"],
+  "Starburst Fruiting Body":["feature-starburst"]
+};
+
+function addFeature(stage,className,description) {
+  const el=document.createElement("div");
+  el.className="feature "+className;
+  el.title=description || className;
+  el.setAttribute("aria-label",description || className);
+  const counts={"feature-hydration":5,"feature-tentacles":6,"feature-sticky":4,
+    "feature-windows":2,"feature-pitchers":2,"feature-fans":4,"feature-propagules":4,
+    "feature-snap":2};
+  const count=counts[className] || 0;
+  for(let i=0;i<count;i++) el.appendChild(document.createElement("i"));
+  stage.appendChild(el);
+}
+
+function renderBabyAppearance(baby) {
+  const stage=document.getElementById("babyArt");
+  stage.innerHTML="";
+  const names=baby.traits.map(t=>t.name);
+  let colors={light:"#e8d8f6",main:"#b99bd6",dark:"#80659f"};
+  if(names.includes("Photosynthetic Symbiosis")) colors={light:"#d9f5c7",main:"#80bd91",dark:"#397a61"};
+  else if(names.includes("Abyssal Endurance")) colors={light:"#e3f4f4",main:"#9bbecb",dark:"#597e9d"};
+  else if(names.includes("Hydration Beads")) colors={light:"#d8f4e5",main:"#8bc9a8",dark:"#4c927d"};
+  else if(names.includes("Stinging Crown")) colors={light:"#f5d8ec",main:"#c28bbd",dark:"#875d9c"};
+  stage.style.setProperty("--alien-light",colors.light);
+  stage.style.setProperty("--alien-color",colors.main);
+  stage.style.setProperty("--alien-dark",colors.dark);
+
+  baby.traits.forEach(trait=>{
+    const description=trait.visual_feature || "";
+    (visualTraitMap[trait.name] || []).forEach(cls=>addFeature(stage,cls,description));
+  });
+
+  const body=document.createElement("div");
+  body.className="creature-body";
+  const eyes=document.createElement("span");
+  eyes.className="creature-eyes";
+  eyes.textContent="••";
+  body.appendChild(eyes);
+  stage.appendChild(body);
+}
+
+// ----------------------------------
+// 6. BREED BUTTON
 // ----------------------------------
 
 function breed() {
-  const parentA = getAlien(document.getElementById("parentA").value);
-  const parentB = getAlien(document.getElementById("parentB").value);
+  const parentA=getAlien(document.getElementById("parentA").value);
+  const parentB=getAlien(document.getElementById("parentB").value);
+  if(!parentA || !parentB || parentA.id===parentB.id) return;
 
-  if (!parentA || !parentB || parentA.id === parentB.id) return;
+  currentBaby=breedAliens(parentA,parentB,alienBreedingTraits);
+  currentBaby.name=generateAlienName();
 
-  currentBaby = breedAliens(
-    parentA,
-    parentB,
-    alienBreedingTraits
-  );
-
-  const emojiOptions = ["👾","🪼","🍄","🪸","🐚","🌱","✨"];
-  const babyEmoji = emojiOptions[Math.floor(Math.random()*emojiOptions.length)];
-
-  document.getElementById("babySection").style.display = "block";
-  document.getElementById("babySection").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
-
-  document.getElementById("egg").textContent = "🥚";
-  document.getElementById("babyArt").textContent = babyEmoji;
+  document.getElementById("babySection").style.display="block";
+  document.getElementById("egg").textContent="🥚";
   document.getElementById("babyArt").classList.remove("hatch");
-  document.getElementById("babyArt").style.display = "none";
+  document.getElementById("babyName").textContent=currentBaby.name;
+  document.getElementById("babyGeneration").textContent="Generation "+currentBaby.generation;
+  document.getElementById("parentage").textContent=parentA.name+" × "+parentB.name;
 
-  document.getElementById("babyName").textContent = "A New Baby Alien!";
-  document.getElementById("babyGeneration").textContent =
-    "Generation " + currentBaby.generation;
+  renderBabyAppearance(currentBaby);
 
-  document.getElementById("parentage").textContent =
-    parentA.name + " × " + parentB.name;
+  document.getElementById("babyTraits").innerHTML=currentBaby.traits.map(trait=>{
+    const origin=trait.isMutation?"✧ New mutation":"Inherited from "+trait.inheritedFrom.join(" & ");
+    return `<div class="baby-trait">
+      <strong>${escapeHTML(trait.name)}</strong>
+      <div class="muted">${escapeHTML(trait.category)}</div>
+      <p>${escapeHTML(trait.visual_feature || "A unique inherited feature.")}</p>
+      <div class="origin">${escapeHTML(origin)}</div>
+    </div>`;
+  }).join("");
 
-  document.getElementById("babyTraits").innerHTML =
-    currentBaby.traits.map(trait => {
-      let origin = trait.isMutation
-        ? "✧ New mutation"
-        : "Inherited from " + trait.inheritedFrom.join(" & ");
-
-      return `
-        <div class="baby-trait">
-          <strong>${escapeHTML(trait.name)}</strong>
-          <div class="muted">${escapeHTML(trait.category)}</div>
-          <p>${escapeHTML(trait.description)}</p>
-          <div class="origin">${escapeHTML(origin)}</div>
-        </div>
-      `;
-    }).join("");
-
-  document.getElementById("mutationArea").innerHTML =
-    currentBaby.mutation
-    ? `<div class="mutation">✨ <strong>Mutation discovered!</strong><br>
-       Your baby developed ${escapeHTML(currentBaby.mutation.name)}!</div>`
+  document.getElementById("mutationArea").innerHTML=currentBaby.mutation
+    ? `<div class="mutation">✨ <strong>Mutation discovered!</strong><br>Your baby developed ${escapeHTML(currentBaby.mutation.name)}!</div>`
     : `<p class="muted">No new mutation this time. Every baby is unique!</p>`;
 
-  document.getElementById("saveMessage").textContent = "";
+  document.getElementById("saveMessage").textContent="";
+  document.getElementById("babySection").scrollIntoView({behavior:"smooth",block:"start"});
 
-  // Hatch animation
-  setTimeout(() => {
-    document.getElementById("egg").textContent = "🐣";
-    const art = document.getElementById("babyArt");
-    art.style.display = "grid";
-    art.classList.add("hatch");
+  setTimeout(()=>{
+    document.getElementById("egg").textContent="🐣";
+    document.getElementById("babyArt").classList.add("hatch");
   },900);
 }
 
 // ----------------------------------
-// 6. SAVE BABY TO COLLECTION
+// 7. SAVE BABY TO COLLECTION
+// ----------------------------------
+
+function saveBaby() {
+  if(!currentBaby || aliens.some(a=>a.id===currentBaby.id)) return;
+  const parentA=getAlien(document.getElementById("parentA").value);
+  const parentB=getAlien(document.getElementById("parentB").value);
+
+  currentBaby.emoji="🌱";
+  currentBaby.traits=currentBaby.traits.map(t=>t.name);
+  aliens.push(currentBaby);
+
+  document.getElementById("saveMessage").textContent=
+    currentBaby.name+" has joined your collection!";
+
+  renderCollection();
+  const selectedA=parentA.id, selectedB=parentB.id;
+  populateSelectors();
+  document.getElementById("parentA").value=selectedA;
+  document.getElementById("parentB").value=selectedB;
+  updateParents();
+}
+
+
 // ----------------------------------
 
 function saveBaby() {
