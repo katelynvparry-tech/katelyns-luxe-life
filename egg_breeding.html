@@ -541,8 +541,8 @@ function updateParents() {
 
   document.getElementById("nameA").textContent = a.name;
   document.getElementById("nameB").textContent = b.name;
-  document.getElementById("artA").textContent = a.emoji;
-  document.getElementById("artB").textContent = b.emoji;
+  document.getElementById("artA").innerHTML = renderAlienSVG(a, 112);
+  document.getElementById("artB").innerHTML = renderAlienSVG(b, 112);
 
   document.getElementById("traitsA").innerHTML =
     a.traits.map(t => `<span class="trait">${escapeHTML(t)}</span>`).join("");
@@ -686,34 +686,40 @@ function addFeature(stage,className,description) {
   stage.appendChild(el);
 }
 
-function renderBabyAppearance(baby) {
-  const stage=document.getElementById("babyArt");
-  stage.innerHTML="";
-  const names=baby.traits.map(t=>t.name);
-  let colors={light:"#e8d8f6",main:"#b99bd6",dark:"#80659f"};
-  if(names.includes("Photosynthetic Symbiosis")) colors={light:"#d9f5c7",main:"#80bd91",dark:"#397a61"};
-  else if(names.includes("Abyssal Endurance")) colors={light:"#e3f4f4",main:"#9bbecb",dark:"#597e9d"};
-  else if(names.includes("Hydration Beads")) colors={light:"#d8f4e5",main:"#8bc9a8",dark:"#4c927d"};
-  else if(names.includes("Stinging Crown")) colors={light:"#f5d8ec",main:"#c28bbd",dark:"#875d9c"};
-  stage.style.setProperty("--alien-light",colors.light);
-  stage.style.setProperty("--alien-color",colors.main);
-  stage.style.setProperty("--alien-dark",colors.dark);
-
-  baby.traits.forEach(trait=>{
-    const description=trait.visual_feature || "";
-    (visualTraitMap[trait.name] || []).forEach(cls=>addFeature(stage,cls,description));
-  });
-
-  const body=document.createElement("div");
-  body.className="creature-body";
-  const eyes=document.createElement("span");
-  eyes.className="creature-eyes";
-  eyes.textContent="••";
-  body.appendChild(eyes);
-  stage.appendChild(body);
+function renderAlienSVG(alien, size=220) {
+  const names=(alien.traits||[]).map(t=>typeof t==="string"?t:t.name);
+  const has=n=>names.includes(n);
+  let c={light:"#e8d8f6",main:"#b99bd6",dark:"#80659f",accent:"#d8b6e8"};
+  if(has("Photosynthetic Symbiosis")||has("Hydration Beads")||has("Regenerative Propagules"))c={light:"#e3f5c9",main:"#83bd91",dark:"#477c65",accent:"#b8df91"};
+  if(has("Abyssal Endurance"))c={light:"#e4f6f5",main:"#a7cbd3",dark:"#5c8192",accent:"#c5e9ed"};
+  if(has("Stinging Crown"))c={light:"#f5d9ec",main:"#c38dbd",dark:"#805b9b",accent:"#e7b4d6"};
+  if(has("Armored Shell")||has("Desiccation Shield"))c={light:"#f3dfb5",main:"#c4a36f",dark:"#806447",accent:"#ead29a"};
+  let f=[];
+  if(has("Stinging Crown"))for(let i=0;i<9;i++){let a=(-150+i*37.5)*Math.PI/180,x=120+Math.cos(a)*91,y=91+Math.sin(a)*75;f.push('<path d="M120 91 Q'+(120+Math.cos(a)*55)+' 42 '+x+' '+y+'" stroke="'+c.dark+'" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c.accent+'"/>')}
+  if(has("Adhesive Capture"))for(let i=0;i<5;i++){let x=53+i*33;f.push('<path d="M'+x+' 145 Q'+(x-14)+' 180 '+(x+(i%2?12:-12))+' 207" stroke="#9a76aa" stroke-width="4" fill="none"/><circle cx="'+(x+(i%2?12:-12))+'" cy="207" r="7" fill="#c9f2ef" stroke="white" stroke-width="2"/>')}
+  if(has("Filter Fans"))for(let s of [-1,1]){let x=120+s*54;f.push('<path d="M'+x+' 130 Q'+(x+s*28)+' 91 '+(x+s*38)+' 76" stroke="#987eb5" stroke-width="5" fill="none"/>');for(let j=0;j<5;j++)f.push('<path d="M'+(x+s*j*7)+' '+(125-j*7)+' Q'+(x+s*(20+j*4))+' '+(105-j*7)+' '+(x+s*(32+j*3))+' '+(85-j*6)+'" stroke="#c7a8d7" stroke-width="3" fill="none"/>')}
+  if(has("Hydration Beads"))for(let i=0;i<6;i++){let x=45+(i%3)*65,y=125+Math.floor(i/3)*42;f.push('<path d="M'+(x+15)+' '+(y+25)+' Q'+(x+5)+' '+(y+5)+' '+(x+18)+' '+(y-4)+'" stroke="#5d9d78" stroke-width="4" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="11" fill="#91d3a4" stroke="#eaffdf" stroke-width="3"/>')}
+  if(has("Snap Trap"))for(let s of [-1,1])f.push('<path d="M'+(120+s*45)+' 130 Q'+(120+s*83)+' 92 '+(120+s*78)+' 139 Q'+(120+s*65)+' 157 '+(120+s*45)+' 130Z" fill="#9bc77e" stroke="#557d59" stroke-width="3"/>');
+  if(has("Digestive Urn"))for(let s of [-1,1]){let x=120+s*65;f.push('<path d="M'+(x-12)+' 116 Q'+(x-20)+' 155 '+x+' 166 Q'+(x+20)+' 155 '+(x+12)+' 116Z" fill="#b8a0d2" stroke="#806b9c" stroke-width="3"/><ellipse cx="'+x+'" cy="116" rx="14" ry="5" fill="#f4d9e9"/>')}
+  if(has("Armored Shell")||has("Desiccation Shield"))f.push('<path d="M120 63 C166 66 177 106 166 148 C157 182 139 191 120 191 C101 191 83 182 74 148 C63 106 74 66 120 63Z" fill="none" stroke="#d7b878" stroke-width="10"/><path d="M120 69V184 M83 105Q120 119 157 105 M80 145Q120 158 160 145" stroke="#f7e6bd" stroke-width="3" fill="none"/>');
+  if(has("Spore Veil"))f.push('<path d="M84 153Q120 176 156 153L171 213Q120 194 69 213Z" fill="#fff8" stroke="#d9cce4" stroke-width="2"/>');
+  if(has("Starburst Fruiting Body"))f.push('<path d="M120 28L132 70L165 42L151 83L194 82L158 108L187 139L143 129L120 169L105 128L60 140L84 104L46 78L91 81L79 42L110 70Z" fill="'+c.accent+'" opacity=".8" stroke="'+c.dark+'" stroke-width="3"/>');
+  if(has("Regenerative Propagules"))for(let i=0;i<4;i++){let x=47+i*49;f.push('<path d="M'+x+' 168Q'+(x-18)+' 138 '+x+' 124Q'+(x+18)+' 138 '+x+' 168Z" fill="#9acb8c" stroke="#5b956b" stroke-width="2"/><circle cx="'+x+'" cy="147" r="3" fill="#f4e4a7"/>')}
+  if(has("Subterranean Windows"))for(let x of [99,141])f.push('<ellipse cx="'+x+'" cy="99" rx="12" ry="17" fill="#e8ffff" stroke="#91c7c5" stroke-width="3"/>');
+  if(has("Living Camouflage"))for(let i=0;i<9;i++)f.push('<ellipse cx="'+(88+(i%3)*25)+'" cy="'+(105+Math.floor(i/3)*23)+'" rx="7" ry="4" fill="'+(i%2?"#718b70":"#b7a47b")+'"/>');
+  if(has("Photosynthetic Symbiosis"))f.push('<path d="M86 119Q120 91 154 119M84 145Q120 169 156 145" stroke="#b5e68d" stroke-width="5" opacity=".7" fill="none"/>');
+  if(has("Abyssal Endurance"))f.push('<ellipse cx="120" cy="127" rx="76" ry="83" fill="#dff8f8" opacity=".2"/>');
+  let body=has("Subterranean Windows")||has("Hydration Beads")?'<path d="M120 62C164 69 170 124 151 171C137 196 103 196 89 171C70 124 76 69 120 62Z"/>':has("Spore Veil")||has("Starburst Fruiting Body")?'<path d="M79 112C78 72 97 57 120 57C143 57 162 72 161 112C158 165 145 185 120 185C95 185 82 165 79 112Z"/>':'<path d="M120 67C164 67 176 101 166 145C159 180 143 190 120 190C97 190 81 180 74 145C64 101 76 67 120 67Z"/>';
+  const eyes='<ellipse cx="101" cy="119" rx="8" ry="11" fill="#40334d"/><ellipse cx="139" cy="119" rx="8" ry="11" fill="#40334d"/><circle cx="103" cy="115" r="3" fill="white"/><circle cx="141" cy="115" r="3" fill="white"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="'+size+'" height="'+size+'" role="img" aria-label="'+escapeHTML(alien.name||"Alien")+' with '+escapeHTML(names.join(", "))+'"><defs><radialGradient id="g'+String(alien.id||"alien").replace(/[^a-z0-9]/gi,"")+'"><stop stop-color="'+c.light+'"/><stop offset=".72" stop-color="'+c.main+'"/><stop offset="1" stop-color="'+c.dark+'"/></radialGradient></defs><ellipse cx="120" cy="207" rx="61" ry="10" fill="#8d789c" opacity=".18"/>'+f.join("")+'<g>'+body+' fill="url(#g'+String(alien.id||"alien").replace(/[^a-z0-9]/gi,"")+' )" stroke="'+c.dark+'" stroke-width="3"/><path d="M91 84Q120 66 149 84" stroke="white" stroke-width="7" opacity=".32" fill="none"/>'+eyes+'<path d="M112 143Q120 150 128 143" stroke="'+c.dark+'" stroke-width="3" fill="none"/></g></svg>'.replace(' )"','")');
 }
 
-// ----------------------------------
+function renderBabyAppearance(baby) {
+  const stage=document.getElementById("babyArt");
+  stage.innerHTML=renderAlienSVG(baby,240);
+  stage.setAttribute("aria-label",baby.name+" — "+(baby.traits||[]).map(t=>typeof t==="string"?t:t.name).join(", "));
+}
+
 // 6. BREED BUTTON
 // ----------------------------------
 
@@ -787,9 +793,9 @@ function saveBaby() {
 function renderCollection() {
   document.getElementById("collection").innerHTML =
     aliens.map(alien => `
-      <div class="collection-item">
-        ${escapeHTML(alien.emoji)} ${escapeHTML(alien.name)}
-        · Gen ${alien.generation}
+      <div class="collection-item" style="display:flex;align-items:center;gap:8px">
+        <span>${renderAlienSVG(alien,58)}</span>
+        <span><strong>${escapeHTML(alien.name)}</strong><br>Gen ${alien.generation}</span>
       </div>
     `).join("");
 }
