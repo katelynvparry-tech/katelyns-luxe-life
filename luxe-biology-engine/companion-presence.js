@@ -284,10 +284,8 @@
       action("✧ Chat together", "Open your companion conversation", openChat);
     }
 
-    // Put the companion navigation before the page content, below any page masthead.
-    const anchor = document.querySelector("header") || document.querySelector("main") || document.body.firstElementChild;
-    if (anchor && anchor.parentElement) anchor.insertAdjacentElement("beforebegin", nav);
-    else document.body.insertAdjacentElement("afterbegin", nav);
+    // Violet's navigation is always the first visible element at the top of the page.
+    document.body.insertAdjacentElement("afterbegin", nav);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installVioletNavigation, {once:true});
   else installVioletNavigation();
