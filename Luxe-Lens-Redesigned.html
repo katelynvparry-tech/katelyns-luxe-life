@@ -153,6 +153,7 @@
       <button data-page="login" onclick="showPage('login')" class="nav-btn">♡ Login</button>
       <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
       <button data-page="companion" onclick="showPage('companion')" class="nav-btn">✧ My Companion</button>
+      <a href="luxe-lens-studio.html" class="nav-btn" style="text-decoration:none">♡ Character Creator</a>
       <button data-page="discover" onclick="showPage('discover')" class="nav-btn">✧ Discover My Alien</button>
       <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">♡ Virtual Try-On</button>
      
@@ -334,6 +335,7 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
 
           <section class="luxe-feature-grid">
             <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">✧</span><span><strong>Companion Couture</strong><small>Dress your unique living companion</small></span><b>↗</b></button>
+            <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Character Creator</strong><small>Discover and welcome your personal companion</small></span><b>↗</b></button>
             <button onclick="showPage('virtualtryon')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>Virtual Try-On</strong><small>Explore your style in the Luxe Lens mirror</small></span><b>→</b></button>
             <button onclick="showPage('companion')" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Luxe Lens Companion</strong><small>Meet, name, chat and listen to your living character</small></span><b>→</b></button>
             <button onclick="window.location.href='mood-tracker-refined.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Mood Tracker</strong><small>Pause, reflect & check in with yourself</small></span><b>↗</b></button>
@@ -968,7 +970,7 @@ function chooseLuxeStarter(speciesId,companionName){
  const p=LUXE_PLANETS[speciesId],payload={planetId:p.name.toLowerCase(),planetName:p.name,speciesId,companionName,origin:'luxe-lens-quiz',createdAt:new Date().toISOString()};
  try{localStorage.setItem(LUXE_STARTER_EGG_KEY,JSON.stringify(payload));}
  catch(error){alert('Your browser could not save the companion choice. Please allow site storage and try again.');return;}
- window.location.href='egg_breeding.html?from=luxe-lens';
+ window.location.href='luxe-biology-engine/egg-visual.html?from=luxe-lens-quiz';
 }
 
 function showPage(pageName) {
