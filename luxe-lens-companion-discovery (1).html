@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Lens | Companion Discovery</title>
+<style>
+:root{--gold:#b99a5b;--rose:#ca929b;--cream:#fffaf5;--ink:#594e48;--muted:#8d8179;--line:#eadfd5;--sage:#9db59a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Arial,sans-serif;background:radial-gradient(ellipse at 12% 8%,#f8e5e7 0,transparent 34%),radial-gradient(ellipse at 90% 75%,#eee8f2 0,transparent 36%),linear-gradient(135deg,#fffaf5,#f8f2ed 55%,#f7f1f3);min-height:100vh}
+button{font:inherit}
+.shell{max-width:1050px;margin:auto;padding:30px 20px 60px}
+.brand{text-align:center;margin:8px 0 28px}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#a88d63;font-weight:700}
+h1,h2,h3{font-family:Georgia,serif;font-weight:500}
+h1{font-size:clamp(36px,6vw,58px);margin:10px 0 8px;background:linear-gradient(110deg,#ad9258,#c88996);color:transparent;background-clip:text}
+.brand p{color:var(--muted);line-height:1.7;margin:0}
+.panel{background:#ffffffd9;border:1px solid var(--line);border-radius:26px;padding:clamp(20px,4vw,38px);box-shadow:0 16px 45px #806b5b12;margin:20px 0}
+.intro{text-align:center;max-width:720px;margin:0 auto}
+.intro h2{font-size:30px;margin:0 0 10px}
+.intro p{color:var(--muted);line-height:1.75;margin:0}
+.progress-wrap{margin:28px auto 22px;max-width:640px}
+.progress-meta{display:flex;justify-content:space-between;color:#9a8b80;font-size:12px;margin-bottom:8px}
+.progress{height:7px;background:#f0e7df;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .25s}
+.question{max-width:720px;margin:28px auto 0}
+.question h3{text-align:center;font-size:25px;margin:0 0 8px}
+.question .hint{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.answer{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:17px;background:#fffdfa;color:var(--ink);cursor:pointer;min-height:76px;transition:.18s}
+.answer:hover{border-color:#d8b9b2;transform:translateY(-2px)}
+.answer.selected{border-color:#c58d96;background:#fff4f4;box-shadow:0 0 0 2px #c58d9618}
+.answer .symbol{font-size:24px;width:34px;text-align:center}
+.answer strong{display:block;font-family:Georgia,serif;font-size:16px;font-weight:500;margin-bottom:4px}
+.answer small{color:var(--muted);font-size:12px;line-height:1.4}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{border:0;border-radius:999px;padding:13px 23px;cursor:pointer;font-weight:700;font-size:13px;transition:.18s}
+.btn.primary{color:white;background:linear-gradient(110deg,var(--gold),var(--rose));box-shadow:0 7px 18px #bd9a8a35}
+.btn.secondary{color:#86766b;background:white;border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.hidden{display:none!important}
+.result-head{text-align:center}
+.planet-orb{width:120px;height:120px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:58px;background:radial-gradient(circle at 35% 28%,#fff 0 7%,var(--planet-light) 35%,var(--planet-dark) 100%);box-shadow:inset -10px -12px 24px #594e4820,0 12px 35px #a98b8c25;border:5px solid #ffffffa8}
+.result-head h2{font-size:34px;margin:4px 0}
+.result-head p{color:var(--muted);line-height:1.7;max-width:650px;margin:8px auto}
+.choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.companion{border:1px solid var(--line);border-radius:21px;background:linear-gradient(155deg,#fff,#fff8f5);padding:18px 14px;text-align:center;cursor:pointer;transition:.2s;position:relative}
+.companion:hover{transform:translateY(-3px);box-shadow:0 12px 28px #806b5b12}
+.companion.chosen{border:2px solid #c48d96;background:#fff4f4;box-shadow:0 0 0 3px #c48d9618}
+.companion-art{width:105px;height:105px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-size:48px;background:radial-gradient(circle,#fff,var(--planet-light));border:1px solid #fff;box-shadow:inset 0 0 20px #fff,0 5px 18px #8c7b6d18}
+.companion h3{font-size:21px;margin:4px 0}
+.companion p{font-size:12px;line-height:1.55;color:var(--muted);min-height:38px}
+.trait{display:inline-block;border-radius:30px;background:#f4eee8;color:#907c69;padding:6px 9px;font-size:10px;margin:2px}
+.select-mark{font-size:11px;letter-spacing:1px;color:#ad7c84;font-weight:700;min-height:16px}
+.name-wrap{max-width:430px;margin:26px auto 0;text-align:center}
+.name-wrap label{display:block;font:18px Georgia,serif;margin-bottom:9px}
+.name-wrap input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);font-size:15px;outline:none}
+.name-wrap input:focus{border-color:var(--rose);box-shadow:0 0 0 3px #ca929b20}
+.saved{margin-top:22px;text-align:center;padding:20px;border-radius:18px;background:#f4f7f0;border:1px solid #dce8d6;color:#637b5e;line-height:1.6}
+.note{font-size:11px;color:#a1948b;text-align:center;line-height:1.6;margin:18px auto 0;max-width:680px}
+@media(max-width:700px){.answers{grid-template-columns:1fr}.choice-grid{grid-template-columns:1fr}.companion{display:grid;grid-template-columns:86px 1fr;gap:4px 12px;text-align:left;align-items:center}.companion-art{width:78px;height:78px;font-size:36px;grid-row:span 3;margin:0}.companion p{min-height:0}.select-mark{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="brand">
+    <div class="eyebrow">Katelyn's Luxe Life · Luxe Lens</div>
+    <h1>Companion Discovery</h1>
+    <p>A little connection can begin a whole new world.</p>
+  </header>
+
+  <main>
+    <section class="panel" id="quizPanel">
+      <div class="intro">
+        <div class="eyebrow">Your story starts here</div>
+        <h2>Which world is calling to you?</h2>
+        <p>Answer a few thoughtful questions. Your choices will reveal the alien planet whose living wonders may feel most like your kind of companions.</p>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-meta"><span id="stepLabel">Question 1 of 6</span><span id="percentLabel">17%</span></div>
+        <div class="progress"><span id="progressBar"></span></div>
+      </div>
+      <div class="question">
+        <h3 id="questionTitle"></h3>
+        <p class="hint" id="questionHint">Choose the answer that feels most like you.</p>
+        <div class="answers" id="answers"></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="backBtn" type="button" disabled>Back</button>
+        <button class="btn primary" id="nextBtn" type="button" disabled>Continue</button>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="resultPanel">
+      <div class="result-head">
+        <div class="eyebrow">Your connection has been found</div>
+        <div class="planet-orb" id="planetOrb">🌿</div>
+        <h2 id="planetName"></h2>
+        <p id="planetDescription"></p>
+        <p class="eyebrow" style="margin-top:18px">Three companions are waiting to meet you</p>
+      </div>
+      <div class="choice-grid" id="choiceGrid"></div>
+      <div class="name-wrap hidden" id="nameWrap">
+        <label for="companionName">What will you name your companion?</label>
+        <input id="companionName" maxlength="24" placeholder="Give your companion a name">
+        <div class="actions"><button class="btn primary" id="welcomeBtn" type="button">Welcome My Companion ♡</button></div>
+      </div>
+      <div class="saved hidden" id="savedMessage" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn secondary" id="retakeBtn" type="button">Retake the Quiz</button>
+      </div>
+      <p class="note">Your discovery is saved in this browser under a separate Luxe Lens key. This preview does not alter your existing breeding, egg, or SE Alien City game saves. Account-wide syncing and direct integration with your existing alien collection can be connected in the next step.</p>
+    </section>
+  </main>
+</div>
+<script>
+const planets = {
+  virelia:{name:"Virelia",species:"Carnivorous Plants",emoji:"🌿",light:"#e6f0d9",dark:"#a9c58e",description:"A lush world of clever living traps, pitcher chambers and delicate sticky leaves. Its companions are patient, observant and full of surprises.",choices:[
+    {name:"Venus Flytrap Companion",emoji:"🌱",trait:"Hinged leaf-trap",about:"A lively little plant-being with paired snap-trap leaves."},
+    {name:"Pitcher Plant Companion",emoji:"🪴",trait:"Pitcher chamber",about:"A graceful companion with a sculpted pitcher and curved tendrils."},
+    {name:"Sundew Companion",emoji:"🌸",trait:"Dew-tipped leaves",about:"A delicate companion with glistening capture droplets."}]},
+  anemora:{name:"Anemora",species:"Sea Anemones",emoji:"🪼",light:"#f7dff0",dark:"#d39acb",description:"A soft, flowing ocean world of anchored bodies and waving tentacle crowns. Its companions are expressive and wonderfully fluid.",choices:[
+    {name:"Coralglow",emoji:"🪼",trait:"Stinging crown",about:"A flowing sea-anemone-inspired companion with a radiant tentacle crown."},
+    {name:"Pearl Drift",emoji:"🫧",trait:"Gentle tentacles",about:"A calm, softly glowing companion with delicate trailing forms."},
+    {name:"Tide Dancer",emoji:"🌊",trait:"Current sensing",about:"A curious companion shaped to sway with the water."}]},
+  mycelia:{name:"Mycelia",species:"Mushrooms",emoji:"🍄",light:"#f1e1ee",dark:"#c6a4c7",description:"A mysterious fungal world of caps, stems, gills and spore veils. Its companions are curious, quietly resilient and connected.",choices:[
+    {name:"Velvet Cap",emoji:"🍄",trait:"Spore structures",about:"A mushroom-inspired companion with a soft cap and delicate gills."},
+    {name:"Moonveil",emoji:"✨",trait:"Spore veil",about:"A gentle companion with a luminous veil-like fungal form."},
+    {name:"Glimmer Gill",emoji:"🌙",trait:"Radiant gills",about:"A bright little companion with a distinctive cap and glowing underside."}]},
+  solivara:{name:"Solivara",species:"Succulents",emoji:"🌵",light:"#e7f0d9",dark:"#a9c79e",description:"A sun-warmed world of water-storing leaves, rosettes and resilient growth. Its companions are steady, adaptable and full of life.",choices:[
+    {name:"Rosette",emoji:"🌵",trait:"Water storage",about:"A compact companion with layered, fleshy leaves."},
+    {name:"Pearl Sprout",emoji:"🪴",trait:"Regenerative growth",about:"A bright companion with rounded water-storing leaves."},
+    {name:"Sunstone",emoji:"🌞",trait:"Sun adaptation",about:"A sturdy companion with a sculptural succulent silhouette."}]},
+  tunicara:{name:"Tunicara",species:"Sea Squirts",emoji:"💧",light:"#dff0ee",dark:"#94c5c2",description:"A peaceful marine world of soft sac-like bodies and paired siphons. Its companions are gentle filter-feeders shaped by flowing water.",choices:[
+    {name:"Siphon",emoji:"💧",trait:"Paired siphons",about:"A soft-bodied companion with two distinct water-flow openings."},
+    {name:"Driftbell",emoji:"🔹",trait:"Water filtering",about:"A rounded companion inspired by tunicate filtering anatomy."},
+    {name:"Currentkin",emoji:"🫧",trait:"Flow response",about:"A curious companion that follows the movement of the current."}]},
+  porifera:{name:"Porifera",species:"Sponges",emoji:"🧽",light:"#f4e8d7",dark:"#d4b38c",description:"A world of porous living architecture, branching channels and gentle water movement. Its companions are patient and quietly remarkable.",choices:[
+    {name:"Porous",emoji:"🧽",trait:"Porous waterways",about:"A companion with a porous, sponge-inspired body plan."},
+    {name:"Vaselet",emoji:"🏺",trait:"Vase-shaped form",about:"A vase-like companion with visible openings and channels."},
+    {name:"Branchlight",emoji:"🌿",trait:"Branching body",about:"A branching sponge-inspired companion with a soft glow."}]},
+  corallia:{name:"Corallia",species:"Corals",emoji:"🪸",light:"#f8e1df",dark:"#d9a19a",description:"A colorful reef world built from branching colonies and tiny polyp crowns. Its companions thrive through connection and shared growth.",choices:[
+    {name:"Branchlet",emoji:"🪸",trait:"Colony branching",about:"A branching coral-inspired companion with tiny polyp details."},
+    {name:"Rose Reef",emoji:"🌺",trait:"Soft coral form",about:"A flowing companion inspired by soft coral colonies."},
+    {name:"Reefspark",emoji:"✨",trait:"Polyp crowns",about:"A radiant companion with a clustered colony silhouette."}]},
+  ostrelle:{name:"Ostrelle",species:"Oysters",emoji:"🐚",light:"#f2e6dc",dark:"#c8a98e",description:"A pearly world of layered shells, ruffled edges and shimmering mantles. Its companions are protective, steady and quietly luminous.",choices:[
+    {name:"Pearlkin",emoji:"🐚",trait:"Ruffled shell",about:"An oyster-inspired companion with layered shell edges."},
+    {name:"Opaline",emoji:"🤍",trait:"Pearly mantle",about:"A gentle companion with a luminous mantle and shell."},
+    {name:"Shellsong",emoji:"✨",trait:"Layered armor",about:"A sturdy companion with a sculptural protective shell."}]},
+  mytilia:{name:"Mytilia",species:"Mussels",emoji:"🦪",light:"#e8e6e2",dark:"#aaa8a2",description:"A coastal world of elongated shells and strong byssal threads. Its companions are grounded, connected and dependable.",choices:[
+    {name:"Threadling",emoji:"🦪",trait:"Byssal threads",about:"A mussel-inspired companion with fine attachment threads."},
+    {name:"Tideclasp",emoji:"🌊",trait:"Paired shell",about:"A sleek companion with a distinctive two-part shell."},
+    {name:"Harbor",emoji:"🪨",trait:"Secure attachment",about:"A steady companion shaped for life attached to a surface."}]},
+  tridacora:{name:"Tridacora",species:"Giant Clams",emoji:"🐚",light:"#e2f0e8",dark:"#9dc6b3",description:"A radiant world of enormous ribbed shells and vivid folded mantles. Its companions are colorful, open and full of presence.",choices:[
+    {name:"Mantlelight",emoji:"🌈",trait:"Mantle folds",about:"A giant-clam-inspired companion with a vivid folded mantle."},
+    {name:"Prism Shell",emoji:"🐚",trait:"Ribbed shell",about:"A brilliant companion framed by a ribbed shell."},
+    {name:"Lagoon Jewel",emoji:"💎",trait:"Colorful mantle",about:"A jewel-toned companion with a broad mantle."}]},
+  crinoria:{name:"Crinoria",species:"Sea Lilies",emoji:"🌸",light:"#eee5f4",dark:"#bba8d2",description:"An elegant deep-sea world of stalked bodies and feathery branching arms. Its companions are graceful, delicate and mesmerizing.",choices:[
+    {name:"Featherstar",emoji:"🌸",trait:"Feathered arms",about:"A crinoid-inspired companion with branching feathery arms."},
+    {name:"Starbloom",emoji:"⭐",trait:"Central cup",about:"A graceful companion with a distinct central cup and arms."},
+    {name:"Silkcurrent",emoji:"🪸",trait:"Stalked form",about:"A delicate companion shaped by the sea lily body plan."}]}
+};
+const questions=[
+ {title:"Which place would you most love to explore?",answers:[
+  ["🌱","A secret greenhouse","A place full of unusual plants.","virelia"],["🌊","A glowing ocean garden","A peaceful world beneath the waves.","anemora"],["🍄","A magical forest floor","Mushrooms, moss and hidden networks.","mycelia"],["☀️","A sunlit desert oasis","Sculptural plants and warm light.","solivara"]]},
+ {title:"What kind of companion catches your attention?",answers:[
+  ["🪼","One that moves gracefully","Flowing, soft and expressive.","anemora"],["🪸","One with a branching form","A living shape full of detail.","corallia"],["🐚","One with a beautiful shell","Layered, pearly and protective.","ostrelle"],["🧽","One with a fascinating texture","Porous, patterned and unusual.","porifera"]]},
+ {title:"Which kind of environment feels most comforting?",answers:[
+  ["💧","A gentle flowing current","Quiet water and soft movement.","tunicara"],["🌿","A lush, living habitat","Leaves, tendrils and clever growth.","virelia"],["🪨","A sheltered rocky coast","Safe places to attach and settle.","mytilia"],["🌸","A peaceful deep-sea garden","Delicate forms drifting in the blue.","crinoria"]]},
+ {title:"How would you like to care for a companion?",answers:[
+  ["🌞","Help it grow stronger","Support its resilience and growth.","solivara"],["🫧","Keep its world flowing","Care for its water and surroundings.","tunicara"],["✨","Notice its tiny details","Appreciate its patterns and changes.","mycelia"],["🪸","Help it thrive with others","Build a flourishing shared habitat.","corallia"]]},
+ {title:"Which natural wonder fascinates you most?",answers:[
+  ["🌺","A clever living trap","A plant with a surprising feeding adaptation.","virelia"],["🧽","A living water filter","A body full of channels and openings.","porifera"],["🐚","A colorful mantle","A vivid soft body framed by a shell.","tridacora"],["⭐","Feathery arms","A graceful animal reaching through the water.","crinoria"]]},
+ {title:"Choose the feeling you want your first companion to bring.",answers:[
+  ["💗","Wonder","Something unusual that keeps surprising me.","virelia"],["🌙","Calm","A gentle presence in my world.","anemora"],["🤍","Comfort","A steady little friend I can care for.","ostrelle"],["🌈","Delight","A colorful companion full of personality.","tridacora"],["🪨","Belonging","A companion that feels connected and secure.","mytilia"],["🍄","Curiosity","A little mystery I can discover over time.","mycelia"]]}
+];
+let current=0,answers=[],selectedPlanet=null,selectedCompanion=null;
+const $=id=>document.getElementById(id);
+function renderQuestion(){
+ const q=questions[current];$("questionTitle").textContent=q.title;$("stepLabel").textContent=`Question ${current+1} of ${questions.length}`;
+ const pct=Math.round((current+1)/questions.length*100);$("percentLabel").textContent=pct+"%";$("progressBar").style.width=pct+"%";
+ $("answers").innerHTML="";
+ q.answers.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="answer"+(answers[current]===i?" selected":"");b.innerHTML=`<span class="symbol">${a[0]}</span><span><strong>${a[1]}</strong><small>${a[2]}</small></span>`;b.onclick=()=>{answers[current]=i;renderQuestion();};$("answers").appendChild(b);});
+ $("backBtn").disabled=current===0;$("nextBtn").disabled=answers[current]===undefined;$("nextBtn").textContent=current===questions.length-1?"Reveal My Planet":"Continue";
+}
+function getWinner(){
+ const scores={};Object.keys(planets).forEach(k=>scores[k]=0);
+ answers.forEach((a,i)=>{if(a!==undefined)scores[questions[i].answers[a][3]]++});
+ return Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
+}
+function showResult(){
+ selectedPlanet=getWinner();const p=planets[selectedPlanet];document.documentElement.style.setProperty("--planet-light",p.light);document.documentElement.style.setProperty("--planet-dark",p.dark);
+ $("quizPanel").classList.add("hidden");$("resultPanel").classList.remove("hidden");
+ $("planetOrb").textContent=p.emoji;$("planetName").textContent=p.name;$("planetDescription").textContent=`Your strongest connection is ${p.name}, home of the ${p.species}. ${p.description}`;
+ $("choiceGrid").innerHTML="";selectedCompanion=null;$("nameWrap").classList.add("hidden");$("savedMessage").classList.add("hidden");
+ p.choices.forEach((c,i)=>{const card=document.createElement("button");card.type="button";card.className="companion";card.innerHTML=`<div class="companion-art">${c.emoji}</div><div><h3>${c.name}</h3><p>${c.about}</p><span class="trait">${c.trait}</span><div class="select-mark"></div></div>`;card.onclick=()=>{selectedCompanion=i;[...$("choiceGrid").children].forEach((el,j)=>{el.classList.toggle("chosen",j===i);el.querySelector(".select-mark").textContent=j===i?"✓ SELECTED":"";});$("nameWrap").classList.remove("hidden");$("companionName").focus();};$("choiceGrid").appendChild(card);});
+}
+$("nextBtn").onclick=()=>{if(answers[current]===undefined)return;if(current<questions.length-1){current++;renderQuestion();}else showResult();};
+$("backBtn").onclick=()=>{if(current>0){current--;renderQuestion();}};
+$("welcomeBtn").onclick=()=>{
+ if(selectedCompanion===null)return;const p=planets[selectedPlanet],c=p.choices[selectedCompanion],name=$("companionName").value.trim()||c.name;
+ const record={id:"luxe-companion-"+Date.now(),name,planetId:selectedPlanet,planetName:p.name,species:p.species,companionType:c.name,trait:c.trait,discoveredAt:new Date().toISOString(),source:"Luxe Lens Companion Discovery"};
+ try{localStorage.setItem("luxeLensCompanionDiscoveryV1",JSON.stringify(record));$("savedMessage").textContent=`♡ ${name} is now your first companion from ${p.name}. Your discovery has been saved in this browser. ♡`;$("savedMessage").classList.remove("hidden");}
+ catch(e){$("savedMessage").textContent="Your companion is selected, but this browser could not save it. Please check your browser storage settings.";$("savedMessage").classList.remove("hidden");}
+};
+$("retakeBtn").onclick=()=>{current=0;answers=[];selectedPlanet=null;selectedCompanion=null;$("resultPanel").classList.add("hidden");$("quizPanel").classList.remove("hidden");renderQuestion();};
+renderQuestion();
+</script>
+</body>
+</html>
