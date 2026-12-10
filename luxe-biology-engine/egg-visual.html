@@ -356,6 +356,19 @@ const pendingQuiz = params.get("from") === "luxe-lens-quiz"
 const validQuizStarter = pendingQuiz && pendingQuiz.origin === "luxe-lens-quiz";
 const STORAGE_KEY = validQuizStarter ? "luxe-life-quiz-starter-egg-v1" : "luxe-life-egg-preview-v1";
 const COMPANION_STORAGE_KEY = "luxe-life-companion-v1";
+const PERSONAL_COLLECTION_KEY = "luxe-life-companions-collection-v1";
+const PRIMARY_COMPANION_ID_KEY = "luxe-life-primary-companion-id-v1";
+function saveToPersonalCompanionCollection(creature, sourceEgg = egg) {
+  if (!creature || creature.creatureVersion !== 1 || !creature.id) return;
+  let items = [];
+  try { const saved = JSON.parse(localStorage.getItem(PERSONAL_COLLECTION_KEY) || "[]"); if (Array.isArray(saved)) items = saved; } catch (error) { console.warn("Personal companion collection could not be read.", error); }
+  const existing = items.findIndex(item => item && item.id === creature.id);
+  const record = { id: creature.id, creature, addedAt: creature.createdAt || new Date().toISOString(), sourceEggId: sourceEgg?.id || sourceEgg?.seed || null, generation: Number(sourceEgg?.generation || 1) };
+  if (existing >= 0) items[existing] = { ...items[existing], ...record }; else items.push(record);
+  localStorage.setItem(PERSONAL_COLLECTION_KEY, JSON.stringify(items));
+  const primaryId = localStorage.getItem(PRIMARY_COMPANION_ID_KEY);
+  if (!primaryId) { localStorage.setItem(PRIMARY_COMPANION_ID_KEY, creature.id); localStorage.setItem(COMPANION_STORAGE_KEY, serializeCreature(creature)); }
+}
 
 const speciesBiology = {
   "carnivorous-plants": { primaryInfluence: "plants", secondaryInfluences: ["anemone"] },
@@ -845,6 +858,7 @@ $("hatchButton").addEventListener("click", () => {
 
     companion = createCreatureFromEgg(egg, { name: egg.starterIdentity?.companionName || "Your Little Luxe" });
     localStorage.setItem(COMPANION_STORAGE_KEY, serializeCreature(companion));
+    saveToPersonalCompanionCollection(companion, egg);
 
     displayEgg(egg);
   } catch (error) {
@@ -862,6 +876,9 @@ if (egg.development?.hatchedAt && !companion) {
     console.error("The saved hatched egg could not produce its companion.", error);
   }
 }
+
+// Keep a previously hatched companion available in the personal collection too.
+if (companion) saveToPersonalCompanionCollection(companion, egg);
 
 // Refresh the real one-hour development clock.
 function update() {
