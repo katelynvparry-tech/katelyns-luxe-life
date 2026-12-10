@@ -349,13 +349,30 @@ import {
   deserializeCreature
 } from "./creature-generator.js";
 
-const STORAGE_KEY = "luxe-life-egg-preview-v1";
+const params = new URLSearchParams(window.location.search);
+const pendingQuiz = params.get("from") === "luxe-lens-quiz"
+  ? (() => { try { return JSON.parse(localStorage.getItem("luxeLensPendingStarterEggV1") || "null"); } catch { return null; } })()
+  : null;
+const validQuizStarter = pendingQuiz && pendingQuiz.origin === "luxe-lens-quiz";
+const STORAGE_KEY = validQuizStarter ? "luxe-life-quiz-starter-egg-v1" : "luxe-life-egg-preview-v1";
 const COMPANION_STORAGE_KEY = "luxe-life-companion-v1";
 
-const profile = {
-  primaryInfluence: "jellyfish",
-  secondaryInfluences: ["fungi", "plants"]
+const speciesBiology = {
+  "carnivorous-plants": { primaryInfluence: "plants", secondaryInfluences: ["anemone"] },
+  "succulents": { primaryInfluence: "plants", secondaryInfluences: ["jellyfish"] },
+  "mushrooms": { primaryInfluence: "fungi", secondaryInfluences: ["plants"] },
+  "sea-anemones": { primaryInfluence: "anemone", secondaryInfluences: ["jellyfish"] },
+  "sea-squirts": { primaryInfluence: "jellyfish", secondaryInfluences: ["anemone"] },
+  "sponges": { primaryInfluence: "jellyfish", secondaryInfluences: ["fungi"] },
+  "corals": { primaryInfluence: "anemone", secondaryInfluences: ["plants"] },
+  "oysters": { primaryInfluence: "jellyfish", secondaryInfluences: ["plants"] },
+  "mussels": { primaryInfluence: "jellyfish", secondaryInfluences: ["fungi"] },
+  "giant-clams": { primaryInfluence: "jellyfish", secondaryInfluences: ["plants"] },
+  "sea-lilies": { primaryInfluence: "anemone", secondaryInfluences: ["fungi"] }
 };
+const profile = validQuizStarter
+  ? (speciesBiology[pendingQuiz.speciesId] || { primaryInfluence: "jellyfish", secondaryInfluences: [] })
+  : { primaryInfluence: "jellyfish", secondaryInfluences: ["fungi", "plants"] };
 
 const $ = (id) => document.getElementById(id);
 
@@ -735,7 +752,7 @@ function displayEgg(egg) {
   }
 
   $("identity").textContent =
-    `${egg.biologicalIdentity.primaryName} foundation · ` +
+    `${egg.starterIdentity?.companionName ? egg.starterIdentity.companionName + " · " : ""}${egg.starterIdentity?.planetName ? egg.starterIdentity.planetName + " · " : ""}${egg.biologicalIdentity.primaryName} foundation · ` +
     (egg.biologicalIdentity.secondaryNames || []).join(" + ");
 
   $("primary").textContent = egg.biologicalIdentity.primaryName;
@@ -804,9 +821,17 @@ if (savedValue !== null) {
 }
 
 if (!egg) {
-  egg = generateEgg(profile);
+  egg = generateEgg(profile, validQuizStarter ? { seed: pendingQuiz.speciesId + "-" + (pendingQuiz.companionName || "companion") } : {});
+  if (validQuizStarter) {
+    egg.starterIdentity = {
+      speciesId: pendingQuiz.speciesId,
+      planetName: pendingQuiz.planetName || "",
+      companionName: pendingQuiz.companionName || "Your Little Luxe"
+    };
+  }
   egg = startEggDevelopment(egg);
   saveEgg(egg);
+  if (validQuizStarter) localStorage.removeItem("luxeLensPendingStarterEggV1");
 } else if (!egg.development?.startedAt) {
   egg = startEggDevelopment(egg);
   saveEgg(egg);
@@ -818,7 +843,7 @@ $("hatchButton").addEventListener("click", () => {
     egg = hatchEgg(egg);
     saveEgg(egg);
 
-    companion = createCreatureFromEgg(egg);
+    companion = createCreatureFromEgg(egg, { name: egg.starterIdentity?.companionName || "Your Little Luxe" });
     localStorage.setItem(COMPANION_STORAGE_KEY, serializeCreature(companion));
 
     displayEgg(egg);
