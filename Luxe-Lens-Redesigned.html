@@ -294,7 +294,8 @@
       const result = await luxeSupabase.auth.signOut();
       if (result.error) { alert(result.error.message); return; }
       luxeCurrentUser = null;
-      luxeSupabase.auth.getSession().then(function(result) { luxeCurrentUser = result.data.session?.user || null; const btn = document.querySelector('[data-page="login"]'); if (btn) btn.textContent = luxeCurrentUser ? '♡ Account' : '♡ Login'; showPage('home'); });
+      luxeSupabase.auth.getSession().then(function(result) { luxeCurrentUser = result.data.session?.user || null; const btn = document.querySelector('[data-page="login"]'); if (btn) btn.textContent = luxeCurrentUser ? '♡ Account' : '♡ Login'; const luxeStartPage = new URLSearchParams(window.location.search).get('open');
+showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
     }
     luxeSupabase.auth.onAuthStateChange(function(_event, session) {
       luxeCurrentUser = session?.user || null;
