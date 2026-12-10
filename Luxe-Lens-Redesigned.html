@@ -153,6 +153,7 @@
       <button data-page="login" onclick="showPage('login')" class="nav-btn">♡ Login</button>
       <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
       <button data-page="companion" onclick="showPage('companion')" class="nav-btn">✧ My Companion</button>
+      <button data-page="collection" onclick="showPage('collection')" class="nav-btn">♡ My Companions</button>
       <a href="luxe-lens-studio.html" class="nav-btn" style="text-decoration:none">♡ Character Creator</a>
       <button data-page="discover" onclick="showPage('discover')" class="nav-btn">✧ Discover My Alien</button>
       <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">♡ Virtual Try-On</button>
@@ -338,6 +339,7 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
             <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Character Creator</strong><small>Discover and welcome your personal companion</small></span><b>↗</b></button>
             <button onclick="showPage('virtualtryon')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>Virtual Try-On</strong><small>Explore your style in the Luxe Lens mirror</small></span><b>→</b></button>
             <button onclick="showPage('companion')" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Luxe Lens Companion</strong><small>Meet, name, chat and listen to your living character</small></span><b>→</b></button>
+            <button onclick="showPage('collection')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">✧</span><span><strong>My Companions</strong><small>Keep every companion together as they grow</small></span><b>→</b></button>
             <button onclick="window.location.href='mood-tracker-refined.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Mood Tracker</strong><small>Pause, reflect & check in with yourself</small></span><b>↗</b></button>
             <button onclick="window.location.href='luxe-wellness-coach.html'" class="luxe-feature luxe-sage"><span class="luxe-feature-icon">❀</span><span><strong>Wellness Coach</strong><small>Build gentle, feel-good daily rituals</small></span><b>↗</b></button>
             <button onclick="window.location.href='my-planner.html'" class="luxe-feature luxe-blue"><span class="luxe-feature-icon">▦</span><span><strong>My Calendar</strong><small>See what is coming up</small></span><b>↗</b></button>
@@ -897,6 +899,27 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
           </section>
         </main>
       `,
+      collection: `
+        <main class="luxe-shell">
+          <section class="luxe-intro text-center">
+            <p class="luxe-eyebrow">YOUR PERSONAL COMPANION COLLECTION</p>
+            <h2 class="luxe-wordmark">My Companions</h2>
+            <p class="luxe-subtitle">A little home for every life you've welcomed into Luxe Lens. ♡</p>
+          </section>
+          <section class="luxe-welcome mb-6">
+            <div class="luxe-welcome-copy"><p class="luxe-eyebrow">YOUR GROWING LITTLE WORLD</p><h3>Every companion belongs.</h3>
+              <p>Keep your companions together, choose the one you'd like to feature in Luxe Lens, and visit each one as they grow.</p>
+              <div class="luxe-actions"><button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Create Another Companion →</button><button onclick="showPage('companion')" class="luxe-secondary">Meet My Primary Companion</button></div>
+            </div><div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>MY<br>COMPANIONS</small></div>
+          </section>
+          <section class="bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div><p class="luxe-eyebrow">YOUR COLLECTION</p><h3 class="text-2xl font-serif text-stone-700">All My Companions</h3></div><span id="companion-collection-count" class="text-sm text-stone-500">Loading collection…</span></div>
+            <div id="companion-collection-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"><p class="text-sm text-stone-500">Gathering your companions…</p></div>
+            <p id="companion-collection-message" class="text-sm text-center mt-5 text-stone-500" role="status"></p>
+          </section>
+          <p class="text-xs text-center text-stone-500 mt-4">For now, this collection is saved in this browser. Member-account syncing will be connected so your companions can follow you between devices.</p>
+        </main>
+      `,
       companion: `
         <main class="luxe-shell">
           <section class="luxe-intro text-center">
@@ -973,6 +996,33 @@ function chooseLuxeStarter(speciesId,companionName){
  window.location.href='luxe-biology-engine/egg-visual.html?from=luxe-lens-quiz';
 }
 
+const LUXE_COMPANIONS_COLLECTION_KEY = 'luxe-life-companions-collection-v1';
+const LUXE_PRIMARY_COMPANION_ID_KEY = 'luxe-life-primary-companion-id-v1';
+function readLuxeCompanionCollection() {
+  try { const value = JSON.parse(localStorage.getItem(LUXE_COMPANIONS_COLLECTION_KEY) || '[]'); return Array.isArray(value) ? value.filter(item => item && item.creature && item.creature.creatureVersion === 1) : []; } catch { return []; }
+}
+function saveLuxeCompanionCollection(items) { localStorage.setItem(LUXE_COMPANIONS_COLLECTION_KEY, JSON.stringify(items)); }
+function renderCompanionCollection() {
+  const grid = document.getElementById('companion-collection-grid'), count = document.getElementById('companion-collection-count'), message = document.getElementById('companion-collection-message');
+  if (!grid || !count) return;
+  let items = readLuxeCompanionCollection();
+  try { const current = JSON.parse(localStorage.getItem('luxe-life-companion-v1') || 'null'); if (current && current.creatureVersion === 1 && !items.some(item => item.id === current.id)) { items.push({id:current.id,creature:current,addedAt:current.createdAt || new Date().toISOString()}); saveLuxeCompanionCollection(items); } } catch (error) { console.warn('Could not migrate the featured companion into the collection.', error); }
+  const primaryId = localStorage.getItem(LUXE_PRIMARY_COMPANION_ID_KEY) || (items[0] && items[0].id) || '';
+  if (!localStorage.getItem(LUXE_PRIMARY_COMPANION_ID_KEY) && primaryId) localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY, primaryId);
+  count.textContent = items.length + (items.length === 1 ? ' companion' : ' companions');
+  if (!items.length) { grid.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 text-center rounded-2xl border border-dashed border-rose-200 bg-rose-50/50 p-8"><div class="text-4xl mb-3">✧</div><h4 class="font-serif text-xl text-stone-700 mb-2">Your collection is waiting</h4><p class="text-sm text-stone-500 mb-5">Create your first companion and they will have a home here.</p><button onclick="window.location.href=\'luxe-lens-studio.html\'" class="luxe-primary">Create My First Companion</button></div>'; if (message) message.textContent = ''; return; }
+  grid.innerHTML = items.map(item => {
+    const c=item.creature, colors=c.appearance?.palette?.colors || ['#ead8df','#d7c6e8','#fff1e8'], stage=c.growth?.stage || 'egg', bio=c.biologicalIdentity || {}, species=[bio.primary,...(bio.secondary || [])].filter(Boolean).join(' + ') || 'Unclassified biology', isPrimary=item.id===primaryId;
+    const swatches=colors.slice(0,3).map(color=>'<span class="inline-block w-4 h-4 rounded-full border border-white shadow-sm" style="background:'+luxeEscape(color)+'"></span>').join('');
+    return '<article class="rounded-2xl border '+(isPrimary?'border-amber-300 bg-amber-50/40':'border-rose-100 bg-white')+' p-4 shadow-sm"><div class="flex items-center justify-between gap-2 mb-3"><span class="text-xs uppercase tracking-wider text-stone-500">'+luxeEscape(stage)+'</span>'+(isPrimary?'<span class="text-xs rounded-full bg-amber-100 text-amber-800 px-3 py-1">♡ Primary</span>':'<span class="text-xs text-stone-400">Luxe companion</span>')+'</div><div class="rounded-2xl p-5 mb-4 flex items-center justify-center" style="background:linear-gradient(135deg,'+luxeEscape(colors[0]||'#ead8df')+'55,'+luxeEscape(colors[2]||'#fff1e8')+'99)"><div class="w-20 h-20 rounded-[42%] flex items-center justify-center text-4xl shadow-inner border border-white/70" style="background:radial-gradient(circle at 35% 30%,'+luxeEscape(colors[2]||'#fff1e8')+','+luxeEscape(colors[0]||'#ead8df')+')">✧</div></div><h4 class="font-serif text-xl text-stone-700">'+luxeEscape(c.name||'Your Little Luxe')+'</h4><p class="text-xs text-stone-500 mt-1">'+luxeEscape(species)+'</p><div class="flex items-center gap-2 mt-3">'+swatches+'</div><p class="text-xs text-stone-500 mt-3">Age: '+luxeEscape(c.growth?.ageDays??0)+' days · Care XP: '+luxeEscape(c.growth?.experience??0)+'</p><div class="flex flex-wrap gap-2 mt-4"><button class="luxe-primary flex-1" onclick="setPrimaryCompanion(\''+luxeEscape(item.id)+'\')">'+(isPrimary?'Featured Companion':'Make Primary')+'</button><button class="luxe-secondary" onclick="openCollectionCompanion(\''+luxeEscape(item.id)+'\')">Open</button></div></article>';
+  }).join('');
+  if (message) message.textContent = 'Your companions are kept together here. Choose a primary companion whenever you like.';
+}
+function setPrimaryCompanion(id) {
+  const item=readLuxeCompanionCollection().find(entry=>entry.id===id); if(!item)return;
+  try { localStorage.setItem('luxe-life-companion-v1',JSON.stringify(item.creature)); localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY,id); renderCompanionCollection(); const message=document.getElementById('companion-collection-message'); if(message) message.textContent=item.creature.name+' is now your primary Luxe Lens companion.'; } catch(error) { const message=document.getElementById('companion-collection-message'); if(message) message.textContent='We could not switch companions because browser storage was unavailable.'; }
+}
+function openCollectionCompanion(id) { setPrimaryCompanion(id); showPage('companion'); }
 function showPage(pageName) {
   if (!pages[pageName]) {
     console.error('Page not found:', pageName);
@@ -987,6 +1037,7 @@ function showPage(pageName) {
 
   document.getElementById('content').innerHTML = pages[pageName];
   if (pageName === 'profile') loadMemberProfile();
+  if (pageName === 'collection') renderCompanionCollection();
   if (pageName === 'login') setAuthMode('signin');
 
   updateNavButtons();
