@@ -185,13 +185,14 @@ export function createCreatureFromEgg(egg, options = {}) {
   // Secondary species contribute structural features through appendages,
   // textures, growth patterns and markings below.
   let bodyShape = "orb";
-  if (primary === "jellyfish" || primary === "anemone") {
-    bodyShape = "bell";
-  } else if (primary === "plants") {
-    bodyShape = "pod";
-  } else if (primary === "fungi") {
-    bodyShape = "cluster";
-  }
+  if (primary.includes("jellyfish") || primary.includes("anemone")) bodyShape = "bell";
+  else if (primary.includes("plant") || primary.includes("succulent")) bodyShape = "pod";
+  else if (primary.includes("fung") || primary.includes("mushroom")) bodyShape = "cluster";
+  else if (primary.includes("sponge")) bodyShape = "sponge";
+  else if (primary.includes("coral")) bodyShape = "coral";
+  else if (primary.includes("oyster") || primary.includes("mussel") || primary.includes("clam")) bodyShape = "shell";
+  else if (primary.includes("squirt")) bodyShape = "vase";
+  else if (primary.includes("lily")) bodyShape = "crinoid";
 
   // Retain explicit egg architecture when it carries a distinct form.
   if (shapeSource.includes("cluster")) bodyShape = "cluster";
@@ -385,8 +386,23 @@ export function renderCreature2D5D(creature, options = {}) {
     : '<ellipse cx="126" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><circle cx="127" cy="119.5" r="1.1" fill="#fff"/><circle cx="175" cy="119.5" r="1.1" fill="#fff"/>';
 
   let body;
-  const biologicalBodyShape = hasJelly ? "bell" : primary === "plants" ? "pod" : primary === "fungi" ? "cluster" : appearance.bodyShape;
-  if (biologicalBodyShape === "bell") {
+  const hasCoral = species.some(id => id.includes("coral"));
+  const hasSponge = species.some(id => id.includes("sponge"));
+  const hasShell = species.some(id => id.includes("oyster") || id.includes("mussel") || id.includes("clam"));
+  const hasSquirt = species.some(id => id.includes("squirt"));
+  const hasCrinoid = species.some(id => id.includes("lily"));
+  const biologicalBodyShape = hasJelly ? "bell" : hasPlants ? "pod" : hasFungi ? "cluster" : hasCoral ? "coral" : hasSponge ? "sponge" : hasShell ? "shell" : hasSquirt ? "vase" : hasCrinoid ? "crinoid" : appearance.bodyShape;
+  if (biologicalBodyShape === "coral") {
+    body = '<g fill="none" stroke="' + deep + '" stroke-width="17" stroke-linecap="round"><path d="M150 185 L150 122 M150 151 Q116 135 106 103 M150 145 Q183 126 195 91 M128 140 Q109 119 112 92 M172 132 Q187 111 181 83"/></g><g fill="' + mid + '"><circle cx="106" cy="101" r="13"/><circle cx="195" cy="89" r="14"/><circle cx="112" cy="90" r="10"/><circle cx="181" cy="81" r="11"/></g>';
+  } else if (biologicalBodyShape === "sponge") {
+    body = '<path d="M105 180 Q91 153 102 111 Q107 69 150 65 Q193 69 198 111 Q209 153 195 180 Q150 204 105 180Z"/>';
+  } else if (biologicalBodyShape === "shell") {
+    body = '<path d="M65 167 Q73 75 150 54 Q227 75 235 167 Q204 202 150 203 Q96 202 65 167Z"/><path d="M150 58 L150 195 M117 69 Q106 128 106 184 M183 69 Q194 128 194 184 M91 91 Q83 142 91 178 M209 91 Q217 142 209 178" fill="none" stroke="' + deep + '" stroke-width="4" opacity=".55"/>';
+  } else if (biologicalBodyShape === "vase") {
+    body = '<path d="M126 55 Q132 88 112 111 Q91 145 111 181 Q150 204 189 181 Q209 145 188 111 Q168 88 174 55Z"/>';
+  } else if (biologicalBodyShape === "crinoid") {
+    body = '<path d="M150 113 Q132 143 139 184 L161 184 Q168 143 150 113Z"/>';
+  } else if (biologicalBodyShape === "bell") {
     body = '<path d="M66 132 C65 91 82 57 112 43 C135 32 165 32 188 43 C218 57 235 91 234 132 C222 143 211 147 199 145 C186 158 174 160 162 151 C154 161 146 161 138 151 C126 160 114 158 101 145 C89 147 78 143 66 132Z"/>';
   } else if (biologicalBodyShape === "pod") {
     body = '<path d="M150 45 C205 70 218 120 190 166 C172 195 128 195 110 166 C82 120 95 70 150 45Z"/>';
@@ -399,6 +415,9 @@ export function renderCreature2D5D(creature, options = {}) {
   const spots = (hasFungi || appearance.freckles)
     ? '<g fill="' + deep + '" opacity=".55"><circle cx="104" cy="103" r="4"/><circle cx="192" cy="94" r="3"/><circle cx="193" cy="151" r="4"/><circle cx="111" cy="154" r="2.5"/><circle cx="150" cy="76" r="2.5"/></g>'
     : "";
+  const spongePores = hasSponge ? Array.from({length:18},(_,i)=>'<circle cx="'+(112+(i*29)%76)+'" cy="'+(91+(i*37)%78)+'" r="'+(2+i%3)+'" fill="'+deep+'" opacity=".55"/>').join("") : "";
+  const shellRidges = hasShell ? '<path d="M150 60 Q118 112 91 178 M150 60 Q182 112 209 178" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>' : "";
+  const specialAppendages = hasCrinoid ? '<g fill="none" stroke="'+mid+'" stroke-width="7" stroke-linecap="round"><path d="M145 116 Q95 87 82 45 M149 111 Q125 65 125 35 M155 111 Q175 63 177 35 M159 116 Q211 87 222 45"/></g>' : hasSquirt ? '<g fill="none" stroke="'+deep+'" stroke-width="8" stroke-linecap="round"><path d="M132 62 Q125 36 132 25 M168 62 Q175 36 168 25"/></g>' : "";
 
   const veins = (hasPlants || appearance.leafVeins)
     ? '<g fill="none" stroke="' + deep + '" stroke-opacity=".45" stroke-width="2"><path d="M150 70 Q132 112 139 168"/><path d="M147 112 Q119 101 108 88"/><path d="M145 132 Q177 108 193 91"/><path d="M141 151 Q119 146 105 133"/><path d="M151 145 Q178 143 195 128"/></g>'
@@ -428,11 +447,11 @@ export function renderCreature2D5D(creature, options = {}) {
     '<filter id="' + id + '-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>' +
     '<ellipse cx="150" cy="221" rx="67" ry="12" fill="' + deep + '" opacity=".22" filter="url(#' + id + '-shadow)"/>' +
     '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="3.6s" repeatCount="indefinite"/>' +
-    appendages.join("") + matureStructures + glow +
+    appendages.join("") + specialAppendages + matureStructures + glow +
     '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
-    veins + spots + botanicalAppendages + eyes +
+    veins + spots + spongePores + shellRidges + botanicalAppendages + eyes +
     '<path class="companion-mouth" d="M143 148 Q150 154 157 148" fill="none" stroke="#8d6479" stroke-width="2.5" stroke-linecap="round"/>' +
     '<ellipse cx="109" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/><ellipse cx="191" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/>' +
     '</g>' + caps + '</g></svg>' +
