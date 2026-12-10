@@ -154,7 +154,7 @@
       <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
       <button data-page="companion" onclick="showPage('companion')" class="nav-btn">✧ My Companion</button>
       <button data-page="discover" onclick="showPage('discover')" class="nav-btn">✧ Discover My Alien</button>
-      <a href="luxe-virtual-try-on.html" class="nav-btn" style="text-decoration:none">♡ My Journal</a>
+      <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">♡ Virtual Try-On</button>
      
      <button onclick="window.location.href='mood-tracker-refined.html'" class="nav-btn">
   ☼ Mood Tracker
@@ -334,6 +334,7 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
 
           <section class="luxe-feature-grid">
             <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">✧</span><span><strong>Companion Couture</strong><small>Dress your unique living companion</small></span><b>↗</b></button>
+            <button onclick="showPage('virtualtryon')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>Virtual Try-On</strong><small>Explore your style in the Luxe Lens mirror</small></span><b>→</b></button>
             <button onclick="showPage('companion')" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Luxe Lens Companion</strong><small>Meet, name, chat and listen to your living character</small></span><b>→</b></button>
             <button onclick="window.location.href='mood-tracker-refined.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Mood Tracker</strong><small>Pause, reflect & check in with yourself</small></span><b>↗</b></button>
             <button onclick="window.location.href='luxe-wellness-coach.html'" class="luxe-feature luxe-sage"><span class="luxe-feature-icon">❀</span><span><strong>Wellness Coach</strong><small>Build gentle, feel-good daily rituals</small></span><b>↗</b></button>
