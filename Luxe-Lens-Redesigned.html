@@ -1437,7 +1437,8 @@ function deletePlannerTask(section, id) {
 // START THE WEBSITE
 // ------------------------------------
 
-showPage('home');
+const luxeRequestedPage = new URLSearchParams(window.location.search).get('open');
+showPage(luxeRequestedPage === 'discover' ? 'discover' : 'home');
 
   </script>
 
