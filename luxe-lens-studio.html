@@ -60,7 +60,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
  <section class="panel">
   <h2>Your personal companion</h2>
   <p class="muted">Your companion is the character you style in Luxe Lens. Its biological identity stays its own while you experiment with fashion.</p>
-  <div class="stage"><div id="character"><div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Choose an existing species or create a custom companion from biological traits.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div></div></div>
+  <div class="stage"><div id="character"><div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Choose an existing species or create a custom companion from biological traits.</p><a class="primary" href="./Luxe-Lens-Redesigned.html?open=discover" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div></div></div>
   <div class="actions">
    <button class="secondary" id="resetOutfit">Remove outfit</button>
    <button class="primary" id="saveOutfit">Save this look</button>
@@ -189,7 +189,7 @@ function accessorySvg(){
 }
 function draw(){
  const root=$("character");
- if(!state.companion){ root.innerHTML='<div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Hatch your biological egg first, then come back here to style your companion.</p><a class="primary" href="./luxe-biology-engine/egg-visual.html" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div>'; return; }
+ if(!state.companion){ root.innerHTML='<div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Hatch your biological egg first, then come back here to style your companion.</p><a class="primary" href="./Luxe-Lens-Redesigned.html?open=discover" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div>'; return; }
  root.innerHTML=renderCreature2D5D(state.companion);
  const svg=root.querySelector("svg");
  if(svg){ svg.insertAdjacentHTML("beforeend",garmentSvg()+accessorySvg()); }
