@@ -46,6 +46,24 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .status{min-height:20px;margin-top:12px;font:12px Arial,sans-serif;color:#927f83}
 .note{border-radius:14px;background:#fff8ef;padding:12px;margin-top:16px;font:12px/1.6 Arial,sans-serif;color:#927f83}
+
+.care-studio{margin-top:18px;padding:18px;border:1px solid #efdce1;border-radius:20px;background:linear-gradient(145deg,#fffaf5,#fff3f6)}
+.care-studio h2{font-size:23px;font-weight:400;margin:0 0 6px;color:#876b57}
+.needs{display:grid;gap:12px;margin-top:16px}
+.need{display:grid;gap:6px}
+.need>div:first-child{display:flex;justify-content:space-between;font:12px Arial,sans-serif;color:#927f83}
+.need strong{color:#806579;font-weight:600}
+.meter{height:9px;border-radius:99px;background:#f0e2e5;overflow:hidden}
+.meter span{display:block;height:100%;width:60%;border-radius:99px;background:linear-gradient(90deg,#d99eae,#c49b58);transition:width .25s}
+.care-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.care-button{display:grid;justify-items:center;gap:5px;padding:13px 7px;border:1px solid #ead5dc;border-radius:15px;background:#fff;color:#806579;cursor:pointer}
+.care-button:hover{background:#fff8ef;border-color:#c49b58;transform:translateY(-1px)}
+.care-button:disabled{opacity:.5;cursor:not-allowed}
+.care-button span{font-size:22px;color:#c49b58}
+.care-button strong{font:600 12px Arial,sans-serif}
+.care-button small{font:10px Arial,sans-serif;color:#a18d91;text-align:center}
+@media(max-width:420px){.care-actions{grid-template-columns:1fr}.care-button{grid-template-columns:auto 1fr;justify-items:start;text-align:left}.care-button small{grid-column:2}}
+
 @media(max-width:760px){.layout{grid-template-columns:1fr}.stage{min-height:350px}.controls{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -67,7 +85,21 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
    <button class="primary" id="saveOutfit">Save this look</button>
   </div>
   <div class="status" id="status" role="status"></div>
-  <div class="note">Your companion's biology and saved egg are not changed by styling. Looks are saved separately on this device for this companion.</div>
+  <section class="care-studio" aria-labelledby="careTitle">
+   <h2 id="careTitle">A little care & affection</h2>
+   <p class="muted">Look after your companion with small moments together.</p>
+   <div class="needs" aria-live="polite">
+    <div class="need"><div><span>Fullness</span><strong id="hungerValue">—</strong></div><div class="meter"><span id="hungerMeter"></span></div></div>
+    <div class="need"><div><span>Happiness</span><strong id="playValue">—</strong></div><div class="meter"><span id="playMeter"></span></div></div>
+    <div class="need"><div><span>Bathroom need</span><strong id="bathroomValue">—</strong></div><div class="meter"><span id="bathroomMeter"></span></div></div>
+   </div>
+   <div class="care-actions">
+    <button class="care-button" id="feedCompanion" type="button"><span>♡</span><strong>Feed</strong><small>Share a tasty treat</small></button>
+    <button class="care-button" id="playCompanion" type="button"><span>✧</span><strong>Play</strong><small>Have fun together</small></button>
+    <button class="care-button" id="bathroomCompanion" type="button"><span>❀</span><strong>Bathroom</strong><small>Take a little break</small></button>
+   </div>
+   <div class="status" id="careStatus" role="status">Your companion is waiting for a little love.</div>
+  </section>
  </section>
  <section class="panel">
   <h2>The wardrobe</h2>
@@ -116,6 +148,34 @@ const FASHION_KEY = "luxe-life-fashion-v1";
 const $ = id => document.getElementById(id);
 const state = { category:"outfits", item:"dress", accessory:"none", color:"#d99eae", fabric:"silk", fit:"relaxed", companion:null, saved:{} };
 const colors = ["#d99eae","#c49b58","#b8c9df","#a8c49d","#b9a7d6","#f1e5d1","#6d536d"];
+
+const CARE_KEY = "luxe-life-companion-care-v1";
+let care = {fullness:70,happiness:70,bathroom:20};
+function clampNeed(value,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):fallback;}
+function readCare(){
+ try{const all=JSON.parse(localStorage.getItem(CARE_KEY)||"{}");const saved=all[state.companion?.id];if(saved)care={fullness:clampNeed(saved.fullness,70),happiness:clampNeed(saved.happiness,70),bathroom:clampNeed(saved.bathroom,20)};}
+ catch(error){console.warn("Companion care could not be loaded",error);}
+}
+function saveCare(){
+ if(!state.companion?.id)return;
+ try{const all=JSON.parse(localStorage.getItem(CARE_KEY)||"{}");all[state.companion.id]={...care,updatedAt:new Date().toISOString()};localStorage.setItem(CARE_KEY,JSON.stringify(all));}
+ catch(error){console.warn("Companion care could not be saved",error);}
+}
+function renderCare(){
+ const active=!!state.companion;
+ ["feedCompanion","playCompanion","bathroomCompanion"].forEach(id=>{const b=$(id);if(b)b.disabled=!active;});
+ [["hunger",care.fullness],["play",care.happiness],["bathroom",100-care.bathroom]].forEach(([name,value])=>{const v=$(name+"Value"),m=$(name+"Meter");if(v)v.textContent=Math.round(value)+"%";if(m)m.style.width=value+"%";});
+ if(!active) $("careStatus").textContent="Hatch a companion to begin caring for them here.";
+}
+function careAction(kind){
+ if(!state.companion){$("careStatus").textContent="Hatch a companion first, then come back to care for them.";return;}
+ const messages={feed:"Your companion enjoyed a lovely treat. ♡",play:"You had a playful moment together! ✧",bathroom:"Your companion feels comfortable again. ❀"};
+ if(kind==="feed")care.fullness=Math.min(100,care.fullness+25);
+ if(kind==="play")care.happiness=Math.min(100,care.happiness+25);
+ if(kind==="bathroom")care.bathroom=0;
+ saveCare();renderCare();$("careStatus").textContent=messages[kind];
+}
+
 
 function readSaved(){
  try { const all=JSON.parse(localStorage.getItem(FASHION_KEY)||"{}"); return all && typeof all==="object" ? all : {}; }
@@ -225,9 +285,14 @@ function applySaved(){
 state.saved=readSaved();
 state.companion=loadCompanion();
 applySaved();
+readCare();
 draw();
+renderCare();
 
 document.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("click",()=>setCategory(btn.dataset.category)));
+$("feedCompanion").addEventListener("click",()=>careAction("feed"));
+$("playCompanion").addEventListener("click",()=>careAction("play"));
+$("bathroomCompanion").addEventListener("click",()=>careAction("bathroom"));
 document.querySelectorAll("#outfitCollection .item,#accessoryCollection .item").forEach(btn=>btn.addEventListener("click",()=>chooseItem(btn.dataset.item)));
 document.querySelectorAll(".swatch").forEach(btn=>btn.addEventListener("click",()=>{
  state.color=btn.dataset.color;
