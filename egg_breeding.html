@@ -535,6 +535,8 @@ let aliens = [
   }
 ];
 
+const ALIEN_COLLECTION_STORAGE_KEY = 'seAlienNurseryCollectionV1';
+const LUXE_STARTER_EGG_KEY = 'luxeLensPendingStarterEggV1';
 let currentBaby = null;
 
 // ----------------------------------
@@ -982,16 +984,17 @@ function saveBaby() {
   if(!currentBaby || aliens.some(a=>a.id===currentBaby.id)) return;
   const parentA=getAlien(document.getElementById("parentA").value);
   const parentB=getAlien(document.getElementById("parentB").value);
-
+  const selectedA=parentA?.id || "luna", selectedB=parentB?.id || "nova";
   currentBaby.emoji="🌱";
-  currentBaby.traits=currentBaby.traits.map(t=>t.name);
-  aliens.push(currentBaby);
-
-  document.getElementById("saveMessage").textContent=
-    currentBaby.name+" has joined your collection!";
-
+  currentBaby.traits=(currentBaby.traits||[]).map(t=>typeof t==="string"?t:t.name);
+  aliens.push({...currentBaby});
+  try { localStorage.setItem(ALIEN_COLLECTION_STORAGE_KEY,JSON.stringify(aliens)); }
+  catch(error) {
+    document.getElementById("saveMessage").textContent="Added for this visit, but browser storage was unavailable.";
+    renderCollection(); return;
+  }
+  document.getElementById("saveMessage").textContent=currentBaby.name+" has joined your collection!";
   renderCollection();
-  const selectedA=parentA.id, selectedB=parentB.id;
   populateSelectors();
   document.getElementById("parentA").value=selectedA;
   document.getElementById("parentB").value=selectedB;
@@ -1014,7 +1017,7 @@ function renderCollection() {
 function renderElementGallery() {
   const gallery=document.getElementById("elementGallery");
   if(!gallery) return;
-  gallery.innerHTML=alienSpecies.map((species,index)=>{
+  gallery.innerHTML=alienSpecies.filter(species=>species.id!=="barnacles").map((species,index)=>{
     const specimen={id:"species-"+species.id,name:species.name,speciesId:species.id,traits:[]};
     return '<article class="element-card">'+renderAlienSVG(specimen,170)+
       '<div class="element-category">SPECIES '+String(index+1).padStart(2,"0")+'</div>'+
@@ -1034,10 +1037,51 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// Start nursery
+// Start nursery — restore only this new collection key; legacy data is untouched.
+try {
+ const savedNursery=JSON.parse(localStorage.getItem(ALIEN_COLLECTION_STORAGE_KEY)||'[]');
+ if(Array.isArray(savedNursery)) savedNursery.forEach(saved=>{if(saved&&saved.id&&!aliens.some(a=>a.id===saved.id))aliens.push(saved);});
+} catch(error) { console.warn('Saved nursery collection could not be read; keeping starter collection.',error); }
 populateSelectors();
 renderCollection();
 renderElementGallery();
+startPendingLuxeStarterEgg();
+
+function startPendingLuxeStarterEgg(){
+ let pending=null;
+ try{pending=JSON.parse(localStorage.getItem(LUXE_STARTER_EGG_KEY)||'null');}catch(error){console.warn('Starter egg handoff could not be read.',error);}
+ if(!pending||pending.origin!=='luxe-lens-quiz')return;
+ const valid=alienSpecies.some(s=>s.id===pending.speciesId&&s.id!=='barnacles');
+ if(!valid){document.getElementById('breedMessage').textContent='That companion choice is not available. Please take the Luxe Lens quiz again.';return;}
+ const starterTraits={
+  'carnivorous-plants':['Snap Trap','Digestive Urn'],'sea-anemones':['Stinging Crown','Photosynthetic Symbiosis'],
+  'mushrooms':['Spore Veil','Starburst Fruiting Body'],'succulents':['Hydration Beads','Regenerative Propagules'],
+  'sea-squirts':['Abyssal Endurance','Photosynthetic Symbiosis'],'sponges':['Filter Fans','Photosynthetic Symbiosis'],
+  'corals':['Stinging Crown','Photosynthetic Symbiosis'],'oysters':['Armored Shell','Living Camouflage'],
+  'mussels':['Armored Shell','Filter Fans'],'giant-clams':['Armored Shell','Photosynthetic Symbiosis'],
+  'sea-lilies':['Filter Fans','Living Camouflage']
+ };
+ currentBaby={id:'starter-'+Date.now()+'-'+Math.floor(Math.random()*10000),speciesId:pending.speciesId,
+  name:String(pending.companionName||'New Companion').slice(0,32),generation:1,parents:[],origin:'luxe-lens-quiz',
+  planetName:String(pending.planetName||''),traits:(starterTraits[pending.speciesId]||[]).map(name=>{
+   const trait=alienBreedingTraits.traits.find(item=>item.name===name);
+   return {...(trait||{name,category:'adaptation',visual_feature:'A natural feature of this species.'}),inheritedFrom:[],isMutation:false};
+  })};
+ document.getElementById('breedMessage').textContent='Your Luxe Lens companion is ready to hatch. Your normal breeding system is still available below.';
+ document.getElementById('babySection').style.display='block';
+ document.getElementById('egg').textContent='🥚';document.getElementById('babyArt').classList.remove('hatch');
+ document.getElementById('babyName').textContent=currentBaby.name;
+ document.getElementById('babyGeneration').textContent='Generation 1 · Starter companion';
+ document.getElementById('parentage').textContent=(pending.planetName||'Your planet')+' · Chosen in Luxe Lens';
+ renderBabyAppearance(currentBaby);
+ document.getElementById('babyTraits').innerHTML=currentBaby.traits.map(t=>'<div class="baby-trait"><strong>'+escapeHTML(t.name)+'</strong><div class="muted">'+escapeHTML(t.category)+'</div><p>'+escapeHTML(t.visual_feature||'')+'</p><div class="origin">Starting adaptation</div></div>').join('');
+ document.getElementById('mutationArea').innerHTML='<p class="muted">A new life begins! Its inherited adaptations will develop as you explore and breed.</p>';
+ document.getElementById('saveMessage').textContent='';
+ document.getElementById('babySection').scrollIntoView({behavior:'smooth',block:'start'});
+ setTimeout(()=>{document.getElementById('egg').textContent='🐣';document.getElementById('babyArt').classList.add('hatch');},900);
+ localStorage.removeItem(LUXE_STARTER_EGG_KEY);
+}
+
 </script>
 </body>
 </html>
