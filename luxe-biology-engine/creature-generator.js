@@ -349,9 +349,12 @@ export function renderCreature2D5D(creature, options = {}) {
   const secondary = unique(identity.secondary || []).map(x => String(x).toLowerCase());
   const species = [primary, ...secondary];
   const appendageTypes = appearance.appendageTypes || [];
-  const hasJelly = species.includes("jellyfish") || species.includes("anemone") || appearance.bodyShape === "bell" || appendageTypes.includes("tendrils");
-  const hasFungi = species.includes("fungi") || appendageTypes.includes("spore-caps") || !!appearance.freckles;
-  const hasPlants = species.includes("plants") || appendageTypes.includes("leaves") || !!appearance.leafVeins;
+  const hasJelly = species.some(id => id.includes("jellyfish") || id.includes("anemone"));
+  const hasFungi = species.some(id => id.includes("fung") || id.includes("mushroom")) || appendageTypes.includes("spore-caps") || !!appearance.freckles;
+  const hasPlants = species.some(id => id.includes("plant") || id.includes("succulent")) || appendageTypes.includes("leaves") || !!appearance.leafVeins;
+  const primaryIsJelly = primary.includes("jellyfish") || primary.includes("anemone");
+  const primaryIsPlant = primary.includes("plant") || primary.includes("succulent");
+  const primaryIsFungi = primary.includes("fung") || primary.includes("mushroom");
   // Derive the visible palette from inherited biology, not an old saved cosmetic preset.
   // This lets legacy Peach Blossom saves reveal their jellyfish/fungi/plant lineage
   // without changing the saved companion record.
@@ -366,7 +369,7 @@ export function renderCreature2D5D(creature, options = {}) {
   const count = Math.max(6, Math.min(10, Number(appearance.appendageCount) || 8));
   // Jellyfish tentacles begin at separate points along the bell rim.
   // This avoids the old overlapping pair that looked like two dangling legs.
-  if (hasJelly) {
+  if (hasJelly && (primaryIsJelly || secondary.some(id => id.includes("jellyfish") || id.includes("anemone")))) {
     const positions = [91, 112, 132, 168, 188, 209, 101, 199, 122, 178].slice(0, count);
     positions.forEach((x, i) => {
       const center = (x - 150) / 59;
@@ -391,7 +394,8 @@ export function renderCreature2D5D(creature, options = {}) {
   const hasShell = species.some(id => id.includes("oyster") || id.includes("mussel") || id.includes("clam"));
   const hasSquirt = species.some(id => id.includes("squirt"));
   const hasCrinoid = species.some(id => id.includes("lily"));
-  const biologicalBodyShape = hasJelly ? "bell" : hasPlants ? "pod" : hasFungi ? "cluster" : hasCoral ? "coral" : hasSponge ? "sponge" : hasShell ? "shell" : hasSquirt ? "vase" : hasCrinoid ? "crinoid" : appearance.bodyShape;
+  /* The primary inherited species owns the silhouette. Secondary biology adds features, never overwrites the core body plan. */
+  const biologicalBodyShape = primaryIsJelly ? "bell" : primaryIsPlant ? "pod" : primaryIsFungi ? "cluster" : primary.includes("coral") ? "coral" : primary.includes("sponge") ? "sponge" : (primary.includes("oyster") || primary.includes("mussel") || primary.includes("clam")) ? "shell" : primary.includes("squirt") ? "vase" : (primary.includes("lily") || primary.includes("crinoid")) ? "crinoid" : appearance.bodyShape;
   if (biologicalBodyShape === "coral") {
     body = '<g fill="none" stroke="' + deep + '" stroke-width="17" stroke-linecap="round"><path d="M150 185 L150 122 M150 151 Q116 135 106 103 M150 145 Q183 126 195 91 M128 140 Q109 119 112 92 M172 132 Q187 111 181 83"/></g><g fill="' + mid + '"><circle cx="106" cy="101" r="13"/><circle cx="195" cy="89" r="14"/><circle cx="112" cy="90" r="10"/><circle cx="181" cy="81" r="11"/></g>';
   } else if (biologicalBodyShape === "sponge") {
