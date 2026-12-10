@@ -141,7 +141,7 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
 </div>
 </div>
 <script type="module">
-import { deserializeCreature, renderCreature2D5D } from "./luxe-biology-engine/creature-generator.js";
+import { addCreatureExperience, deserializeCreature, renderCreature2D5D, serializeCreature } from "./luxe-biology-engine/creature-generator.js";
 
 const COMPANION_KEY = "luxe-life-companion-v1";
 const FASHION_KEY = "luxe-life-fashion-v1";
@@ -170,10 +170,15 @@ function renderCare(){
 function careAction(kind){
  if(!state.companion){$("careStatus").textContent="Hatch a companion first, then come back to care for them.";return;}
  const messages={feed:"Your companion enjoyed a lovely treat. ♡",play:"You had a playful moment together! ✧",bathroom:"Your companion feels comfortable again. ❀"};
- if(kind==="feed")care.fullness=Math.min(100,care.fullness+25);
- if(kind==="play")care.happiness=Math.min(100,care.happiness+25);
- if(kind==="bathroom")care.bathroom=0;
- saveCare();renderCare();$("careStatus").textContent=messages[kind];
+ if(kind==="feed"){care.fullness=Math.min(100,care.fullness+25);state.companion=addCreatureExperience(state.companion,2);}
+ if(kind==="play"){care.happiness=Math.min(100,care.happiness+25);state.companion=addCreatureExperience(state.companion,2);}
+ if(kind==="bathroom"){care.bathroom=0;state.companion=addCreatureExperience(state.companion,1);}
+ const ageGain=kind==="feed"?0.25:kind==="play"?0.2:0.05;
+ const nextAge=(Number(state.companion.growth?.ageDays)||0)+ageGain;
+ state.companion={...state.companion,growth:{...state.companion.growth,ageDays:nextAge,stage:nextAge<7?"baby":nextAge<30?"juvenile":"adult",lastUpdatedAt:new Date().toISOString()}};
+ localStorage.setItem(COMPANION_KEY,serializeCreature(state.companion));
+ try{const collection=JSON.parse(localStorage.getItem("luxe-life-companions-collection-v1")||"[]");if(Array.isArray(collection)){const i=collection.findIndex(x=>x.id===state.companion.id||x.creature?.id===state.companion.id);if(i>=0){collection[i]={...collection[i],creature:state.companion};localStorage.setItem("luxe-life-companions-collection-v1",JSON.stringify(collection));}}}catch(error){console.warn("Collection progress sync failed",error);}
+ saveCare();draw();renderCare();$("careStatus").textContent=messages[kind]+" · "+Math.floor(state.companion.growth.experience)+" care XP · "+state.companion.growth.stage+" stage.";
 }
 
 
