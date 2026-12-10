@@ -869,24 +869,16 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
             <p>Your answers reveal a starting planet. You can still discover every planet and species as you explore SE Alien City.</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
               <label class="block text-sm">1. Which habitat would you explore first?
-                <select id="alien-q1" class="w-full mt-2 rounded-xl border p-3">
-                  <option value="carnivorous-plants">A lush garden of unusual plants</option><option value="sea-anemones">A colorful, swaying reef</option><option value="mushrooms">A glowing mushroom forest</option><option value="succulents">A sunlit desert oasis</option><option value="sea-squirts">A quiet underwater cove</option><option value="sponges">A crystal-clear deep sea garden</option><option value="corals">A branching coral kingdom</option><option value="oysters">A pearly shell garden</option><option value="mussels">A rocky tidepool</option><option value="giant-clams">A tropical lagoon</option><option value="sea-lilies">A graceful underwater meadow</option>
-                </select>
+                <select id="alien-q1" class="w-full mt-2 rounded-xl border p-3"><option value="carnivorous-plants">A lush garden of unusual plants</option><option value="sea-anemones">A colorful, swaying reef</option><option value="mushrooms">A glowing mushroom forest</option><option value="succulents">A sunlit desert oasis</option><option value="sponges">A crystal-clear underwater garden</option><option value="corals">A branching coral kingdom</option><option value="oysters">A pearly shell garden</option></select>
               </label>
               <label class="block text-sm">2. Which kind of beauty draws you in?
-                <select id="alien-q2" class="w-full mt-2 rounded-xl border p-3">
-                  <option value="mushrooms">Mysterious, delicate and luminous</option><option value="succulents">Sculptural, resilient and calm</option><option value="carnivorous-plants">Unexpected, clever and bold</option><option value="corals">Colorful, intricate and social</option><option value="sea-anemones">Flowing, soft and expressive</option><option value="oysters">Pearlescent, layered and elegant</option><option value="sponges">Organic, intricate and quietly useful</option><option value="sea-squirts">Simple, unusual and adaptable</option><option value="mussels">Grounded, sturdy and connected</option><option value="giant-clams">Vivid, grand and vibrant</option><option value="sea-lilies">Feathery, graceful and flowing</option>
-                </select>
+                <select id="alien-q2" class="w-full mt-2 rounded-xl border p-3"><option value="mushrooms">Mysterious, delicate and luminous</option><option value="succulents">Sculptural, resilient and calm</option><option value="carnivorous-plants">Unexpected, clever and bold</option><option value="corals">Colorful, intricate and social</option><option value="sea-anemones">Flowing, soft and expressive</option><option value="oysters">Pearlescent, layered and elegant</option><option value="sponges">Organic, intricate and quietly useful</option></select>
               </label>
               <label class="block text-sm">3. How would you describe your ideal companion?
-                <select id="alien-q3" class="w-full mt-2 rounded-xl border p-3">
-                  <option value="sea-anemones">Expressive and welcoming</option><option value="succulents">Steady and self-sufficient</option><option value="mushrooms">Curious and quietly magical</option><option value="carnivorous-plants">Clever and adventurous</option><option value="sponges">Gentle and helpful</option><option value="corals">Creative and community-minded</option><option value="sea-squirts">Adaptable and easygoing</option><option value="oysters">Thoughtful and protective</option><option value="mussels">Loyal and dependable</option><option value="giant-clams">Bright and confident</option><option value="sea-lilies">Peaceful and graceful</option>
-                </select>
+                <select id="alien-q3" class="w-full mt-2 rounded-xl border p-3"><option value="sea-anemones">Expressive and welcoming</option><option value="succulents">Steady and self-sufficient</option><option value="mushrooms">Curious and quietly magical</option><option value="carnivorous-plants">Clever and adventurous</option><option value="sponges">Gentle and helpful</option><option value="corals">Creative and community-minded</option><option value="oysters">Thoughtful and protective</option></select>
               </label>
               <label class="block text-sm">4. Pick the natural element you love most.
-                <select id="alien-q4" class="w-full mt-2 rounded-xl border p-3">
-                  <option value="corals">Warm, colorful reef life</option><option value="carnivorous-plants">Rain, leaves and sunlight</option><option value="mushrooms">Mist, soil and forest shade</option><option value="succulents">Sun-warmed stone and dry air</option><option value="sea-anemones">Tidal motion and ocean currents</option><option value="sea-squirts">Cool, sheltered seawater</option><option value="sponges">Clear water and hidden passages</option><option value="oysters">Pearl, shell and shoreline</option><option value="mussels">Tidepools and rugged coasts</option><option value="giant-clams">Tropical water and bright light</option><option value="sea-lilies">Quiet ocean depths</option>
-                </select>
+                <select id="alien-q4" class="w-full mt-2 rounded-xl border p-3"><option value="corals">Warm, colorful reef life</option><option value="carnivorous-plants">Rain, leaves and sunlight</option><option value="mushrooms">Mist, soil and forest shade</option><option value="succulents">Sun-warmed stone and dry air</option><option value="sea-anemones">Tidal motion and ocean currents</option><option value="sponges">Clear water and hidden passages</option><option value="oysters">Pearl, shell and shoreline</option></select>
               </label>
             </div>
             <button onclick="revealAlienPlanet()" class="luxe-primary mt-6">Reveal My Planet ♡</button>
@@ -894,7 +886,8 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
           </section>
           <section id="alien-planet-result" class="luxe-welcome mt-6" style="display:none">
             <p class="luxe-eyebrow">YOUR COSMIC MATCH</p><h3 id="alien-planet-name">Your planet</h3><p id="alien-planet-description"></p>
-            <p class="text-sm mt-4">Choose the companion you would like to welcome. Each choice becomes a real first-generation egg in the Alien Nursery.</p>
+            <p class="text-sm mt-4">Choose a real organism from your matched planet, then welcome your companion. Each choice becomes a first-generation egg in the Alien Nursery.</p>
+            <label class="block text-sm mt-4" for="alien-organism-choice">Choose its biological inspiration</label><select id="alien-organism-choice" class="w-full mt-2 rounded-xl border p-3"></select>
             <div id="alien-companion-choices" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-5"></div>
           </section>
         </main>
@@ -963,17 +956,51 @@ const CALENDAR_ADMIN_CODE = 'queens2025';
 
 const LUXE_STARTER_EGG_KEY = 'luxeLensPendingStarterEggV1';
 const LUXE_PLANETS = {
- 'carnivorous-plants':{name:'Virelia',type:'Carnivorous Plants',description:'A botanical world of ingenious traps, pitcher chambers and glistening capture leaves.'},
- 'sea-anemones':{name:'Anemora',type:'Sea Anemones',description:'A flowing reef world filled with soft columns and graceful stinging crowns.'},
- 'mushrooms':{name:'Mycelia',type:'Mushrooms',description:'A luminous fungal world of caps, stems, veils and hidden spore gardens.'},
- 'succulents':{name:'Solivara',type:'Succulents',description:'A sunlit world of sculptural rosettes, water-storing leaves and resilient plantlets.'},
- 'sea-squirts':{name:'Tunicara',type:'Sea Squirts',description:'A sheltered ocean world of soft tunicates and water-filtering siphons.'},
- 'sponges':{name:'Porifera',type:'Sponges',description:'A living underwater maze of porous bodies and flowing channels.'},
- 'corals':{name:'Corallia',type:'Corals',description:'A vibrant colony world of branching forms and tiny polyp gardens.'},
- 'oysters':{name:'Ostrelle',type:'Oysters',description:'A pearly shore world of layered shells and soft mantle tissue.'},
- 'mussels':{name:'Mytilia',type:'Mussels',description:'A rugged tidepool world of strong shells and anchoring threads.'},
- 'giant-clams':{name:'Tridacora',type:'Giant Clams',description:'A brilliant lagoon world of ribbed shells and vivid mantle folds.'},
- 'sea-lilies':{name:'Crinoria',type:'Sea Lilies',description:'A graceful underwater meadow of feathered arms and delicate stalks.'}
+ 'carnivorous-plants':{name:'Virelia',type:'Carnivorous Plants',description:'A botanical world of ingenious traps, pitcher chambers and glistening capture leaves.',organisms:[
+  {id:'venus-flytrap',name:'Venus flytrap',scientific:'Dionaea muscipula'},
+  {id:'pitcher-plant',name:'Pitcher plant',scientific:'Nepenthes'},
+  {id:'sundew',name:'Sundew',scientific:'Drosera'},
+  {id:'cobra-lily',name:'Cobra lily',scientific:'Darlingtonia californica'}
+ ]},
+ 'sea-anemones':{name:'Anemora',type:'Sea Anemones',description:'A flowing reef world filled with soft columns and graceful stinging crowns.',organisms:[
+  {id:'beadlet-anemone',name:'Beadlet anemone'},
+  {id:'bubble-tip-anemone',name:'Bubble-tip anemone'},
+  {id:'plumose-anemone',name:'Plumose anemone'},
+  {id:'giant-green-anemone',name:'Giant green anemone'},
+  {id:'corkscrew-anemone',name:'Corkscrew anemone'}
+ ]},
+ 'mushrooms':{name:'Mycelia',type:'Mushrooms',description:'A luminous fungal world of caps, stems, veils and hidden spore gardens.',organisms:[
+  {id:'veiled-lady',name:'Veiled Lady',scientific:'Phallus indusiatus'},
+  {id:'bleeding-tooth-fungus',name:'Bleeding Tooth Fungus',scientific:'Hydnellum peckii'},
+  {id:'blue-pinkgill',name:'Blue Pinkgill',scientific:'Entoloma hochstetteri'},
+  {id:'lions-mane',name:'Lion’s Mane',scientific:'Hericium erinaceus'},
+  {id:'birds-nest-fungus',name:'Bird’s Nest Fungus',scientific:'Nidulariaceae'}
+ ]},
+ 'succulents':{name:'Solivara',type:'Succulents',description:'A sunlit world of sculptural rosettes, water-storing leaves and resilient plantlets.',organisms:[
+  {id:'senecio',name:'Senecio (String of Pearls, Bananas & Dolphins)',scientific:'Senecio rowleyanus'},
+  {id:'faucaria',name:'Faucaria (Tiger Jaws)'},
+  {id:'showy-stonecrop',name:'Showy Stonecrop',scientific:'Hylotelephium'},
+  {id:'adromischus',name:'Adromischus (Plover Eggs)'},
+  {id:'conophytum',name:'Conophytum (Dwarf Living Stones)'}
+ ]},
+ 'sponges':{name:'Porifera',type:'Sponges',description:'A living underwater maze of porous bodies and flowing channels.',organisms:[
+  {id:'harp-sponge',name:'Harp Sponge',scientific:'Chondrocladia lyra'},
+  {id:'azure-vase-sponge',name:'Azure Vase Sponge',scientific:'Niphates digitalis'},
+  {id:'stinging-sponge',name:'Stinging Sponge',scientific:'Tedania ignis'},
+  {id:'golf-ball-sponge',name:'Golf Ball Sponge',scientific:'Tethya aurantium'}
+ ]},
+ 'corals':{name:'Corallia',type:'Corals',description:'A vibrant colony world of branching forms and tiny polyp gardens.',organisms:[
+  {id:'grooved-brain-coral',name:'Grooved Brain Coral',scientific:'Diploria labyrinthiformis'},
+  {id:'table-coral',name:'Table Coral',scientific:'Acropora hyacinthus'},
+  {id:'pulsing-xenia',name:'Pulsing Xenia'},
+  {id:'sea-pen',name:'Sea Pen',scientific:'Pennatulacea'},
+  {id:'sun-coral',name:'Sun Coral',scientific:'Tubastraea'}
+ ]},
+ 'oysters':{name:'Ostrelle',type:'Oysters',description:'A pearly shore world of layered shells and soft mantle tissue.',organisms:[
+  {id:'olympia-oyster',name:'Olympia Oyster',scientific:'Ostrea lurida'},
+  {id:'blue-mud-oyster',name:'Blue Mud Oyster',scientific:'Ostrea angasi'},
+  {id:'suminoe-oyster',name:'Suminoe Oyster',scientific:'Crassostrea ariakensis'}
+ ]}
 };
 function revealAlienPlanet(){
  const ids=['alien-q1','alien-q2','alien-q3','alien-q4'],scores={};
@@ -982,6 +1009,8 @@ function revealAlienPlanet(){
  if(!planet)return;
  document.getElementById('alien-planet-name').textContent=planet.name+' · '+planet.type;
  document.getElementById('alien-planet-description').textContent=planet.description;
+ const organismSelect=document.getElementById('alien-organism-choice');
+ organismSelect.innerHTML=planet.organisms.map((organism,index)=>'<option value="'+organism.id+'">'+luxeEscape(organism.name)+(organism.scientific?' · '+luxeEscape(organism.scientific):'')+'</option>').join('');
  const names=['Auri','Lumi','Mira'];
  document.getElementById('alien-companion-choices').innerHTML=names.map(name=>'<button type="button" class="rounded-2xl border border-rose-200 bg-white p-5 text-center hover:shadow-lg" onclick="chooseLuxeStarter(\''+winner+'\',\''+name+'\')"><span class="block text-3xl mb-2">✧</span><strong class="block">'+name+'</strong><span class="block text-xs text-stone-500 mt-2">Meet your '+planet.type+' companion</span><span class="block text-xs text-rose-500 mt-3">Choose this companion →</span></button>').join('');
  document.getElementById('alien-planet-result').style.display='block';
@@ -990,7 +1019,7 @@ function revealAlienPlanet(){
 }
 function chooseLuxeStarter(speciesId,companionName){
  if(!LUXE_PLANETS[speciesId])return;
- const p=LUXE_PLANETS[speciesId],payload={planetId:p.name.toLowerCase(),planetName:p.name,speciesId,companionName,origin:'luxe-lens-quiz',createdAt:new Date().toISOString()};
+ const p=LUXE_PLANETS[speciesId],organism=p.organisms.find(item=>item.id===document.getElementById('alien-organism-choice')?.value)||p.organisms[0],payload={planetId:p.name.toLowerCase(),planetName:p.name,speciesId,organismId:organism.id,organismName:organism.name,scientificName:organism.scientific||'',companionName,origin:'luxe-lens-quiz',createdAt:new Date().toISOString()};
  try{localStorage.setItem(LUXE_STARTER_EGG_KEY,JSON.stringify(payload));}
  catch(error){alert('Your browser could not save the companion choice. Please allow site storage and try again.');return;}
  window.location.href='luxe-biology-engine/egg-visual.html?from=luxe-lens-quiz';
