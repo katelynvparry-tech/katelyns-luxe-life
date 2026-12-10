@@ -242,14 +242,32 @@ export function generateEgg(profile, options = {}) {
     secondary.flatMap((influence) => influence.traits?.texture || [])
   );
 
-  const egg = {
-    eggVersion: 3,
+  const eggId = "egg-" + hashString(String(seed) + ":" + Date.now() + ":" + Math.random()).toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  const organismId = profile.organismId || profile.speciesId || profile.selectedOrganism?.id || null;
+  const organismName = profile.organismName || profile.speciesName || profile.selectedOrganism?.name || null;
+  const scientificName = profile.scientificName || profile.selectedOrganism?.scientificName || null;
+  const planetId = profile.planetId || profile.homePlanetId || null;
+  const parentIds = unique(profile.parentIds || profile.ancestry?.parentIds || []);
 
+  const egg = {
+    eggVersion: 4,
+    id: eggId,
+    eggId,
     seed,
+    organismId,
+    organismName,
+    scientificName,
+    planetId,
+    parentIds,
 
     biologicalIdentity: {
       primary: ids.primary,
       secondary: ids.secondary,
+      organismId,
+      organismName,
+      scientificName,
+      planetId,
+      parentIds,
       primaryName: primary.name || ids.primary,
       secondaryNames: secondary.map(
         (influence) => influence.name || influence.id
