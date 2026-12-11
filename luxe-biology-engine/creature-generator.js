@@ -86,6 +86,58 @@ function createBiologicalPalette(influences) {
   };
 }
 
+
+const SPECIES_ANATOMY = {
+"venus-flytrap":["pod","trap"],"pitcher-plant":["vase","pitcher"],"sundew":["pod","dew"],"cobra-lily":["bell","hood"],
+"beadlet-anemone":["bell","beads"],"bubble-tip-anemone":["bell","bubbles"],"plumose-anemone":["bell","plume"],"giant-green-anemone":["bell","radial"],"corkscrew-anemone":["bell","spiral"],
+"veiled-lady":["cluster","veil"],"bleeding-tooth-fungus":["cluster","drops"],"blue-pinkgill":["cluster","gills"],"lions-mane":["cluster","mane"],"birds-nest-fungus":["cluster","nest"],
+"senecio":["pod","pearls"],"faucaria":["pod","jaws"],"showy-stonecrop":["cluster","rosette"],"adromischus":["pod","speckles"],"conophytum":["pod","stone"],
+"harp-sponge":["sponge","harp"],"azure-vase-sponge":["vase","pores"],"stinging-sponge":["sponge","spikes"],"golf-ball-sponge":["orb","dimples"],
+"grooved-brain-coral":["coral","maze"],"table-coral":["coral","table"],"pulsing-xenia":["coral","pulses"],"sea-pen":["coral","feathers"],"sun-coral":["coral","polyps"],
+"olympia-oyster":["shell","shell-ridges"],"blue-mud-oyster":["shell","layers"],"suminoe-oyster":["shell","growth-rings"]
+};
+function renderSpeciesStructures(speciesId, light, mid, deep) {
+ const form = SPECIES_ANATOMY[speciesId]?.[1];
+ const line = deep, fill = mid;
+ if (!form) return "";
+ const dots = (n, color) => Array.from({length:n},(_,i)=>'<circle cx="'+(105+(i*23)%90)+'" cy="'+(78+(i*31)%100)+'" r="'+(2+i%3)+'" fill="'+color+'"/>').join("");
+ const rays = (n, color) => Array.from({length:n},(_,i)=>{const a=i*Math.PI*2/n,x=150+Math.cos(a)*70,y=120+Math.sin(a)*48;return '<path d="M150 135 Q'+(150+Math.cos(a)*42)+' '+(120+Math.sin(a)*28)+' '+x+' '+y+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round"/>';}).join("");
+ const structures = {
+ trap:'<path d="M150 145 Q101 126 92 77 Q132 68 150 113 Q168 68 208 77 Q199 126 150 145Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/><path d="M101 82 l10 14 8 -16 9 15 8 -16 8 17 M199 82 l-10 14 -8 -16 -9 15 -8 -16 -8 17" fill="none" stroke="#fff4d9" stroke-width="3"/>',
+ pitcher:'<path d="M119 100 Q150 75 181 100 L174 183 Q150 205 126 183Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/><path d="M112 99 Q150 77 188 99 L179 113 Q150 100 121 113Z" fill="'+light+'" stroke="'+line+'" stroke-width="3"/>',
+ dew:Array.from({length:12},(_,i)=>{const x=94+i*10,y=75+(i%3)*9;return '<path d="M150 170 Q'+(x-10)+' 118 '+x+' '+y+'" fill="none" stroke="'+line+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="'+light+'"/>';}).join(""),
+ hood:'<path d="M150 183 Q106 142 117 89 Q126 48 164 43 Q199 64 189 110 Q171 91 165 117Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/><path d="M162 49 Q183 60 177 91 Q193 77 202 92 Q202 57 162 49Z" fill="'+light+'"/>',
+ beads:rays(12,light).replace(/stroke-width="4"/g,'stroke-width="8"'),
+ bubbles:rays(9,light)+'<g fill="'+light+'"><circle cx="101" cy="58" r="8"/><circle cx="128" cy="48" r="9"/><circle cx="174" cy="48" r="9"/><circle cx="201" cy="58" r="8"/></g>',
+ plume:rays(16,light),
+ radial:rays(14,light),
+ spiral:Array.from({length:8},(_,i)=>'<path d="M'+(99+i*14)+' 150 q-17 -17 0 -34 q17 -17 0 -34" fill="none" stroke="'+light+'" stroke-width="5"/>').join(""),
+ veil:'<path d="M150 65 Q130 40 116 63 Q130 79 150 69 Q170 79 184 63 Q170 40 150 65Z" fill="'+fill+'" stroke="'+line+'" stroke-width="2"/><path d="M150 70 L150 120 M150 88 Q112 120 112 181 M150 88 Q188 120 188 181 M112 181 Q150 197 188 181 M120 105 L180 178 M180 105 L120 178" fill="none" stroke="'+light+'" stroke-width="3"/>',
+ drops:'<path d="M94 120 Q150 57 206 120 Q190 156 150 156 Q110 156 94 120Z" fill="'+light+'" stroke="'+line+'" stroke-width="2"/>'+[112,132,150,170,190].map(x=>'<path d="M'+x+' 130 q-6 12 0 18 q6 -6 0 -18Z" fill="#b83d58"/>').join(""),
+ gills:Array.from({length:9},(_,i)=>'<path d="M150 140 Q'+(105+i*11)+' 160 '+(105+i*11)+' 185" fill="none" stroke="'+light+'" stroke-width="3"/>').join(""),
+ mane:Array.from({length:18},(_,i)=>{const x=88+i*7.3;return '<path d="M'+x+' 78 Q'+(x-8)+' 128 '+x+' 195" fill="none" stroke="'+light+'" stroke-width="5" stroke-linecap="round"/>';}).join(""),
+ nest:'<path d="M101 112 Q150 88 199 112 L188 172 Q150 194 112 172Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/>'+[126,144,162,180].map((x,i)=>'<ellipse cx="'+x+'" cy="'+(133+i%2*7)+'" rx="7" ry="10" fill="'+light+'"/>').join(""),
+ pearls:Array.from({length:10},(_,i)=>{const x=105+i*10,y=72+(i%3)*12;return '<path d="M150 130 Q'+x+' 110 '+x+' '+y+'" fill="none" stroke="'+line+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="'+light+'" stroke="'+line+'"/> ';}).join(""),
+ jaws:'<path d="M150 160 Q86 130 105 78 Q144 78 150 122 Q156 78 195 78 Q214 130 150 160Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/><path d="M111 88 l10 10 10 -12 10 12 9 -10 M189 88 l-10 10 -10 -12 -10 12 -9 -10" fill="none" stroke="'+light+'" stroke-width="4"/>',
+ rosette:rays(12,light),
+ speckles:dots(24,deep),
+ stone:'<path d="M111 157 Q101 91 132 70 Q150 58 168 70 Q199 91 189 157 Q150 185 111 157Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/><path d="M150 73 L150 155" stroke="'+light+'" stroke-width="3"/>',
+ harp:'<path d="M150 185 L150 68 M150 80 Q105 48 96 108 M150 80 Q195 48 204 108 M105 108 L105 165 M195 108 L195 165" fill="none" stroke="'+mid+'" stroke-width="9" stroke-linecap="round"/><path d="M105 165 Q150 192 195 165" fill="none" stroke="'+light+'" stroke-width="4"/>',
+ pores:dots(30,deep),
+ spikes:rays(12,light),
+ dimples:dots(36,deep),
+ maze:'<path d="M96 104 Q115 72 133 104 T170 104 T204 104 M91 128 Q110 96 129 128 T166 128 T204 128 M101 153 Q120 121 139 153 T176 153 T199 153" fill="none" stroke="'+light+'" stroke-width="5" stroke-linecap="round"/>',
+ table:'<path d="M150 180 L150 103 M150 130 L110 94 M150 130 L190 94 M110 94 L91 76 M110 94 L115 69 M190 94 L181 69 M190 94 L210 76" fill="none" stroke="'+mid+'" stroke-width="9" stroke-linecap="round"/><path d="M78 76 Q150 48 222 76 Q150 96 78 76Z" fill="'+light+'" stroke="'+line+'" stroke-width="2"/>',
+ pulses:rays(8,light),
+ feathers:'<path d="M150 190 Q132 130 150 48 Q168 130 150 190Z" fill="'+fill+'" stroke="'+line+'" stroke-width="2"/>'+rays(12,light),
+ polyps:rays(10,light),
+ "shell-ridges":'<path d="M82 153 Q91 80 151 65 Q210 80 218 153 Q173 194 119 180Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/>'+rays(9,light),
+ layers:'<path d="M83 155 Q101 90 150 75 Q199 90 217 155 Q174 183 126 181Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/><path d="M93 157 Q150 173 207 157 M105 137 Q150 154 195 137 M117 116 Q150 132 183 116" fill="none" stroke="'+light+'" stroke-width="4"/>',
+ "growth-rings":'<path d="M77 158 Q89 87 151 58 Q220 83 223 158 Q175 190 119 184Z" fill="'+fill+'" stroke="'+line+'" stroke-width="3"/><path d="M90 150 Q150 169 210 150 M102 128 Q150 145 198 128 M115 105 Q150 122 185 105" fill="none" stroke="'+light+'" stroke-width="4"/>'
+ };
+ return '<g>'+(structures[form]||"")+'</g>';
+}
+
 const EYE_STYLES = ["moon", "oval", "spark"];
 const BODY_SHAPES = ["orb", "bell", "pod", "cluster"];
 
@@ -199,6 +251,9 @@ export function createCreatureFromEgg(egg, options = {}) {
   else if (shapeSource.includes("pod") || shapeSource.includes("teardrop")) bodyShape = "pod";
   else if (shapeSource.includes("bell")) bodyShape = "bell";
 
+  const speciesIdForAppearance = String(egg.organismId || egg.speciesId || egg.biologicalIdentity?.organismId || egg.biologicalIdentity?.speciesId || '');
+  const speciesProfile = SPECIES_ANATOMY[speciesIdForAppearance] || null;
+
   const appendageTypes = [];
   if (influences.includes("jellyfish") || influences.includes("anemone")) {
     appendageTypes.push("tendrils");
@@ -253,7 +308,9 @@ export function createCreatureFromEgg(egg, options = {}) {
     },
     appearance: {
       palette: { name: palette.name, colors: [...palette.colors] },
-      bodyShape,
+      bodyShape: speciesProfile?.[0] || bodyShape,
+      speciesForm: speciesProfile?.[1] || null,
+      eyeVisibility: false,
       eyeStyle: choose(EYE_STYLES, random, "oval"),
       eyeSpacing: Number((0.82 + random() * 0.36).toFixed(2)),
       appendageTypes,
@@ -381,6 +438,8 @@ export function renderCreature2D5D(creature, options = {}) {
   const appearance = creature.appearance;
   const identity = creature.biologicalIdentity || {};
   const primary = String(identity.primary || "").toLowerCase();
+  const speciesId = String(identity.speciesId || "");
+  const speciesProfile = SPECIES_ANATOMY[speciesId] || null;
   const secondary = unique(identity.secondary || []).map(x => String(x).toLowerCase());
   const species = [primary, ...secondary];
   const appendageTypes = appearance.appendageTypes || [];
@@ -419,7 +478,7 @@ export function renderCreature2D5D(creature, options = {}) {
     ? '<g stroke="' + deep + '" stroke-width="2" stroke-linejoin="round"><path d="M91 143 Q62 147 58 178 Q83 181 101 153Z M209 143 Q238 147 242 178 Q217 181 199 153Z" fill="' + mid + '" fill-opacity=".84"/><path d="M94 148 Q78 161 65 174 M206 148 Q222 161 235 174" fill="none" stroke-width="2"/></g>'
     : "";
   // Keep the companion expressive, but let the biological silhouette lead.
-  const eyes = appearance.eyeStyle === "spark"
+  const eyes = appearance.eyeVisibility === true && appearance.eyeStyle === "spark"
     ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".82"/>'
     : '<ellipse cx="126" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><circle cx="127" cy="119.5" r="1.1" fill="#fff"/><circle cx="175" cy="119.5" r="1.1" fill="#fff"/>';
 
@@ -430,7 +489,7 @@ export function renderCreature2D5D(creature, options = {}) {
   const hasSquirt = species.some(id => id.includes("squirt"));
   const hasCrinoid = species.some(id => id.includes("lily"));
   /* The primary inherited species owns the silhouette. Secondary biology adds features, never overwrites the core body plan. */
-  const biologicalBodyShape = primaryIsJelly ? "bell" : primaryIsPlant ? "pod" : primaryIsFungi ? "cluster" : primary.includes("coral") ? "coral" : primary.includes("sponge") ? "sponge" : (primary.includes("oyster") || primary.includes("mussel") || primary.includes("clam")) ? "shell" : primary.includes("squirt") ? "vase" : (primary.includes("lily") || primary.includes("crinoid")) ? "crinoid" : appearance.bodyShape;
+  const biologicalBodyShape = speciesProfile?.[0] || (primaryIsJelly ? "bell" : primaryIsPlant ? "pod" : primaryIsFungi ? "cluster" : primary.includes("coral") ? "coral" : primary.includes("sponge") ? "sponge" : (primary.includes("oyster") || primary.includes("mussel") || primary.includes("clam")) ? "shell" : primary.includes("squirt") ? "vase" : (primary.includes("lily") || primary.includes("crinoid")) ? "crinoid" : appearance.bodyShape);
   if (biologicalBodyShape === "coral") {
     body = '<g fill="none" stroke="' + deep + '" stroke-width="17" stroke-linecap="round"><path d="M150 185 L150 122 M150 151 Q116 135 106 103 M150 145 Q183 126 195 91 M128 140 Q109 119 112 92 M172 132 Q187 111 181 83"/></g><g fill="' + mid + '"><circle cx="106" cy="101" r="13"/><circle cx="195" cy="89" r="14"/><circle cx="112" cy="90" r="10"/><circle cx="181" cy="81" r="11"/></g>';
   } else if (biologicalBodyShape === "sponge") {
@@ -451,6 +510,7 @@ export function renderCreature2D5D(creature, options = {}) {
     body = '<path d="M150 48 C205 48 222 95 213 137 C205 177 179 190 150 190 C121 190 95 177 87 137 C78 95 95 48 150 48Z"/>';
   }
 
+  const speciesStructures = renderSpeciesStructures(String(identity.speciesId || ""), light, mid, deep);
   const spots = (hasFungi || appearance.freckles)
     ? '<g fill="' + deep + '" opacity=".55"><circle cx="104" cy="103" r="4"/><circle cx="192" cy="94" r="3"/><circle cx="193" cy="151" r="4"/><circle cx="111" cy="154" r="2.5"/><circle cx="150" cy="76" r="2.5"/></g>'
     : "";
@@ -490,9 +550,7 @@ export function renderCreature2D5D(creature, options = {}) {
     '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
-    veins + spots + spongePores + shellRidges + botanicalAppendages + eyes +
-    '<path class="companion-mouth" d="M143 148 Q150 154 157 148" fill="none" stroke="#8d6479" stroke-width="2.5" stroke-linecap="round"/>' +
-    '<ellipse cx="109" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/><ellipse cx="191" cy="145" rx="8" ry="3.5" fill="#f49ab5" opacity=".2"/>' +
+    veins + spots + spongePores + shellRidges + botanicalAppendages + speciesStructures + eyes +
     '</g>' + caps + '</g></svg>' +
     '<div style="font-family:Georgia,serif;font-size:20px;margin-top:4px">' + name + '</div>' +
     '<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-top:4px">' + safeText(stage) + ' • ' + safeText(biologicalPalette.name) + '</div>' +
