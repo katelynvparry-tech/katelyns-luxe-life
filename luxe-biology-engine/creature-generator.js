@@ -235,7 +235,7 @@ export function createCreatureFromEgg(egg, options = {}) {
   const parentIds = unique(egg.parentIds || egg.ancestry?.parentIds || []);
 
   return {
-    creatureVersion: 2,
+    creatureVersion: 1,
     id: individualId,
     individualId,
     eggId: egg.id || null,
