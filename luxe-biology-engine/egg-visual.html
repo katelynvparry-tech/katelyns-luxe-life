@@ -384,7 +384,14 @@ const speciesBiology = {
   "sea-lilies": { primaryInfluence: "anemone", secondaryInfluences: ["fungi"] }
 };
 const profile = validQuizStarter
-  ? (speciesBiology[pendingQuiz.speciesId] || { primaryInfluence: "jellyfish", secondaryInfluences: [] })
+  ? {
+      ...(speciesBiology[pendingQuiz.speciesId] || { primaryInfluence: "jellyfish", secondaryInfluences: [] }),
+      planetId: pendingQuiz.planetId || "",
+      organismId: pendingQuiz.organismId || "",
+      organismName: pendingQuiz.organismName || "",
+      scientificName: pendingQuiz.scientificName || "",
+      speciesId: pendingQuiz.speciesId || ""
+    }
   : { primaryInfluence: "jellyfish", secondaryInfluences: ["fungi", "plants"] };
 
 const $ = (id) => document.getElementById(id);
@@ -838,6 +845,10 @@ if (!egg) {
   if (validQuizStarter) {
     egg.starterIdentity = {
       speciesId: pendingQuiz.speciesId,
+      organismId: pendingQuiz.organismId || "",
+      organismName: pendingQuiz.organismName || "",
+      scientificName: pendingQuiz.scientificName || "",
+      planetId: pendingQuiz.planetId || "",
       planetName: pendingQuiz.planetName || "",
       companionName: pendingQuiz.companionName || "Your Little Luxe"
     };
