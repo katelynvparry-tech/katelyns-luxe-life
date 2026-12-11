@@ -478,9 +478,11 @@ export function renderCreature2D5D(creature, options = {}) {
     ? '<g stroke="' + deep + '" stroke-width="2" stroke-linejoin="round"><path d="M91 143 Q62 147 58 178 Q83 181 101 153Z M209 143 Q238 147 242 178 Q217 181 199 153Z" fill="' + mid + '" fill-opacity=".84"/><path d="M94 148 Q78 161 65 174 M206 148 Q222 161 235 174" fill="none" stroke-width="2"/></g>'
     : "";
   // Keep the companion expressive, but let the biological silhouette lead.
-  const eyes = appearance.eyeVisibility === true && appearance.eyeStyle === "spark"
-    ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".82"/>'
-    : '<ellipse cx="126" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><circle cx="127" cy="119.5" r="1.1" fill="#fff"/><circle cx="175" cy="119.5" r="1.1" fill="#fff"/>';
+  const eyes = appearance.eyeVisibility === true
+    ? (appearance.eyeStyle === "spark"
+      ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".82"/>'
+      : '<ellipse cx="126" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><circle cx="127" cy="119.5" r="1.1" fill="#fff"/><circle cx="175" cy="119.5" r="1.1" fill="#fff"/>')
+    : "";
 
   let body;
   const hasCoral = species.some(id => id.includes("coral"));
