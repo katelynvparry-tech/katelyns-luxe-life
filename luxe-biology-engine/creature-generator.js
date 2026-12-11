@@ -478,11 +478,11 @@ export function renderCreature2D5D(creature, options = {}) {
     ? '<g stroke="' + deep + '" stroke-width="2" stroke-linejoin="round"><path d="M91 143 Q62 147 58 178 Q83 181 101 153Z M209 143 Q238 147 242 178 Q217 181 199 153Z" fill="' + mid + '" fill-opacity=".84"/><path d="M94 148 Q78 161 65 174 M206 148 Q222 161 235 174" fill="none" stroke-width="2"/></g>'
     : "";
   // Keep the companion expressive, but let the biological silhouette lead.
-  const eyes = appearance.eyeVisibility === true
-    ? (appearance.eyeStyle === "spark"
-      ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".82"/>'
-      : '<ellipse cx="126" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="3.2" ry="4.8" fill="#49394d"/><circle cx="127" cy="119.5" r="1.1" fill="#fff"/><circle cx="175" cy="119.5" r="1.1" fill="#fff"/>')
-    : "";
+  // Keep Lumi and the other companions expressive; biological details remain species-led.
+  const eyes = appearance.eyeStyle === "spark"
+    ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".9"/>'
+    : '<ellipse cx="126" cy="121" rx="4" ry="5.2" fill="#49394d"/><ellipse cx="174" cy="121" rx="4" ry="5.2" fill="#49394d"/><circle cx="127.2" cy="119.5" r="1.4" fill="#fff"/><circle cx="175.2" cy="119.5" r="1.4" fill="#fff"/>';
+  const mouth = '<path d="M142 148 Q150 155 158 148" fill="none" stroke="#704e66" stroke-width="2.7" stroke-linecap="round"/>';
 
   let body;
   const hasCoral = species.some(id => id.includes("coral"));
@@ -552,7 +552,7 @@ export function renderCreature2D5D(creature, options = {}) {
     '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
-    veins + spots + spongePores + shellRidges + botanicalAppendages + speciesStructures + eyes +
+    veins + spots + spongePores + shellRidges + botanicalAppendages + speciesStructures + eyes + mouth +
     '</g>' + caps + '</g></svg>' +
     '<div style="font-family:Georgia,serif;font-size:20px;margin-top:4px">' + name + '</div>' +
     '<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-top:4px">' + safeText(stage) + ' • ' + safeText(biologicalPalette.name) + '</div>' +
