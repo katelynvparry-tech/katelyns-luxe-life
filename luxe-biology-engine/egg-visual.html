@@ -354,7 +354,7 @@ const pendingQuiz = params.get("from") === "luxe-lens-quiz"
   ? (() => { try { return JSON.parse(localStorage.getItem("luxeLensPendingStarterEggV1") || "null"); } catch { return null; } })()
   : null;
 const validQuizStarter = pendingQuiz && pendingQuiz.origin === "luxe-lens-quiz";
-const STORAGE_KEY = validQuizStarter ? "luxe-life-quiz-starter-egg-v1" : "luxe-life-egg-preview-v1";
+const starterStorageId = validQuizStarter ? String(pendingQuiz.createdAt || (pendingQuiz.organismId + "-" + pendingQuiz.companionName) || "starter").replace(/[^a-zA-Z0-9_-]/g, "-") : "";\nconst STORAGE_KEY = validQuizStarter ? "luxe-life-quiz-starter-egg-v1-" + starterStorageId : "luxe-life-egg-preview-v1";
 const COMPANION_STORAGE_KEY = "luxe-life-companion-v1";
 const PERSONAL_COLLECTION_KEY = "luxe-life-companions-collection-v1";
 const PRIMARY_COMPANION_ID_KEY = "luxe-life-primary-companion-id-v1";
@@ -855,7 +855,6 @@ if (!egg) {
   }
   egg = startEggDevelopment(egg);
   saveEgg(egg);
-  if (validQuizStarter) localStorage.removeItem("luxeLensPendingStarterEggV1");
 } else if (!egg.development?.startedAt) {
   egg = startEggDevelopment(egg);
   saveEgg(egg);
