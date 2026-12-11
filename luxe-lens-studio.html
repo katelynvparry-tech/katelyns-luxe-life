@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luxe Lens | Companion Couture</title>
+<title>Luxe Lens | Companion Care</title>
 <style>
 :root{--gold:#c49b58;--rose:#d99eae;--cream:#fffaf5;--ink:#705e60;--plum:#806579}
 *{box-sizing:border-box}
@@ -70,9 +70,9 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
 <body>
 <div class="page">
 <header>
- <div class="eyebrow">Luxe Lens · Companion Couture</div>
- <h1>Your Companion, Your Style</h1>
- <p class="sub">One unique living companion. A wardrobe made to fit its own nature.</p>
+ <div class="eyebrow">Luxe Lens · Companion Care</div>
+ <h1>Your Companion, Your Little World</h1>
+ <p class="sub">Care for your companion, share little moments, and add a favorite accessory.</p>
  <a class="primary" href="./Luxe-Lens-Redesigned.html?open=discover" style="display:inline-block;text-decoration:none;margin-top:10px">Start with the Companion Discovery Quiz ♡</a>
 </header>
 <div class="layout">
@@ -81,61 +81,58 @@ select{width:100%;padding:12px;border:1px solid #ead8dc;border-radius:12px;backg
   <p class="muted">Your companion is the character you style in Luxe Lens. Its biological identity stays its own while you experiment with fashion.</p>
   <div class="stage"><div id="character"><div class="empty"><p style="font-size:42px;margin:0">✧</p><h2>Meet your companion</h2><p class="muted">Choose an existing species or create a custom companion from biological traits.</p><a class="primary" href="./Luxe-Lens-Redesigned.html?open=discover" style="display:inline-block;text-decoration:none;margin-top:12px">Open Character Creator</a></div></div></div>
   <div class="actions">
-   <button class="secondary" id="resetOutfit">Remove outfit</button>
-   <button class="primary" id="saveOutfit">Save this look</button>
   </div>
   <div class="status" id="status" role="status"></div>
   <section class="care-studio" aria-labelledby="careTitle">
-   <h2 id="careTitle">A little care & affection</h2>
-   <p class="muted">Look after your companion with small moments together.</p>
+   <h2 id="careTitle">Your companion’s needs</h2>
+   <p class="muted">Keep an eye on fullness, happiness, and bathroom needs.</p>
    <div class="needs" aria-live="polite">
     <div class="need"><div><span>Fullness</span><strong id="hungerValue">—</strong></div><div class="meter"><span id="hungerMeter"></span></div></div>
     <div class="need"><div><span>Happiness</span><strong id="playValue">—</strong></div><div class="meter"><span id="playMeter"></span></div></div>
     <div class="need"><div><span>Bathroom need</span><strong id="bathroomValue">—</strong></div><div class="meter"><span id="bathroomMeter"></span></div></div>
    </div>
-   <div class="care-actions">
-    <button class="care-button" id="feedCompanion" type="button"><span>♡</span><strong>Feed</strong><small>Share a tasty treat</small></button>
-    <button class="care-button" id="playCompanion" type="button"><span>✧</span><strong>Play</strong><small>Have fun together</small></button>
-    <button class="care-button" id="bathroomCompanion" type="button"><span>❀</span><strong>Bathroom</strong><small>Take a little break</small></button>
-   </div>
    <div class="status" id="careStatus" role="status">Your companion is waiting for a little love.</div>
   </section>
  </section>
  <section class="panel">
-  <h2>The wardrobe</h2>
-  <p class="muted">Choose a piece, then customize its color. Each piece adapts to the companion's body plan and inherited biological features.</p>
+  <h2>Care & little extras</h2>
+  <p class="muted">Choose how you want to spend time with your companion. Accessories are optional details—not clothing.</p>
   <div class="tabs" id="categoryTabs">
-   <button class="chip active" data-category="outfits">Outfits</button>
+   <button class="chip active" data-category="feeding">Feeding</button>
+   <button class="chip" data-category="play">Play</button>
+   <button class="chip" data-category="bathroom">Bathroom</button>
    <button class="chip" data-category="accessories">Accessories</button>
   </div>
-  <div id="outfitCollection" class="collection">
-   <button class="item selected" data-item="dress"><strong>Petal dress</strong><small>Soft flowing silhouette</small></button>
-   <button class="item" data-item="tunic"><strong>Garden tunic</strong><small>Easy everyday style</small></button>
-   <button class="item" data-item="cape"><strong>Starlight cape</strong><small>Light layered look</small></button>
-   <button class="item" data-item="collar"><strong>Golden collar</strong><small>A delicate accent</small></button>
-   <button class="item" data-item="shoes"><strong>Little shoes</strong><small>Finishing touch</small></button>
-   <button class="item" data-item="none"><strong>No clothing</strong><small>Show natural form</small></button>
+  <div id="feedingPanel" class="care-tab-panel">
+   <h2>♡ Feeding time</h2><p class="muted">Share a tasty treat and help restore your companion’s fullness.</p>
+   <button class="care-button" id="feedCompanion" type="button"><span>♡</span><strong>Feed</strong><small>Share a tasty treat</small></button>
+  </div>
+  <div id="playPanel" class="care-tab-panel" hidden>
+   <h2>✧ Playtime</h2><p class="muted">Spend a happy moment together and build your bond.</p>
+   <button class="care-button" id="playCompanion" type="button"><span>✧</span><strong>Play</strong><small>Have fun together</small></button>
+  </div>
+  <div id="bathroomPanel" class="care-tab-panel" hidden>
+   <h2>❀ Bathroom break</h2><p class="muted">Give your companion a little break to feel comfortable again.</p>
+   <button class="care-button" id="bathroomCompanion" type="button"><span>❀</span><strong>Bathroom</strong><small>Take a little break</small></button>
   </div>
   <div id="accessoryCollection" class="collection" hidden>
+   <button class="item selected" data-item="none"><strong>No accessory</strong><small>Keep its natural look</small></button>
    <button class="item" data-item="crown"><strong>Star crown</strong><small>Little celestial sparkle</small></button>
    <button class="item" data-item="bow"><strong>Silk bow</strong><small>Sweet finishing detail</small></button>
-   <button class="item" data-item="necklace"><strong>Charm necklace</strong><small>Golden charm</small></button>
-   <button class="item" data-item="none"><strong>No accessory</strong><small>Keep it simple</small></button>
+   <button class="item" data-item="necklace"><strong>Charm necklace</strong><small>A delicate charm</small></button>
   </div>
-  <div class="controls">
-   <div class="field"><label for="fabric">Fabric finish</label><select id="fabric"><option value="silk">Silk satin</option><option value="velvet">Soft velvet</option><option value="sheer">Sheer shimmer</option><option value="knit">Cozy knit</option></select></div>
-   <div class="field"><label for="fit">Fit</label><select id="fit"><option value="relaxed">Relaxed</option><option value="fitted">Fitted</option><option value="flowing">Flowing</option></select></div>
+  <div id="accessoryOptions" hidden>
+   <div class="field" style="margin-top:18px"><label>Accessory color</label><div class="swatches" id="swatches">
+    <button class="swatch" style="background:#d99eae" data-color="#d99eae" aria-label="Rose" aria-pressed="true"></button>
+    <button class="swatch" style="background:#c49b58" data-color="#c49b58" aria-label="Gold" aria-pressed="false"></button>
+    <button class="swatch" style="background:#b8c9df" data-color="#b8c9df" aria-label="Blue" aria-pressed="false"></button>
+    <button class="swatch" style="background:#a8c49d" data-color="#a8c49d" aria-label="Sage" aria-pressed="false"></button>
+    <button class="swatch" style="background:#b9a7d6" data-color="#b9a7d6" aria-label="Lavender" aria-pressed="false"></button>
+    <button class="swatch" style="background:#f1e5d1" data-color="#f1e5d1" aria-label="Pearl" aria-pressed="false"></button>
+    <button class="swatch" style="background:#6d536d" data-color="#6d536d" aria-label="Plum" aria-pressed="false"></button>
+   </div></div>
+   <div class="actions"><button class="primary" id="saveLook">Save accessory</button></div>
   </div>
-  <div class="field" style="margin-top:18px"><label>Color palette</label><div class="swatches" id="swatches">
-   <button class="swatch" style="background:#d99eae" data-color="#d99eae" aria-label="Rose" aria-pressed="true"></button>
-   <button class="swatch" style="background:#c49b58" data-color="#c49b58" aria-label="Gold" aria-pressed="false"></button>
-   <button class="swatch" style="background:#b8c9df" data-color="#b8c9df" aria-label="Blue" aria-pressed="false"></button>
-   <button class="swatch" style="background:#a8c49d" data-color="#a8c49d" aria-label="Sage" aria-pressed="false"></button>
-   <button class="swatch" style="background:#b9a7d6" data-color="#b9a7d6" aria-label="Lavender" aria-pressed="false"></button>
-   <button class="swatch" style="background:#f1e5d1" data-color="#f1e5d1" aria-label="Pearl" aria-pressed="false"></button>
-   <button class="swatch" style="background:#6d536d" data-color="#6d536d" aria-label="Plum" aria-pressed="false"></button>
-  </div></div>
-  <div class="actions"><button class="secondary" id="randomLook">Surprise me</button><button class="primary" id="saveLook">Save outfit</button></div>
   <div class="status" id="wardrobeStatus" role="status"></div>
  </section>
 </div>
@@ -146,7 +143,7 @@ import { addCreatureExperience, deserializeCreature, renderCreature2D5D, seriali
 const COMPANION_KEY = "luxe-life-companion-v1";
 const FASHION_KEY = "luxe-life-fashion-v1";
 const $ = id => document.getElementById(id);
-const state = { category:"outfits", item:"dress", accessory:"none", color:"#d99eae", fabric:"silk", fit:"relaxed", companion:null, saved:{} };
+const state = { category:"feeding", item:"none", accessory:"none", color:"#d99eae", companion:null, saved:{} };
 const colors = ["#d99eae","#c49b58","#b8c9df","#a8c49d","#b9a7d6","#f1e5d1","#6d536d"];
 
 const CARE_KEY = "luxe-life-companion-care-v1";
@@ -203,7 +200,8 @@ function anatomyProfile(){
   fungal:(a.appendageTypes||[]).includes("spore-caps")||a.freckles,
   translucent:!!a.translucent};
 }
-function garmentSvg(){
+function garmentSvg(){ return ""; /* Clothing has been removed; preserve natural companion anatomy. */
+
  const bio=anatomyProfile(), fill=state.color;
  const stroke=state.fabric==="velvet"?"#694d67":state.fabric==="sheer"?"#ffffff":"#8c6579";
  const opacity=state.fabric==="sheer"?.48:state.fabric==="velvet"?.97:.88;
@@ -262,31 +260,31 @@ function draw(){
 }
 function chooseItem(item){
  if(state.category==="outfits") state.item=item; else state.accessory=item;
- document.querySelectorAll("#outfitCollection .item,#accessoryCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===item && btn.closest("[hidden]")===null));
+ document.querySelectorAll("#accessoryCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===item && btn.closest("[hidden]")===null));
  draw();
 }
 function setCategory(category){
  state.category=category;
- $("outfitCollection").hidden=category!=="outfits";
+ ["feeding","play","bathroom"].forEach(name=>$(name+"Panel").hidden=category!==name);
  $("accessoryCollection").hidden=category!=="accessories";
+ $("accessoryOptions").hidden=category!=="accessories";
  document.querySelectorAll("[data-category]").forEach(btn=>btn.classList.toggle("active",btn.dataset.category===category));
 }
 function save(){
  if(!state.companion){ $("wardrobeStatus").textContent="Create or hatch your companion before saving an outfit."; return; }
- state.saved[state.companion.id]={...(state.saved[state.companion.id]||{}),outfit:{item:state.item,accessory:state.accessory,color:state.color,fabric:state.fabric,fit:state.fit},updatedAt:new Date().toISOString()};
+ state.saved[state.companion.id]={...(state.saved[state.companion.id]||{}),accessory:{item:state.accessory,color:state.color},updatedAt:new Date().toISOString()};
  writeSaved();
  $("wardrobeStatus").textContent="Your look has been saved for "+state.companion.name+".";
 }
 function applySaved(){
- if(!state.companion) return;
- const saved=state.saved[state.companion.id]?.outfit;
- if(!saved) return;
- Object.assign(state,saved);
- $("fabric").value=state.fabric; $("fit").value=state.fit;
- document.querySelectorAll(".swatch").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.color===state.color)));
- document.querySelectorAll("#outfitCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.item));
+ if(!state.companion)return;
+ const saved=state.saved[state.companion.id]?.accessory;
+ if(!saved)return;
+ state.accessory=saved.item||"none";state.color=saved.color||"#d99eae";
  document.querySelectorAll("#accessoryCollection .item").forEach(btn=>btn.classList.toggle("selected",btn.dataset.item===state.accessory));
+ document.querySelectorAll(".swatch").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.color===state.color)));
 }
+
 state.saved=readSaved();
 state.companion=loadCompanion();
 applySaved();
@@ -304,25 +302,7 @@ document.querySelectorAll(".swatch").forEach(btn=>btn.addEventListener("click",(
  document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s===btn)));
  draw();
 }));
-$("fabric").addEventListener("change",e=>{state.fabric=e.target.value;draw();});
-$("fit").addEventListener("change",e=>{state.fit=e.target.value;draw();});
-$("saveOutfit").addEventListener("click",save);
 $("saveLook").addEventListener("click",save);
-$("resetOutfit").addEventListener("click",()=>{
- state.item="none";state.accessory="none";state.color="#d99eae";state.fabric="silk";state.fit="relaxed";
- $("fabric").value=state.fabric;$("fit").value=state.fit;
- document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s.dataset.color===state.color)));
- draw();$("status").textContent="Natural look restored. Your saved outfit is unchanged until you save again.";
-});
-$("randomLook").addEventListener("click",()=>{
- state.item=["dress","tunic","cape"][Math.floor(Math.random()*3)];
- state.accessory=["crown","bow","necklace","none"][Math.floor(Math.random()*4)];
- state.color=colors[Math.floor(Math.random()*colors.length)];
- state.fabric=["silk","velvet","sheer","knit"][Math.floor(Math.random()*4)];
- $("fabric").value=state.fabric;
- document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",String(s.dataset.color===state.color)));
- draw();
-});
 </script>
 </body>
 </html>
