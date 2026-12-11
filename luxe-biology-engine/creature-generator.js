@@ -207,14 +207,49 @@ export function createCreatureFromEgg(egg, options = {}) {
   if (influences.includes("fungi")) appendageTypes.push("spore-caps");
   if (!appendageTypes.length) appendageTypes.push("frills");
 
+  const individualId = "alien-" + hashString(String(egg.id || seed + ":" + (egg.createdAt || Date.now()) + ":" + Math.random())).toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  const speciesId = String(
+    egg.organismId ||
+    egg.speciesId ||
+    egg.biologicalIdentity?.organismId ||
+    egg.biologicalIdentity?.speciesId ||
+    egg.biologicalIdentity?.organism?.id ||
+    primary
+  );
+  const speciesName = String(
+    egg.organismName ||
+    egg.speciesName ||
+    egg.biologicalIdentity?.organismName ||
+    egg.biologicalIdentity?.speciesName ||
+    egg.biologicalIdentity?.organism?.name ||
+    egg.biologicalIdentity?.primaryName ||
+    speciesId
+  );
+  const scientificName = String(
+    egg.scientificName ||
+    egg.biologicalIdentity?.scientificName ||
+    egg.biologicalIdentity?.organism?.scientificName ||
+    ""
+  );
+  const planetId = String(egg.planetId || egg.biologicalIdentity?.planetId || "");
+  const parentIds = unique(egg.parentIds || egg.ancestry?.parentIds || []);
+
   return {
-    creatureVersion: 1,
-    id: "luxe-" + hashString(seed + ":identity").toString(36),
+    creatureVersion: 2,
+    id: individualId,
+    individualId,
+    eggId: egg.id || null,
     seed,
     name: options.name || "Your Little Luxe",
     biologicalIdentity: {
       primary: ids.primary,
-      secondary: ids.secondary
+      secondary: ids.secondary,
+      planetId,
+      speciesId,
+      speciesName,
+      scientificName,
+      parentIds,
+      identityVersion: 2
     },
     appearance: {
       palette: { name: palette.name, colors: [...palette.colors] },
@@ -461,6 +496,7 @@ export function renderCreature2D5D(creature, options = {}) {
     '</g>' + caps + '</g></svg>' +
     '<div style="font-family:Georgia,serif;font-size:20px;margin-top:4px">' + name + '</div>' +
     '<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-top:4px">' + safeText(stage) + ' • ' + safeText(biologicalPalette.name) + '</div>' +
+    '<div style="font:10px Arial,sans-serif;opacity:.62;margin-top:5px">ID: ' + safeText(creature.individualId || creature.id || "unassigned") + '</div>' +
     '</div>';
 }
 
@@ -471,8 +507,10 @@ export function serializeCreature(creature) {
 
 export function deserializeCreature(value) {
   const creature = typeof value === "string" ? JSON.parse(value) : value;
-  if (!creature || creature.creatureVersion !== 1 || !creature.appearance || !creature.growth) {
+  if (!creature || ![1, 2].includes(creature.creatureVersion) || !creature.appearance || !creature.growth) {
     throw new Error("Saved companion data is invalid or from an unsupported version.");
   }
+  // Legacy companions keep their existing ID; new records expose it as individualId too.
+  if (!creature.individualId && creature.id) creature.individualId = creature.id;
   return creature;
 }
