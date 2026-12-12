@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luxe Lens • Smart Luxury </title>
+<title>Luxe Companions • Living Worlds</title>
 
   
   <!-- Tailwind CSS CDN -->
@@ -134,8 +134,8 @@
         <svg class="w-12 h-12 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
         </svg>
-        <h1 class="text-5xl font-serif gradient-text">Luxe Lens</h1>
-       <p class="text-stone-500 text-sm tracking-widest -mt-1">SMART LUXURY LIFESTYLE</p>
+        <h1 class="text-5xl font-serif gradient-text">Luxe Companions</h1>
+       <p class="text-stone-500 text-sm tracking-widest -mt-1">CREATE · NURTURE · EVOLVE</p>
         <svg class="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
         </svg>
@@ -254,7 +254,7 @@
       const result = await luxeSupabase.from('profiles').select('id,display_name,username,bio,location,avatar_url,style_preferences,created_at').eq('id',luxeCurrentUser.id).maybeSingle();
       if (result.error) { root.textContent = 'Could not load profile: ' + result.error.message; return; }
       const p = result.data || {};
-      root.innerHTML = '<div class="flex flex-col sm:flex-row gap-5 items-center mb-8"><div class="w-24 h-24 rounded-full bg-gradient-to-br from-amber-100 to-rose-100 flex items-center justify-center text-4xl text-rose-400">♡</div><div class="text-center sm:text-left"><p class="text-xs tracking-widest uppercase text-amber-700">Luxe Lens Member</p><h3 class="text-3xl font-serif">' + luxeEscape(p.display_name || luxeCurrentUser.user_metadata?.display_name || 'Luxe Member') + '</h3><p class="text-sm text-stone-500">' + luxeEscape(luxeCurrentUser.email) + '</p></div></div>' +
+      root.innerHTML = '<div class="flex flex-col sm:flex-row gap-5 items-center mb-8"><div class="w-24 h-24 rounded-full bg-gradient-to-br from-amber-100 to-rose-100 flex items-center justify-center text-4xl text-rose-400">♡</div><div class="text-center sm:text-left"><p class="text-xs tracking-widest uppercase text-amber-700">Luxe Companions Member</p><h3 class="text-3xl font-serif">' + luxeEscape(p.display_name || luxeCurrentUser.user_metadata?.display_name || 'Luxe Member') + '</h3><p class="text-sm text-stone-500">' + luxeEscape(luxeCurrentUser.email) + '</p></div></div>' +
       '<form id="luxe-profile-form" onsubmit="saveLuxeProfile(event)" class="space-y-4">' +
       '<div><label class="block text-sm font-semibold mb-1" for="profile-display-name">Display name</label><input id="profile-display-name" maxlength="60" required value="' + luxeEscape(p.display_name || '') + '" class="w-full rounded-xl border p-3"></div>' +
       '<div><label class="block text-sm font-semibold mb-1" for="profile-username">Username</label><input id="profile-username" maxlength="30" value="' + luxeEscape(p.username || '') + '" class="w-full rounded-xl border p-3" placeholder="Choose a username"></div>' +
@@ -323,510 +323,15 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
             <button onclick="showPage('companion')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>Companion Chat</strong><small>Talk and listen to your companion</small></span><b>→</b></button>
             <a href="luxe-biology-engine/egg-visual.html" class="luxe-feature luxe-lilac" style="text-decoration:none"><span class="luxe-feature-icon">✧</span><span><strong>Egg Creator</strong><small>Explore biological egg development</small></span><b>↗</b></a>
           </section>
-          <p class="text-center text-sm mt-6" style="color:#9b8d82">Your existing companion collection and nursery are shared with the original Luxe Lens companion features on this browser.</p>
+          <p class="text-center text-sm mt-6" style="color:#9b8d82">Your existing companion collection and nursery are shared with the original Luxe Companions companion features on this browser.</p>
         </main>
       `,
       login: `
-        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PERSONAL LUXE LIFE</p><h2 class="luxe-wordmark">Welcome to Luxe Lens</h2><p class="luxe-subtitle">Sign in or create your own private member account.</p></section><section class="max-w-xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="flex flex-wrap justify-center gap-2 mb-7"><button id="auth-signin-tab" type="button" class="luxe-primary" onclick="setAuthMode('signin')">Sign In</button><button id="auth-signup-tab" type="button" class="luxe-secondary" onclick="setAuthMode('signup')">Create Account</button></div><form id="luxe-auth-form" class="space-y-4" onsubmit="submitLuxeAuth(event)"><div id="auth-name-wrap" class="hidden"><label for="auth-display-name" class="block text-sm font-semibold mb-1">Your display name</label><input id="auth-display-name" maxlength="60" autocomplete="name" class="w-full rounded-xl border p-3" placeholder="How should we call you?"></div><div><label for="auth-email" class="block text-sm font-semibold mb-1">Email address</label><input id="auth-email" type="email" required autocomplete="email" class="w-full rounded-xl border p-3" placeholder="you@example.com"></div><div><label for="auth-password" class="block text-sm font-semibold mb-1">Password</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" class="w-full rounded-xl border p-3" placeholder="At least 8 characters"></div><button id="auth-submit" type="submit" class="luxe-primary w-full">Sign In</button><p id="auth-message" role="status" aria-live="polite" class="text-sm text-center"></p></form><button type="button" onclick="sendLuxePasswordReset()" class="block mx-auto mt-4 text-sm underline text-stone-500">Forgot your password?</button><p class="text-xs text-stone-400 text-center mt-6">Your account is protected by Supabase authentication.</p></section></main>
+        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PERSONAL LUXE LIFE</p><h2 class="luxe-wordmark">Welcome to Luxe Companions</h2><p class="luxe-subtitle">Sign in or create your own private member account.</p></section><section class="max-w-xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="flex flex-wrap justify-center gap-2 mb-7"><button id="auth-signin-tab" type="button" class="luxe-primary" onclick="setAuthMode('signin')">Sign In</button><button id="auth-signup-tab" type="button" class="luxe-secondary" onclick="setAuthMode('signup')">Create Account</button></div><form id="luxe-auth-form" class="space-y-4" onsubmit="submitLuxeAuth(event)"><div id="auth-name-wrap" class="hidden"><label for="auth-display-name" class="block text-sm font-semibold mb-1">Your display name</label><input id="auth-display-name" maxlength="60" autocomplete="name" class="w-full rounded-xl border p-3" placeholder="How should we call you?"></div><div><label for="auth-email" class="block text-sm font-semibold mb-1">Email address</label><input id="auth-email" type="email" required autocomplete="email" class="w-full rounded-xl border p-3" placeholder="you@example.com"></div><div><label for="auth-password" class="block text-sm font-semibold mb-1">Password</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" class="w-full rounded-xl border p-3" placeholder="At least 8 characters"></div><button id="auth-submit" type="submit" class="luxe-primary w-full">Sign In</button><p id="auth-message" role="status" aria-live="polite" class="text-sm text-center"></p></form><button type="button" onclick="sendLuxePasswordReset()" class="block mx-auto mt-4 text-sm underline text-stone-500">Forgot your password?</button><p class="text-xs text-stone-400 text-center mt-6">Your account is protected by Supabase authentication.</p></section></main>
       `,
 
       profile: `
-        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PRIVATE MEMBER SPACE</p><h2 class="luxe-wordmark">My Profile</h2><p class="luxe-subtitle">Your details, preferences and Luxe Lens identity.</p></section><section id="member-profile-root" class="max-w-3xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="text-center py-10 text-stone-500">Loading your private profile…</div></section></main>
-      `,
-
-      virtualtryon: `
-        <div class="bg-white rounded-3xl mirror-frame p-10">
-          <h2 class="text-4xl font-serif text-center mb-8">Virtual Try-On</h2>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div class="lg:col-span-2 aspect-[4/5] bg-gradient-to-br from-stone-900 to-black rounded-3xl flex items-center justify-center mirror-frame relative overflow-hidden">
-              <div class="text-center text-white">
-                <div class="w-40 h-40 mx-auto bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center mb-6 border border-white/30">
-                  <i class="fa-solid fa-camera text-6xl text-white/60"></i>
-                </div>
-                <p class="text-2xl font-medium">Live AR Mirror</p>
-                <p class="text-white/60 text-sm mt-1">Camera active • 4K • Real-time lighting</p>
-              </div>
-              <div class="absolute top-6 right-6 bg-black/70 text-white text-xs px-4 py-2 rounded-2xl flex items-center gap-2">
-                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-                LIVE
-              </div>
-            </div>
-
-            <div class="space-y-4">
-              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 cursor-pointer hover:bg-rose-100 transition">
-                <h4 class="font-semibold text-rose-700">Makeup Studio</h4>
-                <p class="text-xs text-stone-500 mt-1">Lipstick, Eyeshadow, Blush</p>
-              </div>
-              <div class="bg-purple-50 border border-purple-200 rounded-2xl p-6 cursor-pointer hover:bg-purple-100 transition">
-                <h4 class="font-semibold text-purple-700">Wardrobe</h4>
-                <p class="text-xs text-stone-500 mt-1">Outfits, Dresses, tops, sets</p>
-              </div>
-              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 cursor-pointer hover:bg-amber-100 transition">
-                <h4 class="font-semibold text-amber-700">Jewelry &amp; Accessories</h4>
-                <p class="text-xs text-stone-500 mt-1">Jewelry, Hair, Bags, glasses</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-6 border-2 border-gray-300 rounded-xl p-4 bg-gray-50">
-            <p class="text-sm font-bold mb-3">PRODUCT CAROUSEL</p>
-            <div class="flex gap-3 overflow-x-auto">
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-            </div>
-          </div>
-
-          <div class="flex gap-4 mt-6">
-            <button class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white rounded-full py-4 font-bold">SAVE LOOK</button>
-            <button class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">SHARE</button>
-            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
-          </div>
-        </div>
-      `,
-
-      moodtracker: `
-        <div class="bg-white rounded-3xl mirror-frame p-10 max-w-2xl mx-auto">
-          <h2 class="text-4xl font-serif text-center mb-8">How are you feeling today?</h2>
-          
-          <div class="flex justify-center gap-6 mb-10" id="mood-buttons">
-            <!-- Populated by JS -->
-          </div>
-
-          <div class="grid grid-cols-2 gap-6 mb-10">
-            <div>
-              <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Energy</p>
-              <input type="range" min="1" max="10" value="8" class="w-full accent-rose-400">
-            </div>
-            <div>
-              <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Stress</p>
-              <input type="range" min="1" max="10" value="3" class="w-full accent-amber-400">
-            </div>
-          </div>
-
-          <div class="mb-8">
-            <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Mood History • Last 30 days</p>
-            <div class="grid grid-cols-7 gap-2 text-center text-xs" id="calendar"></div>
-          </div>
-
-          <textarea id="reflection" class="w-full h-32 border border-stone-200 rounded-2xl p-6 resize-none focus:outline-none focus:border-purple-300" placeholder="Today's reflection..."></textarea>
-           
-
-        
-          <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 mb-6">
-            <h4 class="font-bold mb-2">TODAY'S REFLECTION</h4>
-            <div class="h-24 bg-white border-2 border-gray-300 rounded p-2">
-              <p class="text-xs text-gray-400">Write your thoughts here...</p>
-            </div>
-          </div>
-
-          <div class="flex gap-4">
-            <button class="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full py-4 font-bold">SAVE ENTRY</button>
-            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
-          </div>
-        </div>
-      `,
-
-      luxerecs: `
-        <div class="bg-white rounded-3xl p-8 shadow-xl border-4 border-amber-200">
-         <h2 class="text-4xl font-serif text-center mb-8">Luxe Picks • Just for You</h2>
-         
-          <div class="space-y-4 mb-6">
-            <div class="border-2 border-rose-300 rounded-xl p-4 bg-rose-50">
-              <h3 class="font-bold mb-3 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-                TODAY'S OUTFIT SUGGESTION
-              </h3>
-              <div class="grid grid-cols-3 gap-2">
-                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">      
-                <img src="https://m.media-amazon.com/images/I/71C3ZoUTQJL._AC_SY879_.jpg" alt="Pink Mini Fridge">
-      <h3>PRETTYGARDEN Summer Cocktail Dresses for Women</h3>
-      <div class="price">$$41.99 </div>
-      <a href="https://amzn.to/4lzMvFv" class="btn" target="_blank">Add to Cart ♡</a>
-</div>
-                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">
-                <img src="https://m.media-amazon.com/images/I/61naM+hK+8L._AC_SY879_.jpg" alt="Pink Mini Fridge">
-      <h3>Women's 2026 Summer Hawaiian Dresses Ruffle Sundress </h3>
-      <div class="price">$$35.99 </div>
-      <a href="https://amzn.to/4cSDkxU" class="btn" target="_blank">Add to Cart ♡</a>               
-      </div>
-                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">
-                <img src="https://m.media-amazon.com/images/I/71fk0pl0RHL._AC_SY879_.jpg" alt="Pink Mini Fridge">
-      <h3>LYANER Women's Ruched V Neck Sleeveless Ruffle A Line Tie Knot Front Sexy Mini Dress</h3>
-      <div class="price">$$43.99 </div>
-      <a href="https://amzn.to/4uBjOMz" class="btn" target="_blank">Add to Cart ♡</a>                </div>
-              </div>
-            </div>
-
-            <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50">
-              <h3 class="font-bold mb-3 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-                SKINCARE ROUTINE
-              </h3>
-              <div class="grid grid-cols-4 gap-2">
-                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
-                <img src="https://m.media-amazon.com/images/I/71A5GIBHiYL._SX679_.jpg" alt="Tallow Balm">
-      <h3>Hearth & Homestead Tallow Balm</h3>
-      <div class="price">$29.99</div>
-      <a href="https://a.co/d/g46jP2l?tag=katesluxelife-20" class="btn" target="_blank">Add to Cart ♡</a>
-                </div>
-                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
-                <img src="https://m.media-amazon.com/images/I/71VPKcb3GmL._SL1500_.jpg" alt="Aspen Kay Naturals Turmeric Soap for Face & Body">
-      <h3>Aspen Kay Naturals Turmeric Soap for Face & Body</h3>
-      <div class="price">$9.99</div>
-      <a href="https://amzn.to/4rkxgSg" class="btn" target="_blank">Add to Cart ♡</a>
-      </div>
-                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
-                 <img src="https://m.media-amazon.com/images/I/31SDmhQVOlL._SY300_SX300_QL70_FMwebp_.jpg" alt="Andalou Naturals, Willow Bark Pure">
-      <h3>Andalou Naturals Toner Ounces, Willow Bark Pure Pore, 6 Fl Oz</h3>
-      <div class="price">$11.79</div>
-      <a href="https://amzn.to/4s0mXDV" class="btn" target="_blank">Add to Cart ♡</a>
-      </div>
-                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400"></div>
-<img src="https://m.media-amazon.com/images/I/51JvQWI+5zL._SY300_SX300_QL70_FMwebp_.jpg" alt="Lavanila Vanilla Eucalyptus Aluminum Free Deodorant">
-      <h3>Lavanila Vanilla Eucalyptus Aluminum Free Deodorant</h3>
-      <div class="price">$23.97</div> <!-- Update if price shows up -->
-      <a href="https://amzn.to/4s3JWOG" class="btn" target="_blank">Add to Cart ♡</a>       
-      </div>
-            </div>
-
-            <div class="border-2 border-amber-300 rounded-xl p-4 bg-amber-50">
-              <h3 class="font-bold mb-3 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                TRENDING LUXE PICKS
-              </h3>
-              <div class="space-y-2">
-                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
-                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
-                  <div class="flex-1">
-                    <p class="font-semibold text-sm">Designer Bag Collection</p>
-                    <p class="text-xs text-gray-500">$$$</p>
-                  </div>
-                </div>
-                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
-                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
-                  <div class="flex-1">
-                    <p class="font-semibold text-sm">Luxury Fragrance Set</p>
-                    <p class="text-xs text-gray-500">$$$</p>
-                  </div>
-                </div>
-                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
-                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
-                  <div class="flex-1">
-                    <p class="font-semibold text-sm">Silk Pillowcase Set</p>
-                    <p class="text-xs text-gray-500">$$$</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex gap-4">
-            
-            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
-          </div>
-        </div>
-      `,
-      calendar: `
-        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
-          <div class="text-center mb-8">
-            <p class="text-xs tracking-widest text-amber-600 font-semibold">
-              YOUR LIFE, BEAUTIFULLY ORGANIZED
-            </p>
-            <h2 class="text-4xl font-serif gradient-text mt-2">
-              Luxe Life Calendar
-            </h2>
-            <p class="text-stone-500 mt-2">
-              Classes, appointments, plans and special moments.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
-            <p id="calendar-access" class="text-sm text-stone-500">
-              Viewing calendar • Admin access is required to manage events.
-            </p>
-
-            <div class="flex gap-2">
-              <button onclick="showCalendarLogin()"
-                class="px-4 py-2 rounded-full border border-rose-200 text-rose-700">
-                Admin Login
-              </button>
-
-              <button id="calendar-add" onclick="openCalendarEvent()"
-                class="hidden px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white">
-                + Add Event
-              </button>
-            </div>
-          </div>
-
-          <div id="luxe-calendar"
-            class="bg-white rounded-2xl p-3 border border-stone-100">
-          </div>
-
-          <p class="text-xs text-stone-400 mt-4">
-            Calendar events are saved in this browser on this device.
-          </p>
-
-          <div id="calendar-login-panel"
-            class="hidden mt-5 rounded-2xl bg-rose-50 border border-rose-100 p-5">
-
-            <h3 class="font-semibold mb-2">Calendar Admin Access</h3>
-            <p class="text-sm text-stone-500 mb-3">
-              Enter the calendar admin code to manage events.
-            </p>
-
-            <div class="flex flex-wrap gap-2">
-              <input id="calendar-code" type="password"
-                placeholder="Admin code"
-                class="flex-1 min-w-0 rounded-xl border border-rose-200 p-3">
-
-              <button onclick="unlockLuxeCalendar()"
-                class="rounded-xl bg-rose-500 text-white px-5 py-3">
-                Unlock
-              </button>
-
-              <button onclick="hideCalendarLogin()"
-                class="rounded-xl border border-stone-200 px-4 py-3">
-                Cancel
-              </button>
-            </div>
-          </div>
-
-          <div id="calendar-event-panel"
-            class="hidden mt-5 rounded-2xl bg-amber-50 border border-amber-100 p-5">
-
-            <h3 id="calendar-event-heading" class="font-semibold mb-3">
-              Add an event
-            </h3>
-
-            <form onsubmit="saveLuxeCalendarEvent(event)"
-              class="grid grid-cols-1 md:grid-cols-2 gap-3">
-
-              <input id="luxe-event-title" required
-                placeholder="Event title"
-                class="rounded-xl border border-amber-200 p-3">
-
-              <input id="luxe-event-date" type="date" required
-                class="rounded-xl border border-amber-200 p-3">
-
-              <input id="luxe-event-time" type="time"
-                class="rounded-xl border border-amber-200 p-3">
-
-              <input id="luxe-event-location"
-                placeholder="Location"
-                class="rounded-xl border border-amber-200 p-3">
-
-              <textarea id="luxe-event-desc"
-                placeholder="Notes or details"
-                class="md:col-span-2 rounded-xl border border-amber-200 p-3"></textarea>
-
-              <div class="md:col-span-2 flex flex-wrap gap-2">
-                <button type="submit"
-                  class="rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white px-6 py-3">
-                  Save Event
-                </button>
-
-                <button type="button" id="calendar-delete"
-                  onclick="deleteLuxeCalendarEvent()"
-                  class="hidden rounded-full bg-rose-100 text-rose-700 px-6 py-3">
-                  Delete Event
-                </button>
-
-                <button type="button" onclick="closeCalendarEvent()"
-                  class="rounded-full border border-stone-300 px-6 py-3">
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <button onclick="showPage('home')"
-            class="mt-7 w-full border border-stone-200 rounded-full py-3">
-            Back to Home
-          </button>
-        </div>
-      `,
-
-      planner: `
-        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
-
-          <div class="text-center mb-8">
-            <p class="text-xs tracking-widest text-amber-600 font-semibold">
-              YOUR PERSONAL COMMAND CENTER
-            </p>
-            <h2 class="text-4xl font-serif gradient-text mt-2">
-              My Luxe Planner
-            </h2>
-            <p class="text-stone-500 mt-2">
-              A little structure, a lot more breathing room.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-            <section id="planner-card-homework"
-              class="rounded-2xl bg-rose-50 border border-rose-100 p-5">
-
-              <h3 class="text-xl font-serif text-rose-800 mb-2">
-                📚 Homework Priorities
-              </h3>
-              <p class="text-sm text-stone-500 mb-4">
-                Assignments, projects and deadlines.
-              </p>
-
-              <ul id="planner-homework" class="space-y-2 mb-4"></ul>
-
-              <div class="flex gap-2">
-                <input id="planner-homework-input"
-                  class="min-w-0 flex-1 rounded-xl border border-rose-200 p-3"
-                  placeholder="Add homework...">
-
-                <button onclick="addPlannerTask('homework')"
-                  class="rounded-xl bg-rose-500 text-white px-4">
-                  Add
-                </button>
-              </div>
-            </section>
-
-            <section id="planner-card-shopping"
-              class="rounded-2xl bg-amber-50 border border-amber-100 p-5">
-
-              <h3 class="text-xl font-serif text-amber-800 mb-2">
-                🛍 Shopping List
-              </h3>
-              <p class="text-sm text-stone-500 mb-4">
-                Keep your essentials in one place.
-              </p>
-
-              <ul id="planner-shopping" class="space-y-2 mb-4"></ul>
-
-              <div class="flex gap-2">
-                <input id="planner-shopping-input"
-                  class="min-w-0 flex-1 rounded-xl border border-amber-200 p-3"
-                  placeholder="Add an item...">
-
-                <button onclick="addPlannerTask('shopping')"
-                  class="rounded-xl bg-amber-500 text-white px-4">
-                  Add
-                </button>
-              </div>
-            </section>
-
-            <section id="planner-card-glowup"
-              class="rounded-2xl bg-purple-50 border border-purple-100 p-5">
-
-              <h3 class="text-xl font-serif text-purple-800 mb-2">
-                ✨ Glow-Up Goals
-              </h3>
-              <p class="text-sm text-stone-500 mb-4">
-                Small steps toward your best self.
-              </p>
-
-              <ul id="planner-glowup" class="space-y-2 mb-4"></ul>
-
-              <div class="flex gap-2">
-                <input id="planner-glowup-input"
-                  class="min-w-0 flex-1 rounded-xl border border-purple-200 p-3"
-                  placeholder="Add a goal...">
-
-                <button onclick="addPlannerTask('glowup')"
-                  class="rounded-xl bg-purple-500 text-white px-4">
-                  Add
-                </button>
-              </div>
-            </section>
-
-          </div>
-
-          <p class="mt-6 rounded-2xl bg-stone-50 border border-stone-100 p-4 text-sm text-stone-500">
-            Your lists save automatically in this browser on this device.
-          </p>
-
-          <button onclick="showPage('home')"
-            class="mt-6 w-full border border-stone-200 rounded-full py-3">
-            Back to Home
-          </button>
-        </div>
-      `,
-      
-      wellness: `
-        <div class="bg-white rounded-3xl mirror-frame p-10">
-          <h2 class="text-4xl font-serif text-center mb-8">Wellness Coach</h2>
-          
-          <div class="border-4 border-green-400 rounded-2xl p-6 bg-green-50 mb-6">
-            <h3 class="font-bold text-xl mb-4 text-center">POSTURE ANALYSIS</h3>
-            <div class="aspect-video bg-gradient-to-br from-green-100 to-blue-100 rounded-xl flex items-center justify-center border-2 border-green-300">
-              <div class="text-center">
-            <p class="text-5xl mb-2">🧍‍♀️</p>
-              <p class="font-medium">Excellent posture detected</p>
-              <p class="text-emerald-300 text-sm">+12% improvement this week</p>                
-              </div>
-            </div>
-            
-            <div class="mt-4 p-3 bg-white rounded-lg border-2 border-green-300">
-              <p class="text-sm font-bold text-green-700">✓ Good posture detected</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-4 text-center mb-10">
-            <div class="bg-emerald-50 rounded-2xl py-6">8/8 glasses</div>
-            <div class="bg-purple-50 rounded-2xl py-6">7h 42m sleep</div>
-            <div class="bg-rose-50 rounded-2xl py-6">22 min self-care</div>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div class="border-2 border-blue-300 rounded-xl p-4 bg-blue-50 text-center">
-              <div class="text-2xl font-bold text-blue-600 mb-1">8/8</div>
-              <p class="text-xs text-gray-600">Glasses of Water</p>
-            </div>
-            <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 text-center">
-              <div class="text-2xl font-bold text-purple-600 mb-1">7.5h</div>
-              <p class="text-xs text-gray-600">Sleep Last Night</p>
-            </div>
-            <div class="border-2 border-rose-300 rounded-xl p-4 bg-rose-50 text-center">
-              <div class="text-2xl font-bold text-rose-600 mb-1">15min</div>
-              <p class="text-xs text-gray-600">Self-Care Time</p>
-            </div>
-          </div>
-
-          <div class="border-2 border-gray-300 rounded-xl p-6 bg-gray-50 mb-6">
-            <h3 class="font-bold mb-4">TODAY'S WELLNESS GOALS</h3>
-            <div class="space-y-2">
-              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
-                <div class="w-6 h-6 rounded border-2 bg-green-500 border-green-600"></div>
-                <p class="flex-1 line-through text-gray-400">Morning skincare routine</p>
-              </div>
-              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
-                <div class="w-6 h-6 rounded border-2 bg-green-500 border-green-600"></div>
-                <p class="flex-1 line-through text-gray-400">10-minute meditation</p>
-              </div>
-              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
-                <div class="w-6 h-6 rounded border-2 border-gray-400"></div>
-                <p class="flex-1 font-semibold">Stretch break</p>
-              </div>
-              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
-                <div class="w-6 h-6 rounded border-2 border-gray-400"></div>
-                <p class="flex-1 font-semibold">Evening self-care</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 mb-6">
-            <h4 class="font-bold mb-3">GUIDED ACTIVITIES</h4>
-            <div class="grid grid-cols-2 gap-2">
-              <button class="border-2 border-purple-400 rounded-lg py-3 font-semibold hover:bg-purple-100">🧘 Meditation</button>
-              <button class="border-2 border-purple-400 rounded-lg py-3 font-semibold hover:bg-purple-100">💆 Face Massage</button>
-            </div>
-          </div>
-
-          <div class="flex gap-4">
-            <button class="flex-1 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-full py-4 font-bold">START SESSION</button>
-            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
-          </div>
-        </div>
+        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PRIVATE MEMBER SPACE</p><h2 class="luxe-wordmark">My Profile</h2><p class="luxe-subtitle">Your details and member identity.</p></section><section id="member-profile-root" class="max-w-3xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="text-center py-10 text-stone-500">Loading your private profile…</div></section></main>
       `,
 
       discover: `
@@ -898,15 +403,15 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
             <div class="luxe-welcome-copy">
               <p class="luxe-eyebrow">ONE COMPANION · ONE IDENTITY</p>
               <h3>Chat and voice belong right here in Luxe Lens.</h3>
-              <p>This is the same living character you style in Companion Couture. Give them their own name, talk with them, and choose a voice that fits their personality.</p>
+              <p>This is the same living character you care for and grow in Luxe Companions. Give them their own name, talk with them, and choose a voice that fits their personality.</p>
               <div class="luxe-actions">
                 <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Open Companion Couture →</button>
-                <button onclick="showPage('home')" class="luxe-secondary">Back to Luxe Lens Home</button>
+                <button onclick="showPage('home')" class="luxe-secondary">Back to Companions Home</button>
               </div>
             </div>
             <div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>YOUR<br>COMPANION</small></div>
           </section>
-          <iframe class="companion-embed" title="Luxe Lens companion chat and voice" src="luxe-lens-companion-chat.html" loading="lazy" allow="microphone"></iframe>
+          <iframe class="companion-embed" title="Luxe Companions companion chat and voice" src="luxe-lens-companion-chat.html" loading="lazy" allow="microphone"></iframe>
           <p class="text-center text-sm mt-4" style="color:#9b8d82">Voice input depends on browser support and microphone permission. The panel uses the companion identity saved in this browser.</p>
         </main>
       `,
@@ -1025,7 +530,7 @@ function renderCompanionCollection() {
 }
 function setPrimaryCompanion(id) {
   const item=readLuxeCompanionCollection().find(entry=>entry.id===id); if(!item)return;
-  try { localStorage.setItem('luxe-life-companion-v1',JSON.stringify(item.creature)); localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY,id); renderCompanionCollection(); const message=document.getElementById('companion-collection-message'); if(message) message.textContent=item.creature.name+' is now your primary Luxe Lens companion.'; } catch(error) { const message=document.getElementById('companion-collection-message'); if(message) message.textContent='We could not switch companions because browser storage was unavailable.'; }
+  try { localStorage.setItem('luxe-life-companion-v1',JSON.stringify(item.creature)); localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY,id); renderCompanionCollection(); const message=document.getElementById('companion-collection-message'); if(message) message.textContent=item.creature.name+' is now your primary Luxe Companions companion.'; } catch(error) { const message=document.getElementById('companion-collection-message'); if(message) message.textContent='We could not switch companions because browser storage was unavailable.'; }
 }
 function openCollectionCompanion(id) { setPrimaryCompanion(id); showPage('companion'); }
 
