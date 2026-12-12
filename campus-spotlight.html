@@ -139,6 +139,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy-soft);box-shadow
 .field{margin:12px 0}
 .field label{display:block;margin-bottom:7px;font-size:11px;color:var(--navy-soft);font-weight:800;letter-spacing:.5px}
 textarea{min-height:95px;resize:vertical}
+.media-library{margin:20px 0;padding:22px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.media-library h3{font:25px Georgia,serif;color:var(--navy);margin:0 0 7px}
+.media-library>p{font-size:12px;color:var(--muted);line-height:1.7}
+.media-upload-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.media-upload-row input{flex:1;min-width:220px}
+.media-hint{font-size:11px!important}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px;margin-top:16px}
+.media-item{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--paper-soft);min-width:0}
+.media-thumb{height:125px;background:#f1ecee;display:grid;place-items:center;overflow:hidden}
+.media-thumb img,.media-thumb video{width:100%;height:100%;object-fit:cover}
+.media-thumb span{font-size:12px;color:var(--muted)}
+.media-meta{padding:10px}
+.media-meta strong{display:block;font-size:11px;overflow-wrap:anywhere;color:var(--navy)}
+.media-meta small{display:block;color:var(--muted);font-size:10px;margin:5px 0}
+.media-actions{display:flex;gap:7px;flex-wrap:wrap}
+.media-actions button{border:1px solid var(--gold);border-radius:18px;background:white;color:var(--navy);padding:6px 9px;font-size:10px;cursor:pointer}
 .notice{font-size:12px;line-height:1.7;color:#6f6570;padding:14px 16px;background:#edf1f4;border-left:3px solid var(--gold);border-radius:7px;margin:17px 0}
 .empty{grid-column:1/-1;padding:22px;background:var(--paper);border:1px dashed #dfc9ce;border-radius:12px;color:var(--muted);font-size:13px}
 #status{font-size:13px;color:var(--pink-deep);font-weight:700}
@@ -235,7 +251,18 @@ footer a{color:#f0c6d0}
     <div class="eyebrow">Get in the spotlight</div>
     <h2>Submit an Athlete or Interview</h2>
     <p>Know an athlete with a story worth sharing? Add their details and a published interview video below.</p>
-    <div class="notice" id="memberAccess" aria-live="polite">Checking your Luxe Life account…</div><div class="notice" id="submissionNotice">New interviews are reviewed before they appear publicly. Sign in with your existing Katelyn's Luxe Life account to submit.</div><div id="mySubmissions" class="notice" hidden></div>
+    <div class="notice" id="memberAccess" aria-live="polite">Checking your Luxe Life account…</div>
+    <div class="media-library" id="mediaLibrary" hidden>
+      <h3>My Luxe Media Library</h3>
+      <p>Upload and keep your own photos and videos here. Only your signed-in account can view, download or delete these files.</p>
+      <div class="media-upload-row">
+        <input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple aria-label="Choose photos or videos">
+        <button class="btn" type="button" id="uploadMedia">UPLOAD TO MY LIBRARY</button>
+      </div>
+      <p class="media-hint">Photos: JPG, PNG or WebP. Videos: MP4, WebM or MOV. Maximum 100 MB per file.</p>
+      <p id="mediaStatus" aria-live="polite"></p>
+      <div class="media-grid" id="mediaItems"><div class="empty">Sign in to view your private media library.</div></div>
+    </div><div class="notice" id="submissionNotice">New interviews are reviewed before they appear publicly. Sign in with your existing Katelyn's Luxe Life account to submit.</div><div id="mySubmissions" class="notice" hidden></div>
     <form id="postForm">
       <div class="formgrid">
         <div class="field"><label for="name">Athlete Name *</label><input id="name" required placeholder="Full name"></div>
@@ -286,15 +313,64 @@ function embedUrl(value){
  }catch(e){} return '';
 }
 function safeHttpUrl(v){if(!v)return '';try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(e){return '';}}
+
+const MEDIA_BUCKET='luxe-member-media';
+function mediaStatus(message,bad=false){const el=$('mediaStatus');if(el){el.textContent=message;el.style.color=bad?'#a33b55':'#987080';}}
+function formatBytes(bytes){if(bytes<1024*1024)return Math.round(bytes/1024)+' KB';return (bytes/1024/1024).toFixed(1)+' MB';}
+function safeFileName(name){return String(name||'upload').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-90)||'upload';}
+async function loadMemberMedia(){
+ const section=$('mediaLibrary');if(!campusUser){section.hidden=true;return;}
+ section.hidden=false;$('mediaItems').innerHTML='<div class="empty">Loading your private media…</div>';
+ const r=await campusSupabase.from('member_media').select('id,object_path,media_type,mime_type,file_name,file_size,created_at').eq('owner_id',campusUser.id).order('created_at',{ascending:false}).limit(100);
+ if(r.error){$('mediaItems').innerHTML='<div class="empty">Could not load your library: '+esc(r.error.message)+'</div>';return;}
+ if(!r.data?.length){$('mediaItems').innerHTML='<div class="empty">Your library is empty. Upload your first photo or video above.</div>';return;}
+ const cards=await Promise.all(r.data.map(async item=>{
+  const signed=await campusSupabase.storage.from(MEDIA_BUCKET).createSignedUrl(item.object_path,3600);
+  const url=signed.data?.signedUrl||'';
+  const card=document.createElement('article');card.className='media-item';
+  const preview=item.media_type==='photo'&&url?'<img src="'+esc(url)+'" alt="'+esc(item.file_name)+'">':item.media_type==='video'&&url?'<video src="'+esc(url)+'" controls preload="metadata"></video>':'<span>Preview unavailable</span>';
+  card.innerHTML='<div class="media-thumb">'+preview+'</div><div class="media-meta"><strong>'+esc(item.file_name)+'</strong><small>'+esc(item.media_type.toUpperCase())+' · '+formatBytes(Number(item.file_size))+'</small><div class="media-actions"><button type="button" class="download">OPEN</button><button type="button" class="delete">DELETE</button></div></div>';
+  card.querySelector('.download').addEventListener('click',()=>{if(url)window.open(url,'_blank','noopener');});
+  card.querySelector('.delete').addEventListener('click',()=>deleteMemberMedia(item));
+  return card;
+ }));
+ $('mediaItems').replaceChildren(...cards);
+}
+async function uploadMemberMedia(){
+ if(!campusUser){mediaStatus('Sign in to upload to your private library.',true);return;}
+ const files=Array.from($('mediaFiles').files||[]);if(!files.length){mediaStatus('Choose at least one photo or video first.',true);return;}
+ const button=$('uploadMedia');button.disabled=true;
+ for(const file of files){
+  const allowed=['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'];
+  if(!allowed.includes(file.type)){mediaStatus(file.name+': this file type is not supported.',true);continue;}
+  if(file.size>100*1024*1024){mediaStatus(file.name+': files must be 100 MB or smaller.',true);continue;}
+  const path=campusUser.id+'/'+Date.now()+'-'+crypto.randomUUID()+'-'+safeFileName(file.name);
+  mediaStatus('Uploading '+file.name+'…');
+  const up=await campusSupabase.storage.from(MEDIA_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error){mediaStatus('Upload failed for '+file.name+': '+up.error.message,true);continue;}
+  const mediaType=file.type.startsWith('image/')?'photo':'video';
+  const saved=await campusSupabase.from('member_media').insert({owner_id:campusUser.id,object_path:path,media_type:mediaType,mime_type:file.type,file_name:file.name,file_size:file.size});
+  if(saved.error){await campusSupabase.storage.from(MEDIA_BUCKET).remove([path]);mediaStatus('Could not save '+file.name+' to your library: '+saved.error.message,true);continue;}
+ }
+ $('mediaFiles').value='';button.disabled=false;mediaStatus('Finished processing your selected files.');await loadMemberMedia();
+}
+async function deleteMemberMedia(item){
+ if(!confirm('Delete '+item.file_name+' from your private library? This cannot be undone.'))return;
+ const removed=await campusSupabase.storage.from(MEDIA_BUCKET).remove([item.object_path]);
+ if(removed.error){mediaStatus('Could not delete file: '+removed.error.message,true);return;}
+ const row=await campusSupabase.from('member_media').delete().eq('id',item.id).eq('owner_id',campusUser.id);
+ if(row.error){mediaStatus('File removed, but its library record needs attention: '+row.error.message,true);return;}
+ mediaStatus('File deleted from your library.');await loadMemberMedia();
+}
 function setStatus(m,bad){$('status').textContent=m;$('status').style.color=bad?'#a33b55':'#987080';}
 function updateMemberAccess(){
  const box=$('memberAccess');
  if(campusUser){
   box.innerHTML='Signed in as <strong>'+esc(campusUser.email)+'</strong>. Your submissions are saved to the shared database and reviewed before publication. <button type="button" class="btn secondary" id="campusSignOut">SIGN OUT</button>';
-  $('campusSignOut').addEventListener('click',signOutCampus);$('postForm').hidden=false;
+  $('campusSignOut').addEventListener('click',signOutCampus);$('postForm').hidden=false;loadMemberMedia();
  }else{
   box.innerHTML='To submit an interview, sign in with your existing Luxe Life account first. <a class="btn" href="Luxe-Lens-Redesigned.html">OPEN LUXE LIFE LOGIN →</a>';
-  $('postForm').hidden=true;$('mySubmissions').hidden=true;
+  $('postForm').hidden=true;$('mySubmissions').hidden=true;$('mediaLibrary').hidden=true;
  }
 }
 async function signOutCampus(){const r=await campusSupabase.auth.signOut();if(r.error){setStatus(r.error.message,true);return;}campusUser=null;updateMemberAccess();await loadCampusInterviews();}
@@ -341,7 +417,7 @@ $('postForm').addEventListener('submit',async e=>{
  if(r.error){setStatus('We could not save this interview: '+r.error.message,true);return;}
  e.target.reset();setStatus('Your interview was submitted! It will appear publicly after it is approved.');await loadMySubmissions();
 });
-$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('year').textContent=new Date().getFullYear();
+$('uploadMedia').addEventListener('click',uploadMemberMedia);$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('year').textContent=new Date().getFullYear();
 async function initializeCampusSpotlight(){
  const r=await campusSupabase.auth.getSession();if(r.error)console.error('Luxe Life session check:',r.error);
  campusUser=r.data?.session?.user||null;updateMemberAccess();await loadCampusInterviews();
