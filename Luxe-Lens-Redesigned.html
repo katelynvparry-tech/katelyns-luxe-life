@@ -81,7 +81,6 @@
     .nav-btn:hover { background:#fff; color:#a66f78; border-color:#d9b9b5; }
     .nav-btn.active { background:linear-gradient(110deg,#b99a5b,#cb9298); color:#fff; }
     #content { min-height:42vh; }
-    .companion-embed { width:100%; min-height:1050px; border:1px solid #eadfd4; border-radius:24px; background:#fffaf5; box-shadow:0 12px 35px rgba(80,65,50,.06); }
     .luxe-shell { max-width:1120px; margin:0 auto; padding:8px 4px 26px; }
     .luxe-intro { margin:10px auto 30px; }
     .luxe-eyebrow { color:#aa8d66; font-size:10px; letter-spacing:.22em; font-weight:700; }
@@ -152,10 +151,7 @@
       <button data-page="home" onclick="showPage('home')" class="nav-btn">⌂ Home</button>
       <button data-page="login" onclick="showPage('login')" class="nav-btn">♡ Login</button>
       <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
-      <button data-page="companion" onclick="showPage('companion')" class="nav-btn">✧ My Companion</button>
-      <button data-page="collection" onclick="showPage('collection')" class="nav-btn">♡ My Companions</button>
-      <a href="luxe-lens-studio.html" class="nav-btn" style="text-decoration:none">♡ Character Creator</a>
-      <button data-page="discover" onclick="showPage('discover')" class="nav-btn">✧ Discover My Alien</button>
+      <a href="luxe-companions.html" class="nav-btn" style="text-decoration:none">✧ Luxe Companions</a>
       <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">♡ Virtual Try-On</button>
      
      <button onclick="window.location.href='mood-tracker-refined.html'" class="nav-btn">
@@ -856,87 +852,7 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
         </div>
       `,
 
-      discover: `
-        <main class="luxe-shell">
-          <section class="luxe-intro text-center">
-            <p class="luxe-eyebrow">A LITTLE COSMIC SELF-DISCOVERY</p>
-            <h2 class="luxe-wordmark">Find Your First Companion</h2>
-            <p class="luxe-subtitle">Discover which living world feels like home, then choose the little life you will welcome into your nursery.</p>
-          </section>
-          <section class="luxe-welcome" style="display:block">
-            <p class="luxe-eyebrow">THE PLANET AFFINITY QUIZ</p>
-            <h3>Choose the environments and qualities that call to you.</h3>
-            <p>Your answers reveal a starting planet. You can still discover every planet and species as you explore SE Alien City.</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-              <label class="block text-sm">1. Which habitat would you explore first?
-                <select id="alien-q1" class="w-full mt-2 rounded-xl border p-3"><option value="carnivorous-plants">A lush garden of unusual plants</option><option value="sea-anemones">A colorful, swaying reef</option><option value="mushrooms">A glowing mushroom forest</option><option value="succulents">A sunlit desert oasis</option><option value="sponges">A crystal-clear underwater garden</option><option value="corals">A branching coral kingdom</option><option value="oysters">A pearly shell garden</option></select>
-              </label>
-              <label class="block text-sm">2. Which kind of beauty draws you in?
-                <select id="alien-q2" class="w-full mt-2 rounded-xl border p-3"><option value="mushrooms">Mysterious, delicate and luminous</option><option value="succulents">Sculptural, resilient and calm</option><option value="carnivorous-plants">Unexpected, clever and bold</option><option value="corals">Colorful, intricate and social</option><option value="sea-anemones">Flowing, soft and expressive</option><option value="oysters">Pearlescent, layered and elegant</option><option value="sponges">Organic, intricate and quietly useful</option></select>
-              </label>
-              <label class="block text-sm">3. How would you describe your ideal companion?
-                <select id="alien-q3" class="w-full mt-2 rounded-xl border p-3"><option value="sea-anemones">Expressive and welcoming</option><option value="succulents">Steady and self-sufficient</option><option value="mushrooms">Curious and quietly magical</option><option value="carnivorous-plants">Clever and adventurous</option><option value="sponges">Gentle and helpful</option><option value="corals">Creative and community-minded</option><option value="oysters">Thoughtful and protective</option></select>
-              </label>
-              <label class="block text-sm">4. Pick the natural element you love most.
-                <select id="alien-q4" class="w-full mt-2 rounded-xl border p-3"><option value="corals">Warm, colorful reef life</option><option value="carnivorous-plants">Rain, leaves and sunlight</option><option value="mushrooms">Mist, soil and forest shade</option><option value="succulents">Sun-warmed stone and dry air</option><option value="sea-anemones">Tidal motion and ocean currents</option><option value="sponges">Clear water and hidden passages</option><option value="oysters">Pearl, shell and shoreline</option></select>
-              </label>
-            </div>
-            <button onclick="revealAlienPlanet()" class="luxe-primary mt-6">Reveal My Planet ♡</button>
-            <p id="alien-quiz-message" class="text-sm mt-3" aria-live="polite"></p>
-          </section>
-          <section id="alien-planet-result" class="luxe-welcome mt-6" style="display:none">
-            <p class="luxe-eyebrow">YOUR COSMIC MATCH</p><h3 id="alien-planet-name">Your planet</h3><p id="alien-planet-description"></p>
-            <p class="text-sm mt-4">Choose a real organism from your matched planet, then welcome your companion. Each choice becomes a first-generation egg in the Alien Nursery.</p>
-            <label class="block text-sm mt-4" for="alien-organism-choice">Choose its biological inspiration</label><select id="alien-organism-choice" class="w-full mt-2 rounded-xl border p-3"></select>
-            <div id="alien-companion-choices" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-5"></div>
-          </section>
-        </main>
-      `,
-      collection: `
-        <main class="luxe-shell">
-          <section class="luxe-intro text-center">
-            <p class="luxe-eyebrow">YOUR PERSONAL COMPANION COLLECTION</p>
-            <h2 class="luxe-wordmark">My Companions</h2>
-            <p class="luxe-subtitle">A little home for every life you've welcomed into Luxe Lens. ♡</p>
-          </section>
-          <section class="luxe-welcome mb-6">
-            <div class="luxe-welcome-copy"><p class="luxe-eyebrow">YOUR GROWING LITTLE WORLD</p><h3>Every companion belongs.</h3>
-              <p>Keep your companions together, choose the one you'd like to feature in Luxe Lens, and visit each one as they grow.</p>
-              <div class="luxe-actions"><button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Create Another Companion →</button><button onclick="showPage('companion')" class="luxe-secondary">Meet My Primary Companion</button></div>
-              <div class="luxe-actions"><button onclick="showPage('breeding')" class="luxe-primary">♡ Breeding Studio</button><button onclick="showPage('nursery')" class="luxe-secondary">🥚 Egg Nursery</button></div>
-            </div><div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>MY<br>COMPANIONS</small></div>
-          </section>
-          <section class="bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div><p class="luxe-eyebrow">YOUR COLLECTION</p><h3 class="text-2xl font-serif text-stone-700">All My Companions</h3></div><span id="companion-collection-count" class="text-sm text-stone-500">Loading collection…</span></div>
-            <div id="companion-collection-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"><p class="text-sm text-stone-500">Gathering your companions…</p></div>
-            <p id="companion-collection-message" class="text-sm text-center mt-5 text-stone-500" role="status"></p>
-          </section>
-          <p class="text-xs text-center text-stone-500 mt-4">For now, this collection is saved in this browser. Member-account syncing will be connected so your companions can follow you between devices.</p>
-        </main>
-      `,
-      companion: `
-        <main class="luxe-shell">
-          <section class="luxe-intro text-center">
-            <p class="luxe-eyebrow">YOUR LIVING BIOLOGY COMPANION</p>
-            <h2 class="luxe-wordmark">Luxe Lens Companion</h2>
-            <p class="luxe-subtitle">Your same companion, now with a place to talk, listen and be heard.</p>
-          </section>
-          <section class="luxe-welcome" style="margin-bottom:18px">
-            <div class="luxe-welcome-copy">
-              <p class="luxe-eyebrow">ONE COMPANION · ONE IDENTITY</p>
-              <h3>Chat and voice belong right here in Luxe Lens.</h3>
-              <p>This is the same living character you style in Companion Couture. Give them their own name, talk with them, and choose a voice that fits their personality.</p>
-              <div class="luxe-actions">
-                <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Open Companion Couture →</button>
-                <button onclick="showPage('home')" class="luxe-secondary">Back to Luxe Lens Home</button>
-              </div>
-            </div>
-            <div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>YOUR<br>COMPANION</small></div>
-          </section>
-          <iframe class="companion-embed" title="Luxe Lens companion chat and voice" src="luxe-lens-companion-chat.html" loading="lazy" allow="microphone"></iframe>
-          <p class="text-center text-sm mt-4" style="color:#9b8d82">Voice input depends on browser support and microphone permission. The panel uses the companion identity saved in this browser.</p>
-        </main>
-      `,
+
     };
 
     pages.breeding = "<main class=\"luxe-shell\"><section class=\"luxe-intro text-center\"><p class=\"luxe-eyebrow\">TWO ADULTS · ONE NEW GENERATION</p><h2 class=\"luxe-wordmark\">Breeding Studio</h2><p class=\"luxe-subtitle\">Choose two fully grown companions to create a one-of-a-kind offspring egg. ♡</p></section><section class=\"bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-5\"><label class=\"block text-sm text-stone-600\">Parent A<select id=\"breed-parent-a\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label><label class=\"block text-sm text-stone-600\">Parent B<select id=\"breed-parent-b\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label></div><p class=\"text-xs text-stone-500 mt-3\">Only companions whose growth stage is <strong>adult</strong> can be selected. Two different adults are required.</p><div id=\"breeding-parent-preview\" class=\"grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5\"></div><div class=\"flex flex-wrap gap-3 mt-6\"><button id=\"create-offspring-egg\" class=\"luxe-primary\" type=\"button\">♡ Create Offspring Egg</button><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('collection')\">Back to My Companions</button></div><p id=\"breeding-message\" class=\"text-sm mt-4\" role=\"status\" aria-live=\"polite\"></p></section></main>";
@@ -957,150 +873,6 @@ const CALENDAR_ADMIN_CODE = 'queens2025';
 // ------------------------------------
 
 
-const LUXE_STARTER_EGG_KEY = 'luxeLensPendingStarterEggV1';
-const LUXE_PLANETS = {
- 'carnivorous-plants':{name:'Virelia',type:'Carnivorous Plants',description:'A botanical world of ingenious traps, pitcher chambers and glistening capture leaves.',organisms:[
-  {id:'venus-flytrap',name:'Venus flytrap',scientific:'Dionaea muscipula'},
-  {id:'pitcher-plant',name:'Pitcher plant',scientific:'Nepenthes'},
-  {id:'sundew',name:'Sundew',scientific:'Drosera'},
-  {id:'cobra-lily',name:'Cobra lily',scientific:'Darlingtonia californica'}
- ]},
- 'sea-anemones':{name:'Anemora',type:'Sea Anemones',description:'A flowing reef world filled with soft columns and graceful stinging crowns.',organisms:[
-  {id:'beadlet-anemone',name:'Beadlet anemone'},
-  {id:'bubble-tip-anemone',name:'Bubble-tip anemone'},
-  {id:'plumose-anemone',name:'Plumose anemone'},
-  {id:'giant-green-anemone',name:'Giant green anemone'},
-  {id:'corkscrew-anemone',name:'Corkscrew anemone'}
- ]},
- 'mushrooms':{name:'Mycelia',type:'Mushrooms',description:'A luminous fungal world of caps, stems, veils and hidden spore gardens.',organisms:[
-  {id:'veiled-lady',name:'Veiled Lady',scientific:'Phallus indusiatus'},
-  {id:'bleeding-tooth-fungus',name:'Bleeding Tooth Fungus',scientific:'Hydnellum peckii'},
-  {id:'blue-pinkgill',name:'Blue Pinkgill',scientific:'Entoloma hochstetteri'},
-  {id:'lions-mane',name:'Lion’s Mane',scientific:'Hericium erinaceus'},
-  {id:'birds-nest-fungus',name:'Bird’s Nest Fungus',scientific:'Nidulariaceae'}
- ]},
- 'succulents':{name:'Solivara',type:'Succulents',description:'A sunlit world of sculptural rosettes, water-storing leaves and resilient plantlets.',organisms:[
-  {id:'senecio',name:'Senecio (String of Pearls, Bananas & Dolphins)',scientific:'Senecio rowleyanus'},
-  {id:'faucaria',name:'Faucaria (Tiger Jaws)'},
-  {id:'showy-stonecrop',name:'Showy Stonecrop',scientific:'Hylotelephium'},
-  {id:'adromischus',name:'Adromischus (Plover Eggs)'},
-  {id:'conophytum',name:'Conophytum (Dwarf Living Stones)'}
- ]},
- 'sponges':{name:'Porifera',type:'Sponges',description:'A living underwater maze of porous bodies and flowing channels.',organisms:[
-  {id:'harp-sponge',name:'Harp Sponge',scientific:'Chondrocladia lyra'},
-  {id:'azure-vase-sponge',name:'Azure Vase Sponge',scientific:'Niphates digitalis'},
-  {id:'stinging-sponge',name:'Stinging Sponge',scientific:'Tedania ignis'},
-  {id:'golf-ball-sponge',name:'Golf Ball Sponge',scientific:'Tethya aurantium'}
- ]},
- 'corals':{name:'Corallia',type:'Corals',description:'A vibrant colony world of branching forms and tiny polyp gardens.',organisms:[
-  {id:'grooved-brain-coral',name:'Grooved Brain Coral',scientific:'Diploria labyrinthiformis'},
-  {id:'table-coral',name:'Table Coral',scientific:'Acropora hyacinthus'},
-  {id:'pulsing-xenia',name:'Pulsing Xenia'},
-  {id:'sea-pen',name:'Sea Pen',scientific:'Pennatulacea'},
-  {id:'sun-coral',name:'Sun Coral',scientific:'Tubastraea'}
- ]},
- 'oysters':{name:'Ostrelle',type:'Oysters',description:'A pearly shore world of layered shells and soft mantle tissue.',organisms:[
-  {id:'olympia-oyster',name:'Olympia Oyster',scientific:'Ostrea lurida'},
-  {id:'blue-mud-oyster',name:'Blue Mud Oyster',scientific:'Ostrea angasi'},
-  {id:'suminoe-oyster',name:'Suminoe Oyster',scientific:'Crassostrea ariakensis'}
- ]}
-};
-function revealAlienPlanet(){
- const ids=['alien-q1','alien-q2','alien-q3','alien-q4'],scores={};
- ids.forEach(id=>{const v=document.getElementById(id)?.value;if(v)scores[v]=(scores[v]||0)+1;});
- const winner=Object.keys(scores).sort((a,b)=>scores[b]-scores[a]||a.localeCompare(b))[0],planet=LUXE_PLANETS[winner];
- if(!planet)return;
- document.getElementById('alien-planet-name').textContent=planet.name+' · '+planet.type;
- document.getElementById('alien-planet-description').textContent=planet.description;
- const organismSelect=document.getElementById('alien-organism-choice');
- organismSelect.innerHTML=planet.organisms.map((organism,index)=>'<option value="'+organism.id+'">'+luxeEscape(organism.name)+(organism.scientific?' · '+luxeEscape(organism.scientific):'')+'</option>').join('');
- const names=['Auri','Lumi','Mira'];
- document.getElementById('alien-companion-choices').innerHTML=names.map(name=>'<button type="button" class="rounded-2xl border border-rose-200 bg-white p-5 text-center hover:shadow-lg" onclick="chooseLuxeStarter(\''+winner+'\',\''+name+'\')"><span class="block text-3xl mb-2">✧</span><strong class="block">'+name+'</strong><span class="block text-xs text-stone-500 mt-2">Meet your '+planet.type+' companion</span><span class="block text-xs text-rose-500 mt-3">Choose this companion →</span></button>').join('');
- document.getElementById('alien-planet-result').style.display='block';
- document.getElementById('alien-planet-result').scrollIntoView({behavior:'smooth',block:'start'});
- document.getElementById('alien-quiz-message').textContent='Your affinity points to '+planet.name+'. You can discover all the other worlds later.';
-}
-function chooseLuxeStarter(speciesId,companionName){
- if(!LUXE_PLANETS[speciesId])return;
- const p=LUXE_PLANETS[speciesId],organism=p.organisms.find(item=>item.id===document.getElementById('alien-organism-choice')?.value)||p.organisms[0],payload={planetId:p.name.toLowerCase(),planetName:p.name,speciesId,organismId:organism.id,organismName:organism.name,scientificName:organism.scientific||'',companionName,origin:'luxe-lens-quiz',createdAt:new Date().toISOString()};
- try{localStorage.setItem(LUXE_STARTER_EGG_KEY,JSON.stringify(payload));}
- catch(error){alert('Your browser could not save the companion choice. Please allow site storage and try again.');return;}
- window.location.href='luxe-biology-engine/egg-visual.html?from=luxe-lens-quiz';
-}
-
-const LUXE_COMPANIONS_COLLECTION_KEY = 'luxe-life-companions-collection-v1';
-const LUXE_PRIMARY_COMPANION_ID_KEY = 'luxe-life-primary-companion-id-v1';
-function readLuxeCompanionCollection() {
-  try { const value = JSON.parse(localStorage.getItem(LUXE_COMPANIONS_COLLECTION_KEY) || '[]'); return Array.isArray(value) ? value.filter(item => item && item.creature && item.creature.creatureVersion === 1) : []; } catch { return []; }
-}
-function saveLuxeCompanionCollection(items) { localStorage.setItem(LUXE_COMPANIONS_COLLECTION_KEY, JSON.stringify(items)); }
-function renderCompanionCollection() {
-  const grid = document.getElementById('companion-collection-grid'), count = document.getElementById('companion-collection-count'), message = document.getElementById('companion-collection-message');
-  if (!grid || !count) return;
-  let items = readLuxeCompanionCollection();
-  try { const current = JSON.parse(localStorage.getItem('luxe-life-companion-v1') || 'null'); if (current && current.creatureVersion === 1 && !items.some(item => item.id === current.id)) { items.push({id:current.id,creature:current,addedAt:current.createdAt || new Date().toISOString()}); saveLuxeCompanionCollection(items); } } catch (error) { console.warn('Could not migrate the featured companion into the collection.', error); }
-  const primaryId = localStorage.getItem(LUXE_PRIMARY_COMPANION_ID_KEY) || (items[0] && items[0].id) || '';
-  if (!localStorage.getItem(LUXE_PRIMARY_COMPANION_ID_KEY) && primaryId) localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY, primaryId);
-  count.textContent = items.length + (items.length === 1 ? ' companion' : ' companions');
-  if (!items.length) { grid.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 text-center rounded-2xl border border-dashed border-rose-200 bg-rose-50/50 p-8"><div class="text-4xl mb-3">✧</div><h4 class="font-serif text-xl text-stone-700 mb-2">Your collection is waiting</h4><p class="text-sm text-stone-500 mb-5">Create your first companion and they will have a home here.</p><button onclick="window.location.href=\'luxe-lens-studio.html\'" class="luxe-primary">Create My First Companion</button></div>'; if (message) message.textContent = ''; return; }
-  grid.innerHTML = items.map(item => {
-    const c=item.creature, colors=c.appearance?.palette?.colors || ['#ead8df','#d7c6e8','#fff1e8'], stage=c.growth?.stage || 'egg', bio=c.biologicalIdentity || {}, species=[bio.primary,...(bio.secondary || [])].filter(Boolean).join(' + ') || 'Unclassified biology', isPrimary=item.id===primaryId;
-    const swatches=colors.slice(0,3).map(color=>'<span class="inline-block w-4 h-4 rounded-full border border-white shadow-sm" style="background:'+luxeEscape(color)+'"></span>').join('');
-    return '<article class="rounded-2xl border '+(isPrimary?'border-amber-300 bg-amber-50/40':'border-rose-100 bg-white')+' p-4 shadow-sm"><div class="flex items-center justify-between gap-2 mb-3"><span class="text-xs uppercase tracking-wider text-stone-500">'+luxeEscape(stage)+'</span>'+(isPrimary?'<span class="text-xs rounded-full bg-amber-100 text-amber-800 px-3 py-1">♡ Primary</span>':'<span class="text-xs text-stone-400">Luxe companion</span>')+'</div><div class="rounded-2xl p-5 mb-4 flex items-center justify-center" style="background:linear-gradient(135deg,'+luxeEscape(colors[0]||'#ead8df')+'55,'+luxeEscape(colors[2]||'#fff1e8')+'99)"><div class="w-20 h-20 rounded-[42%] flex items-center justify-center text-4xl shadow-inner border border-white/70" style="background:radial-gradient(circle at 35% 30%,'+luxeEscape(colors[2]||'#fff1e8')+','+luxeEscape(colors[0]||'#ead8df')+')">✧</div></div><h4 class="font-serif text-xl text-stone-700">'+luxeEscape(c.name||'Your Little Luxe')+'</h4><p class="text-xs text-stone-500 mt-1">'+luxeEscape(species)+'</p><div class="flex items-center gap-2 mt-3">'+swatches+'</div><p class="text-xs text-stone-500 mt-3">Age: '+luxeEscape(c.growth?.ageDays??0)+' days · Care XP: '+luxeEscape(c.growth?.experience??0)+'</p><div class="flex flex-wrap gap-2 mt-4"><button class="luxe-primary flex-1" onclick="setPrimaryCompanion(\''+luxeEscape(item.id)+'\')">'+(isPrimary?'Featured Companion':'Make Primary')+'</button><button class="luxe-secondary" onclick="openCollectionCompanion(\''+luxeEscape(item.id)+'\')">Open</button></div></article>';
-  }).join('');
-  if (message) message.textContent = 'Your companions are kept together here. Choose a primary companion whenever you like.';
-}
-function setPrimaryCompanion(id) {
-  const item=readLuxeCompanionCollection().find(entry=>entry.id===id); if(!item)return;
-  try { localStorage.setItem('luxe-life-companion-v1',JSON.stringify(item.creature)); localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY,id); renderCompanionCollection(); const message=document.getElementById('companion-collection-message'); if(message) message.textContent=item.creature.name+' is now your primary Luxe Lens companion.'; } catch(error) { const message=document.getElementById('companion-collection-message'); if(message) message.textContent='We could not switch companions because browser storage was unavailable.'; }
-}
-function openCollectionCompanion(id) { setPrimaryCompanion(id); showPage('companion'); }
-
-const LUXE_BREEDING_EGGS_KEY = 'luxe-life-companion-eggs-v1';
-function luxeReadBreedingEggs(){try{const v=JSON.parse(localStorage.getItem(LUXE_BREEDING_EGGS_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){console.warn('Egg nursery read failed',e);return[];}}
-function luxeWriteBreedingEggs(v){localStorage.setItem(LUXE_BREEDING_EGGS_KEY,JSON.stringify(v));}
-function luxeGetAdultCompanions(){return readLuxeCompanionCollection().filter(x=>x&&x.creature&&x.creature.growth?.stage==='adult');}
-function luxeId(prefix){return prefix+'-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));}
-function luxeUnique(v){return [...new Set((v||[]).filter(Boolean))];}
-function luxeBlendHex(a,b){const parse=v=>{const h=/^#[0-9a-f]{6}$/i.test(v||'')?v:'#d8c9d8';return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));};const x=parse(a),y=parse(b);return'#'+x.map((v,i)=>Math.round((v+y[i])/2).toString(16).padStart(2,'0')).join('');}
-function luxeMakeOffspringEgg(pa,pb){
- const a=pa.creature,b=pb.creature,id=luxeId('luxe-egg'),primary=Math.random()<.5?a:b,ai=a.biologicalIdentity||{},bi=b.biologicalIdentity||{},pi=primary.biologicalIdentity||{};
- const secondary=luxeUnique([...(ai.secondary||[]),...(bi.secondary||[]),ai.primary,bi.primary]).filter(v=>v&&v!==pi.primary),aa=a.appearance||{},ba=b.appearance||{},ac=aa.palette?.colors||[],bc=ba.palette?.colors||[],traits={};
- [a.traits||{},b.traits||{}].forEach(src=>Object.entries(src).forEach(([k,v])=>{if(Array.isArray(v))traits[k]=luxeUnique([...(traits[k]||[]),...v]);else if(v!==undefined&&traits[k]===undefined)traits[k]=v;}));
- const parents=luxeUnique([a.id,b.id]),generation=Math.max(Number(a.generation||1),Number(b.generation||1))+1;
- const child={creatureVersion:1,id:luxeId('luxe-companion'),eggId:id,seed:id,name:'Little Luxe '+generation,
- biologicalIdentity:{primary:pi.primary||ai.primary||bi.primary||'unknown',secondary,planetId:pi.planetId||ai.planetId||bi.planetId||'',speciesId:pi.speciesId||ai.speciesId||bi.speciesId||'',speciesName:pi.speciesName||ai.speciesName||bi.speciesName||'Inherited biology',scientificName:pi.scientificName||ai.scientificName||bi.scientificName||'',parentIds:parents,identityVersion:2},
- appearance:{palette:{name:'Blended inheritance',colors:[0,1,2].map(i=>luxeBlendHex(ac[i]||ac[0],bc[i]||bc[0]))},bodyShape:Math.random()<.5?(aa.bodyShape||'orb'):(ba.bodyShape||'orb'),speciesForm:Math.random()<.5?(aa.speciesForm||null):(ba.speciesForm||null),eyeVisibility:aa.eyeVisibility===false&&ba.eyeVisibility===false?false:true,eyeStyle:Math.random()<.5?(aa.eyeStyle||'oval'):(ba.eyeStyle||'oval'),eyeSpacing:Number((((Number(aa.eyeSpacing)||1)+(Number(ba.eyeSpacing)||1))/2).toFixed(2)),appendageTypes:luxeUnique([...(aa.appendageTypes||[]),...(ba.appendageTypes||[])]),appendageCount:Math.max(2,Math.round(((Number(aa.appendageCount)||2)+(Number(ba.appendageCount)||2))/2)),glow:!!(aa.glow||ba.glow),translucent:!!(aa.translucent||ba.translucent),freckles:!!(aa.freckles||ba.freckles),leafVeins:!!(aa.leafVeins||ba.leafVeins),surfacePattern:luxeUnique([aa.surfacePattern,ba.surfacePattern]).join(' + ')},
- traits,growth:{ageDays:0,stage:'baby',experience:0,feedingCount:0,lastUpdatedAt:new Date().toISOString()},
- personality:{energy:Math.random()<.5?(a.personality?.energy||'curious'):(b.personality?.energy||'curious'),social:Math.random()<.5?(a.personality?.social||'friendly'):(b.personality?.social||'friendly'),favoriteEnvironment:a.personality?.favoriteEnvironment||b.personality?.favoriteEnvironment||'luxe habitat'},
- createdAt:new Date().toISOString(),generation,parents:parents};
- child.individualId=child.id;return{id,name:'Offspring Egg',createdAt:new Date().toISOString(),parentIds:parents,parentNames:[a.name||'Parent A',b.name||'Parent B'],generation,child,hatchedAt:null};
-}
-function renderBreedingStudio(){
- const aSel=document.getElementById('breed-parent-a'),bSel=document.getElementById('breed-parent-b');if(!aSel||!bSel)return;
- const adults=luxeGetAdultCompanions(),opts=adults.map(x=>'<option value="'+luxeEscape(x.id)+'">'+luxeEscape(x.creature.name||'Unnamed adult')+'</option>').join(''),empty='<option value="">'+(adults.length?'Choose an adult companion':'No adult companions available yet')+'</option>';
- aSel.innerHTML=empty+opts;bSel.innerHTML=empty+opts;if(adults.length>1)bSel.selectedIndex=2;
- const msg=document.getElementById('breeding-message'),btn=document.getElementById('create-offspring-egg');
- if(msg)msg.textContent=adults.length<2?'You need two adult companions before breeding. Babies and juveniles cannot be parents.':'Choose two different adults to begin.';
- const preview=document.getElementById('breeding-parent-preview');if(preview)preview.innerHTML=adults.slice(0,2).map(x=>'<div class="rounded-2xl border border-rose-100 bg-rose-50/40 p-4"><strong>'+luxeEscape(x.creature.name||'Adult companion')+'</strong><p class="text-xs text-stone-500 mt-1">Adult · Eligible parent</p></div>').join('');
- const validate=()=>{if(btn)btn.disabled=adults.length<2||!aSel.value||!bSel.value||aSel.value===bSel.value;};aSel.onchange=validate;bSel.onchange=validate;validate();
- if(btn)btn.onclick=()=>{const current=luxeGetAdultCompanions(),p1=current.find(x=>x.id===aSel.value),p2=current.find(x=>x.id===bSel.value);if(!p1||!p2||p1.id===p2.id){if(msg)msg.textContent='Choose two different adult companions.';return;}if(p1.creature.growth?.stage!=='adult'||p2.creature.growth?.stage!=='adult'){if(msg)msg.textContent='Only adult companions can breed.';return;}const eggs=luxeReadBreedingEggs();eggs.push(luxeMakeOffspringEgg(p1,p2));try{luxeWriteBreedingEggs(eggs);if(msg)msg.textContent='A new offspring egg has been added to Egg Nursery! ♡';}catch(e){console.error(e);if(msg)msg.textContent='The egg could not be saved. Your existing companions were not changed.';}};
-}
-function renderEggNursery(){
- const grid=document.getElementById('nursery-grid'),count=document.getElementById('nursery-count'),msg=document.getElementById('nursery-message');if(!grid)return;
- const eggs=luxeReadBreedingEggs();if(count)count.textContent=eggs.length+' '+(eggs.length===1?'egg':'eggs');
- if(!eggs.length){grid.innerHTML='<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 p-8 text-center"><div class="text-4xl mb-3">🥚</div><h4 class="font-serif text-xl text-stone-700">Your nursery is waiting</h4><p class="text-sm text-stone-500 mt-2">Breed two adult companions to create your first offspring egg.</p></div>';return;}
- grid.innerHTML=eggs.map(e=>'<article class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm"><div class="text-5xl text-center py-4">🥚</div><h4 class="font-serif text-lg text-stone-700">'+luxeEscape(e.child?.name||'New companion egg')+'</h4><p class="text-xs text-stone-500 mt-2">'+luxeEscape((e.parentNames||[]).join(' × '))+'</p><p class="text-xs text-stone-500 mt-1">Generation '+luxeEscape(e.generation||2)+' · Traits inherited from both parents</p>'+(e.hatchedAt?'<p class="text-sm text-emerald-700 mt-3">Hatched · Now in My Companions</p>':'<button class="luxe-primary w-full mt-4" type="button" onclick="hatchLuxeOffspringEgg(\''+luxeEscape(e.id)+'\')">Hatch Egg</button>')+'</article>').join('');
- if(msg)msg.textContent='Your eggs stay here until you choose to hatch them.';
-}
-function hatchLuxeOffspringEgg(id){
- const eggs=luxeReadBreedingEggs(),i=eggs.findIndex(e=>e.id===id);if(i<0)return;const egg=eggs[i];if(egg.hatchedAt){const m=document.getElementById('nursery-message');if(m)m.textContent='This egg has already hatched.';return;}
- const child={...egg.child,eggId:egg.id,growth:{...(egg.child.growth||{}),ageDays:0,stage:'baby',experience:0,feedingCount:0,lastUpdatedAt:new Date().toISOString()},createdAt:new Date().toISOString()},items=readLuxeCompanionCollection();
- if(items.some(x=>x.id===child.id)){const m=document.getElementById('nursery-message');if(m)m.textContent='This companion is already in your collection.';return;}
- items.push({id:child.id,creature:child,addedAt:child.createdAt,sourceEggId:egg.id,generation:egg.generation,parentIds:egg.parentIds});
- try{saveLuxeCompanionCollection(items);eggs[i]={...egg,hatchedAt:new Date().toISOString(),hatchedCompanionId:child.id};luxeWriteBreedingEggs(eggs);const m=document.getElementById('nursery-message');if(m)m.textContent=child.name+' has hatched and joined My Companions! ♡';renderEggNursery();}catch(e){console.error(e);const m=document.getElementById('nursery-message');if(m)m.textContent='The hatch could not be saved. Please try again.';}
-}
-
 function showPage(pageName) {
   if (!pages[pageName]) {
     console.error('Page not found:', pageName);
@@ -1115,9 +887,6 @@ function showPage(pageName) {
 
   document.getElementById('content').innerHTML = pages[pageName];
   if (pageName === 'profile') loadMemberProfile();
-  if (pageName === 'collection') renderCompanionCollection();
-  if (pageName === 'breeding') renderBreedingStudio();
-  if (pageName === 'nursery') renderEggNursery();
   if (pageName === 'login') setAuthMode('signin');
 
   updateNavButtons();
