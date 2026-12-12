@@ -519,11 +519,48 @@ export function renderCreature2D5D(creature, options = {}) {
 
   // Life stages change anatomy, not just overall scale. These structures are stage-specific
   // and remain layered around the creature's inherited body shape.
-  const stageMorphology = stage === "baby"
-    ? '<g stroke="' + deep + '" stroke-width="2" stroke-opacity=".38" fill="' + light + '"><circle cx="91" cy="146" r="8"/><circle cx="209" cy="146" r="8"/><circle cx="150" cy="49" r="6" fill="' + mid + '"/><circle cx="109" cy="91" r="4" fill="#fff" stroke="none"/><circle cx="191" cy="91" r="4" fill="#fff" stroke="none"/></g>'
-    : stage === "juvenile"
-      ? '<g stroke="' + deep + '" stroke-width="2.5" stroke-linejoin="round" fill="' + mid + '"><path d="M97 143 Q68 125 75 99 Q101 106 112 136Z"/><path d="M203 143 Q232 125 225 99 Q199 106 188 136Z"/><path d="M132 59 Q150 31 168 59 Q150 70 132 59Z"/><path d="M113 173 Q150 185 187 173" fill="none" stroke="' + light + '" stroke-width="3"/></g>'
-      : '<g stroke="' + deep + '" stroke-width="3" stroke-linejoin="round" fill="' + mid + '"><path d="M96 140 Q48 108 61 70 Q100 82 115 133Z"/><path d="M204 140 Q252 108 239 70 Q200 82 185 133Z"/><path d="M126 62 Q150 16 174 62 Q150 78 126 62Z"/><path d="M103 177 Q150 201 197 177" fill="none" stroke="' + light + '" stroke-width="5"/><path d="M118 87 Q150 72 182 87" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="3"/></g>';
+  // Development is species-led: each biological body plan grows its own structures.
+  // Avoid universal leaf/fan decorations that make unrelated species look alike.
+  let stageMorphology = "";
+  if (primaryIsJelly) {
+    stageMorphology = stage === "baby"
+      ? '<path d="M105 137 Q150 153 195 137" fill="none" stroke="' + light + '" stroke-width="5" stroke-linecap="round"/>'
+      : stage === "juvenile"
+        ? '<g fill="none" stroke="' + mid + '" stroke-width="4" stroke-linecap="round"><path d="M91 132 Q105 150 119 135 M119 139 Q135 158 150 139 M150 139 Q165 158 181 139 M181 135 Q195 150 209 132"/></g>'
+        : '<g fill="none" stroke="' + deep + '" stroke-opacity=".7" stroke-width="3"><path d="M79 128 Q94 157 112 141 Q130 166 150 143 Q170 166 188 141 Q206 157 221 128"/><path d="M105 91 Q150 111 195 91" stroke="' + light + '" stroke-width="5"/></g>';
+  } else if (primaryIsPlant) {
+    stageMorphology = stage === "baby"
+      ? '<path d="M150 76 Q132 58 137 43 Q153 48 150 76Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="2"/>'
+      : stage === "juvenile"
+        ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="2.5"><path d="M145 113 Q105 103 99 72 Q132 72 145 113Z"/><path d="M155 113 Q195 103 201 72 Q168 72 155 113Z"/><path d="M150 82 Q132 59 150 37 Q168 59 150 82Z"/></g>'
+        : '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="3"><path d="M145 126 Q83 117 79 69 Q128 72 145 126Z"/><path d="M155 126 Q217 117 221 69 Q172 72 155 126Z"/><path d="M146 94 Q112 56 139 24 Q163 50 146 94Z"/><path d="M154 94 Q188 56 161 24 Q137 50 154 94Z"/><path d="M150 115 L150 53" fill="none" stroke="' + light + '" stroke-width="4"/></g>';
+  } else if (primaryIsFungi) {
+    stageMorphology = stage === "baby"
+      ? '<path d="M135 78 Q150 60 165 78" fill="none" stroke="' + mid + '" stroke-width="5" stroke-linecap="round"/>'
+      : stage === "juvenile"
+        ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="2"><path d="M103 82 Q111 48 139 65 Q150 76 150 87Z"/><path d="M150 87 Q150 76 161 65 Q189 48 197 82Z"/></g>'
+        : '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="2.8"><path d="M80 88 Q88 39 125 58 Q145 67 150 91Z"/><path d="M150 91 Q155 67 175 58 Q212 39 220 88Z"/><path d="M126 62 Q150 17 174 62 Q150 78 126 62Z"/></g>';
+  } else if (hasShell) {
+    stageMorphology = stage === "baby" ? ""
+      : stage === "juvenile"
+        ? '<path d="M91 158 Q150 190 209 158" fill="none" stroke="' + light + '" stroke-width="4"/>'
+        : '<g fill="none" stroke="' + light + '" stroke-width="4" stroke-linecap="round"><path d="M92 155 Q108 178 124 183 M208 155 Q192 178 176 183 M150 166 L150 194"/></g>';
+  } else if (hasCoral) {
+    stageMorphology = stage === "baby" ? ""
+      : stage === "juvenile"
+        ? '<path d="M150 128 L150 75 M150 99 L127 81 M150 110 L174 87" fill="none" stroke="' + mid + '" stroke-width="7" stroke-linecap="round"/>'
+        : '<path d="M150 145 L150 54 M150 105 L112 68 M150 91 L190 57 M130 120 L103 103 M170 116 L204 94" fill="none" stroke="' + mid + '" stroke-width="9" stroke-linecap="round"/>';
+  } else if (hasSponge) {
+    stageMorphology = stage === "baby" ? ""
+      : stage === "juvenile"
+        ? '<g fill="' + deep + '" opacity=".45"><circle cx="91" cy="110" r="5"/><circle cx="209" cy="110" r="5"/><circle cx="150" cy="82" r="5"/></g>'
+        : '<g fill="' + deep + '" opacity=".58"><circle cx="82" cy="118" r="7"/><circle cx="218" cy="118" r="7"/><circle cx="112" cy="73" r="6"/><circle cx="188" cy="73" r="6"/><circle cx="150" cy="57" r="7"/></g>';
+  } else {
+    stageMorphology = stage === "baby" ? ""
+      : stage === "juvenile"
+        ? '<path d="M112 174 Q150 187 188 174" fill="none" stroke="' + light + '" stroke-width="3"/>'
+        : '<g fill="none" stroke="' + light + '" stroke-width="4"><path d="M105 166 Q150 193 195 166"/><path d="M124 80 Q150 68 176 80"/></g>';
+  }
 
   const speciesStructures = renderSpeciesStructures(String(identity.speciesId || ""), light, mid, deep);
   const spots = (hasFungi || appearance.freckles)
