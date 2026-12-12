@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Submit an Interview | Campus Spotlight</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--rose:#987080;--gold:#b99a72;--ink:#45404a;--muted:#817781;--line:#e5d9dc}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fbf3f3,#fffaf5,#f3f4f7);font-family:Arial,sans-serif;color:var(--ink)}
+header{padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;background:#ffffffd9;border-bottom:1px solid var(--line)}
+.brand{font:24px Georgia,serif;color:var(--rose);text-decoration:none}.nav a{color:var(--rose);text-decoration:none;margin-left:18px;font-size:12px;font-weight:bold;letter-spacing:.5px}
+main{width:min(850px,92%);margin:45px auto 70px}.eyebrow{text-transform:uppercase;letter-spacing:2px;color:var(--gold);font-size:11px;font-weight:bold}
+h1{font:clamp(32px,5vw,46px) Georgia,serif;color:var(--rose);margin:10px 0}
+.intro{color:var(--muted);line-height:1.7;max-width:650px}
+.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,38px);box-shadow:0 15px 45px #98708012;margin-top:25px}
+.notice{padding:14px 16px;background:#fbf2f4;border:1px solid var(--line);border-radius:12px;color:#745b68;font-size:13px;line-height:1.6;margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{margin:15px 0}.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px;color:#655b64}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#fff;font:14px Arial;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+button,.button{display:inline-block;border:0;border-radius:24px;padding:14px 23px;background:var(--rose);color:white;text-decoration:none;font-weight:bold;font-size:12px;letter-spacing:.6px;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#formArea[hidden]{display:none}#message{min-height:25px;color:var(--rose);font-size:13px;line-height:1.5;margin-top:16px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.nav a{margin-left:8px;font-size:10px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="campus-spotlight.html">Campus Spotlight ♡</a><nav class="nav"><a href="campus-spotlight.html">HOME</a><a href="athletes.html">ATHLETES</a><a href="sign-out.html">SIGN OUT</a></nav></header>
+<main>
+<div class="eyebrow">Get in the spotlight</div>
+<h1>Submit an Athlete or Interview</h1>
+<p class="intro">Know an athlete with a story worth sharing? Tell us about them and share their interview. Every submission is reviewed before it appears publicly.</p>
+<section class="panel">
+<div class="notice" id="accountNotice" aria-live="polite">Checking your sign-in…</div>
+<div id="formArea" hidden>
+<div class="notice">Signed in as <strong id="memberEmail"></strong>. Your interview will be saved as pending until it is reviewed by the Campus Spotlight administrator.</div>
+<form id="interviewForm">
+<div class="grid">
+<div class="field"><label for="athleteName">Athlete Name *</label><input id="athleteName" required maxlength="120" placeholder="Full name"></div>
+<div class="field"><label for="sport">Sport *</label><select id="sport" required><option value="">Choose sport</option><option>Basketball</option><option>Football</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Volleyball</option><option>Swimming</option><option>Track &amp; Field</option><option>Golf</option><option>Tennis</option><option>Cheer</option><option>Track &amp; Field</option><option>Other</option></select></div>
+<div class="field"><label for="college">College or University</label><input id="college" maxlength="180" placeholder="College or university"></div>
+<div class="field"><label for="positionYear">Position / Year</label><input id="positionYear" maxlength="100" placeholder="Guard • Junior"></div>
+<div class="field full"><label for="interviewTitle">Interview Title *</label><input id="interviewTitle" required maxlength="180" placeholder="Meet the athlete…"></div>
+<div class="field full"><label for="videoUrl">YouTube or Vimeo Video URL (optional)</label><input id="videoUrl" type="url" placeholder="https://youtube.com/watch?v=…"></div>
+<div class="field full"><label for="photoUrl">Athlete Photo URL (optional)</label><input id="photoUrl" type="url" placeholder="Paste a photo URL if you have one"></div>
+<div class="field full"><label for="athleteBio">About This Athlete</label><textarea id="athleteBio" maxlength="5000" placeholder="Their background, achievements, interests and story…"></textarea></div>
+<div class="field full"><label for="description">Interview Description</label><textarea id="description" maxlength="5000" placeholder="What did you talk about?"></textarea></div>
+</div>
+<button id="submitButton" type="submit">SUBMIT INTERVIEW FOR REVIEW →</button>
+</form>
+</div>
+<p id="message" role="status" aria-live="polite"></p>
+</section>
+</main>
+<footer>© <span id="year"></span> Katelyn's Luxe Life · Beyond the Game</footer>
+<script>
+const client=supabase.createClient('https://aphoxrcceljstxvyueun.supabase.co','sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A');
+const $=id=>document.getElementById(id);
+$('year').textContent=new Date().getFullYear();
+
+function validVideoUrl(value){
+ if(!value)return true;
+ try{
+  const u=new URL(value),host=u.hostname.replace(/^www\./,'');
+  if(host==='youtu.be')return /^[\w-]{11}$/.test(u.pathname.slice(1).split('/')[0]);
+  if(['youtube.com','m.youtube.com'].includes(host)){
+   const id=u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.split('/')[2];
+   return !!id&&/^[\w-]{11}$/.test(id);
+  }
+  if(['vimeo.com','player.vimeo.com'].includes(host))return /\d+/.test(u.pathname);
+ }catch(e){}
+ return false;
+}
+function validWebUrl(value){
+ if(!value)return true;
+ try{return ['https:','http:'].includes(new URL(value).protocol)}catch(e){return false}
+}
+async function checkSession(){
+ const {data,error}=await client.auth.getSession();
+ if(error){$('accountNotice').textContent='Could not check your account: '+error.message;return}
+ const user=data.session?.user;
+ if(!user){
+  $('accountNotice').innerHTML='Please sign in with your email access code before submitting an interview. <br><br><a class="button" href="sign-in.html?returnTo=interview.html">SIGN IN WITH EMAIL CODE →</a>';
+  return;
+ }
+ $('accountNotice').hidden=true;
+ $('formArea').hidden=false;
+ $('memberEmail').textContent=user.email||'Signed-in member';
+}
+$('interviewForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const user=(await client.auth.getUser()).data.user;
+ if(!user){$('message').textContent='Your session expired. Please sign in again.';return}
+ const video=$('videoUrl').value.trim(),photo=$('photoUrl').value.trim();
+ if(!validVideoUrl(video)){$('message').textContent='Please enter a valid YouTube or Vimeo video URL.';return}
+ if(!validWebUrl(photo)){$('message').textContent='Please enter a valid photo URL.';return}
+ const button=$('submitButton');button.disabled=true;$('message').textContent='Submitting your interview…';
+ const row={
+  submitted_by:user.id,
+  athlete_name:$('athleteName').value.trim(),
+  sport:$('sport').value,
+  college:$('college').value.trim()||null,
+  position_year:$('positionYear').value.trim()||null,
+  interview_title:$('interviewTitle').value.trim(),
+  video_url:video||null,
+  photo_url:photo||null,
+  athlete_bio:$('athleteBio').value.trim()||null,
+  interview_description:$('description').value.trim()||null,
+  status:'pending'
+ };
+ try{
+  const {error}=await client.from('campus_interviews').insert(row);
+  if(error)throw error;
+  $('interviewForm').reset();
+  $('message').textContent='Your interview has been submitted successfully! It is now awaiting administrator review.';
+ }catch(error){$('message').textContent='We could not submit your interview: '+error.message}
+ finally{button.disabled=false}
+});
+client.auth.onAuthStateChange((_event,session)=>{
+ if(session?.user){$('accountNotice').hidden=true;$('formArea').hidden=false;$('memberEmail').textContent=session.user.email||'Signed-in member'}
+ else{ $('formArea').hidden=true;$('accountNotice').hidden=false;$('accountNotice').innerHTML='You are signed out. <a class="button" href="sign-in.html?returnTo=interview.html">SIGN IN WITH EMAIL CODE →</a>'}
+});
+checkSession();
+</script>
+</body></html>
