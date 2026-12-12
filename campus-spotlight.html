@@ -279,8 +279,13 @@ footer a{color:#f0c6d0}
         <div class="field"><label for="position">Position / Year</label><input id="position" placeholder="Guard • Junior"></div>
       </div>
       <div class="field"><label for="title">Interview Title *</label><input id="title" required placeholder="Meet the athlete..."></div>
-      <div class="field"><label for="video">YouTube or Vimeo Video URL *</label><input id="video" type="url" required placeholder="https://youtube.com/watch?v=..."></div>
-      <div class="field"><label for="photo">Athlete Photo URL (optional)</label><input id="photo" type="url" placeholder="Use a photo you have permission to publish"></div>
+      <div class="field"><label for="video">YouTube or Vimeo Video URL (optional)</label><input id="video" type="url" placeholder="https://youtube.com/watch?v=...">
+          <label for="videoMedia" style="margin-top:10px">OR choose a video from My Luxe Media</label><select id="videoMedia"><option value="">No saved video selected</option></select>
+        </div>
+      <div class="field"><label for="photo">Athlete Photo URL (optional)</label><input id="photo" type="url" placeholder="Paste a photo URL if you have one">
+          <label for="photoMedia" style="margin-top:10px">OR choose a photo from My Luxe Media</label><select id="photoMedia"><option value="">No saved photo selected</option></select>
+        </div>
+      <p class="media-hint">Both media fields are optional. Choose an existing upload from your private library or paste a link. You can also upload new files in My Luxe Media above.</p>
       <div class="field"><label for="bio">About This Athlete</label><textarea id="bio" placeholder="Their background, achievements, interests and story..."></textarea></div>
       <div class="field"><label for="description">Interview Description</label><textarea id="description" placeholder="What did you talk about?"></textarea></div>
       <button class="btn" type="submit">ADD TO CAMPUS SPOTLIGHT →</button>
@@ -323,6 +328,14 @@ async function loadMemberMedia(){
  section.hidden=false;$('mediaItems').innerHTML='<div class="empty">Loading your private media…</div>';
  const r=await campusSupabase.from('member_media').select('id,object_path,media_type,mime_type,file_name,file_size,created_at').eq('owner_id',campusUser.id).order('created_at',{ascending:false}).limit(100);
  if(r.error){$('mediaItems').innerHTML='<div class="empty">Could not load your library: '+esc(r.error.message)+'</div>';return;}
+ const photoSelect=$('photoMedia'),videoSelect=$('videoMedia');
+ photoSelect.innerHTML='<option value="">No saved photo selected</option>';
+ videoSelect.innerHTML='<option value="">No saved video selected</option>';
+ (r.data||[]).forEach(item=>{
+  const opt=document.createElement('option');opt.value=item.id;opt.textContent=item.file_name+' ('+formatBytes(Number(item.file_size))+')';
+  if(item.media_type==='photo')photoSelect.appendChild(opt.cloneNode(true));
+  if(item.media_type==='video')videoSelect.appendChild(opt.cloneNode(true));
+ });
  if(!r.data?.length){$('mediaItems').innerHTML='<div class="empty">Your library is empty. Upload your first photo or video above.</div>';return;}
  const cards=await Promise.all(r.data.map(async item=>{
   const signed=await campusSupabase.storage.from(MEDIA_BUCKET).createSignedUrl(item.object_path,3600);
@@ -409,10 +422,13 @@ async function loadCampusInterviews(){
 $('postForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!campusUser){setStatus('Please sign in with your Luxe Life account first.',true);return;}
  const video=$('video').value.trim(),photo=$('photo').value.trim();
- if(!embedUrl(video)){setStatus('Please enter a valid YouTube or Vimeo link.',true);return;}
- if(photo&&!safeHttpUrl(photo)){setStatus('Please enter a valid photo URL, or leave it blank.',true);return;}
+ const videoMediaId=$('videoMedia').value||null,photoMediaId=$('photoMedia').value||null;
+ if(video&&!embedUrl(video)){setStatus('Please enter a valid YouTube or Vimeo link, or choose a saved video.',true);return;}
+ if(photo&&!safeHttpUrl(photo)){setStatus('Please enter a valid photo URL, or choose a saved photo.',true);return;}
+ if(video&&videoMediaId){setStatus('Choose either a video URL or a saved video, not both.',true);return;}
+ if(photo&&photoMediaId){setStatus('Choose either a photo URL or a saved photo, not both.',true);return;}
  const button=$('postForm').querySelector('button[type="submit"]');button.disabled=true;setStatus('Submitting your interview…');
- const row={submitted_by:campusUser.id,athlete_name:$('name').value.trim(),sport:$('sport').value,college:$('college').value.trim()||null,position_year:$('position').value.trim()||null,interview_title:$('title').value.trim(),video_url:video,photo_url:photo||null,athlete_bio:$('bio').value.trim()||null,interview_description:$('description').value.trim()||null,status:'pending'};
+ const row={submitted_by:campusUser.id,athlete_name:$('name').value.trim(),sport:$('sport').value,college:$('college').value.trim()||null,position_year:$('position').value.trim()||null,interview_title:$('title').value.trim(),video_url:video||null,photo_url:photo||null,video_media_id:videoMediaId,photo_media_id:photoMediaId,athlete_bio:$('bio').value.trim()||null,interview_description:$('description').value.trim()||null,status:'pending'};
  const r=await campusSupabase.from('campus_interviews').insert(row);button.disabled=false;
  if(r.error){setStatus('We could not save this interview: '+r.error.message,true);return;}
  e.target.reset();setStatus('Your interview was submitted! It will appear publicly after it is approved.');await loadMySubmissions();
