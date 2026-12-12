@@ -512,6 +512,14 @@ export function renderCreature2D5D(creature, options = {}) {
     body = '<path d="M150 48 C205 48 222 95 213 137 C205 177 179 190 150 190 C121 190 95 177 87 137 C78 95 95 48 150 48Z"/>';
   }
 
+  // Life stages change anatomy, not just overall scale. These structures are stage-specific
+  // and remain layered around the creature's inherited body shape.
+  const stageMorphology = stage === "baby"
+    ? '<g fill="' + light + '" stroke="' + deep + '" stroke-opacity=".45" stroke-width="2"><ellipse cx="91" cy="145" rx="12" ry="19"/><ellipse cx="209" cy="145" rx="12" ry="19"/><circle cx="150" cy="43" r="7" fill="' + mid + '"/></g>'
+    : stage === "juvenile"
+      ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-opacity=".65" stroke-width="2.5"><path d="M94 139 Q55 119 63 91 Q91 99 108 128Z"/><path d="M206 139 Q245 119 237 91 Q209 99 192 128Z"/><path d="M133 58 Q150 34 167 58 Q150 69 133 58Z"/></g>'
+      : '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="3" stroke-linejoin="round"><path d="M92 143 Q45 111 61 72 Q101 88 112 132Z"/><path d="M208 143 Q255 111 239 72 Q199 88 188 132Z"/><path d="M128 61 Q150 20 172 61 Q150 76 128 61Z"/><path d="M111 174 Q150 194 189 174" fill="none" stroke="' + light + '" stroke-width="5"/></g>';
+
   const speciesStructures = renderSpeciesStructures(String(identity.speciesId || ""), light, mid, deep);
   const spots = (hasFungi || appearance.freckles)
     ? '<g fill="' + deep + '" opacity=".55"><circle cx="104" cy="103" r="4"/><circle cx="192" cy="94" r="3"/><circle cx="193" cy="151" r="4"/><circle cx="111" cy="154" r="2.5"/><circle cx="150" cy="76" r="2.5"/></g>'
@@ -548,7 +556,7 @@ export function renderCreature2D5D(creature, options = {}) {
     '<filter id="' + id + '-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>' +
     '<ellipse cx="150" cy="221" rx="67" ry="12" fill="' + deep + '" opacity=".22" filter="url(#' + id + '-shadow)"/>' +
     '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="3.6s" repeatCount="indefinite"/>' +
-    appendages.join("") + specialAppendages + matureStructures + glow +
+    appendages.join("") + specialAppendages + stageMorphology + matureStructures + glow +
     '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
