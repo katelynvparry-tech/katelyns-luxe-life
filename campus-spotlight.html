@@ -193,7 +193,8 @@ footer a{color:#f0c6d0}
     <a href="#athletes">ATHLETES</a>
     <a href="#about">OUR STORY</a>
     <a href="#submit">SUBMIT</a>
-    <a href="#adminDashboard" id="adminNav" hidden>ADMIN</a>
+    <a href="#adminDashboard" id="adminNav" hidden>ADMIN DASHBOARD</a>
+    <a href="Luxe-Lens-Redesigned.html" id="accountButton" class="back">SIGN IN</a>
     <a class="back" href="index.html">← LUXE LIFE</a>
   </nav>
 </header>
@@ -319,6 +320,7 @@ const SUPABASE_URL='https://aphoxrcceljstxvyueun.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A';
 const campusSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
+const CAMPUS_ADMIN_EMAIL='katelynvparry@gmail.com';
 let campusUser=null,publishedPosts=[],campusIsAdmin=false;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function initials(n){return String(n||'').trim().split(/\s+/).map(x=>x[0]||'').slice(0,2).join('').toUpperCase();}
@@ -400,16 +402,22 @@ async function deleteMemberMedia(item){
 }
 function setStatus(m,bad){$('status').textContent=m;$('status').style.color=bad?'#a33b55':'#987080';}
 function updateMemberAccess(){
- const box=$('memberAccess');
+ const box=$('memberAccess'),account=$('accountButton');
  if(campusUser){
-  box.innerHTML='Signed in as <strong>'+esc(campusUser.email)+'</strong>. Your submissions are saved to the shared database and shown publicly when you choose to publish them. <button type="button" class="btn secondary" id="campusSignOut">SIGN OUT</button>';
-  $('campusSignOut').addEventListener('click',signOutCampus);$('postForm').hidden=false;loadMemberMedia();
+  account.textContent='SIGN OUT';account.href='#signout';account.onclick=async e=>{e.preventDefault();await signOutCampus();};
+  box.innerHTML='Signed in as <strong>'+esc(campusUser.email)+'</strong>. You can submit interviews and manage your own media.';
+  $('postForm').hidden=false;loadMemberMedia();
  }else{
+  account.textContent='SIGN IN';account.href='Luxe-Lens-Redesigned.html';account.onclick=null;
   box.innerHTML='To submit an interview, sign in with your existing Luxe Life account first. <a class="btn" href="Luxe-Lens-Redesigned.html">OPEN LUXE LIFE LOGIN →</a>';
   $('postForm').hidden=true;$('mySubmissions').hidden=true;$('mediaLibrary').hidden=true;
  }
 }
-async function signOutCampus(){const r=await campusSupabase.auth.signOut();if(r.error){setStatus(r.error.message,true);return;}campusUser=null;updateMemberAccess();await loadCampusInterviews();}
+async function signOutCampus(){
+ const r=await campusSupabase.auth.signOut();
+ if(r.error){setStatus(r.error.message,true);return;}
+ campusUser=null;campusIsAdmin=false;updateMemberAccess();await refreshCampusAdminAccess();await loadCampusInterviews();
+}
 async function loadMySubmissions(){
  if(!campusUser)return;
  const r=await campusSupabase.from('campus_interviews').select('id,interview_title,status,created_at').eq('submitted_by',campusUser.id).neq('status','published').order('created_at',{ascending:false}).limit(10);
@@ -445,9 +453,10 @@ async function loadCampusInterviews(){
 
 async function refreshCampusAdminAccess(){
  campusIsAdmin=false;
- if(!campusUser){$('adminNav').hidden=true;$('adminDashboard').hidden=true;return;}
+ const email=(campusUser?.email||'').trim().toLowerCase();
+ if(!campusUser||email!==CAMPUS_ADMIN_EMAIL){$('adminNav').hidden=true;$('adminDashboard').hidden=true;return;}
  const r=await campusSupabase.from('campus_spotlight_admins').select('user_id').eq('user_id',campusUser.id).maybeSingle();
- campusIsAdmin=!!r.data?.user_id;
+ campusIsAdmin=!r.error&&r.data?.user_id===campusUser.id;
  $('adminNav').hidden=!campusIsAdmin;$('adminDashboard').hidden=!campusIsAdmin;
  if(campusIsAdmin)await loadAdminSubmissions();
 }
