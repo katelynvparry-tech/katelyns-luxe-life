@@ -455,7 +455,8 @@ export function renderCreature2D5D(creature, options = {}) {
   const biologicalPalette = createBiologicalPalette(species);
   const [light, mid, deep] = biologicalPalette.colors;
   const stage = creature.growth?.stage || "baby";
-  const stageScale = stage === "baby" ? 0.82 : stage === "juvenile" ? 0.93 : 1;
+  // Stage proportions change the silhouette in both width and height.
+  const stageScale = stage === "baby" ? "0.78 0.82" : stage === "juvenile" ? "0.91 0.98" : "1.04 1.06";
   const name = safeText(creature.name || "Your Little Luxe");
   const id = "creature-" + safeText(creature.id || "preview").replace(/[^a-zA-Z0-9_-]/g, "");
   const appendages = [];
@@ -481,7 +482,11 @@ export function renderCreature2D5D(creature, options = {}) {
   // Keep Lumi and the other companions expressive; biological details remain species-led.
   const eyes = appearance.eyeStyle === "spark"
     ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".9"/>'
-    : '<ellipse cx="126" cy="121" rx="4" ry="5.2" fill="#49394d"/><ellipse cx="174" cy="121" rx="4" ry="5.2" fill="#49394d"/><circle cx="127.2" cy="119.5" r="1.4" fill="#fff"/><circle cx="175.2" cy="119.5" r="1.4" fill="#fff"/>';
+    : stage === "baby"
+      ? '<ellipse cx="126" cy="121" rx="6.2" ry="7.4" fill="#49394d"/><ellipse cx="174" cy="121" rx="6.2" ry="7.4" fill="#49394d"/><circle cx="128" cy="118.5" r="2" fill="#fff"/><circle cx="176" cy="118.5" r="2" fill="#fff"/>'
+      : stage === "juvenile"
+        ? '<ellipse cx="126" cy="121" rx="4.8" ry="5.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="4.8" ry="5.8" fill="#49394d"/><circle cx="127.4" cy="119.5" r="1.5" fill="#fff"/><circle cx="175.4" cy="119.5" r="1.5" fill="#fff"/>'
+        : '<path d="M119 120 Q126 113 133 120 Q126 126 119 120Z M167 120 Q174 113 181 120 Q174 126 167 120Z" fill="#49394d"/><circle cx="127" cy="119" r="1.5" fill="#fff"/><circle cx="175" cy="119" r="1.5" fill="#fff"/>';
   const mouth = '<path d="M142 148 Q150 155 158 148" fill="none" stroke="#704e66" stroke-width="2.7" stroke-linecap="round"/>';
 
   let body;
@@ -515,10 +520,10 @@ export function renderCreature2D5D(creature, options = {}) {
   // Life stages change anatomy, not just overall scale. These structures are stage-specific
   // and remain layered around the creature's inherited body shape.
   const stageMorphology = stage === "baby"
-    ? '<g fill="' + light + '" stroke="' + deep + '" stroke-opacity=".45" stroke-width="2"><ellipse cx="91" cy="145" rx="12" ry="19"/><ellipse cx="209" cy="145" rx="12" ry="19"/><circle cx="150" cy="43" r="7" fill="' + mid + '"/></g>'
+    ? '<g stroke="' + deep + '" stroke-width="2" stroke-opacity=".38" fill="' + light + '"><circle cx="91" cy="146" r="8"/><circle cx="209" cy="146" r="8"/><circle cx="150" cy="49" r="6" fill="' + mid + '"/><circle cx="109" cy="91" r="4" fill="#fff" stroke="none"/><circle cx="191" cy="91" r="4" fill="#fff" stroke="none"/></g>'
     : stage === "juvenile"
-      ? '<g fill="' + mid + '" stroke="' + deep + '" stroke-opacity=".65" stroke-width="2.5"><path d="M94 139 Q55 119 63 91 Q91 99 108 128Z"/><path d="M206 139 Q245 119 237 91 Q209 99 192 128Z"/><path d="M133 58 Q150 34 167 58 Q150 69 133 58Z"/></g>'
-      : '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="3" stroke-linejoin="round"><path d="M92 143 Q45 111 61 72 Q101 88 112 132Z"/><path d="M208 143 Q255 111 239 72 Q199 88 188 132Z"/><path d="M128 61 Q150 20 172 61 Q150 76 128 61Z"/><path d="M111 174 Q150 194 189 174" fill="none" stroke="' + light + '" stroke-width="5"/></g>';
+      ? '<g stroke="' + deep + '" stroke-width="2.5" stroke-linejoin="round" fill="' + mid + '"><path d="M97 143 Q68 125 75 99 Q101 106 112 136Z"/><path d="M203 143 Q232 125 225 99 Q199 106 188 136Z"/><path d="M132 59 Q150 31 168 59 Q150 70 132 59Z"/><path d="M113 173 Q150 185 187 173" fill="none" stroke="' + light + '" stroke-width="3"/></g>'
+      : '<g stroke="' + deep + '" stroke-width="3" stroke-linejoin="round" fill="' + mid + '"><path d="M96 140 Q48 108 61 70 Q100 82 115 133Z"/><path d="M204 140 Q252 108 239 70 Q200 82 185 133Z"/><path d="M126 62 Q150 16 174 62 Q150 78 126 62Z"/><path d="M103 177 Q150 201 197 177" fill="none" stroke="' + light + '" stroke-width="5"/><path d="M118 87 Q150 72 182 87" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="3"/></g>';
 
   const speciesStructures = renderSpeciesStructures(String(identity.speciesId || ""), light, mid, deep);
   const spots = (hasFungi || appearance.freckles)
@@ -556,9 +561,10 @@ export function renderCreature2D5D(creature, options = {}) {
     '<filter id="' + id + '-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter></defs>' +
     '<ellipse cx="150" cy="221" rx="67" ry="12" fill="' + deep + '" opacity=".22" filter="url(#' + id + '-shadow)"/>' +
     '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="3.6s" repeatCount="indefinite"/>' +
-    appendages.join("") + specialAppendages + stageMorphology + matureStructures + glow +
+    appendages.join("") + specialAppendages + matureStructures + glow +
     '<g transform="translate(150 125) scale(' + stageScale + ') translate(-150 -125)">' +
     '<g fill="url(#' + id + '-body)" stroke="' + deep + '" stroke-opacity=".32" stroke-width="2">' + body + '</g>' +
+    stageMorphology +
     '<path d="M96 133 C92 91 113 64 149 61 C184 59 207 82 207 119 C193 90 166 79 139 86 C119 91 106 108 96 133Z" fill="url(#' + id + '-shine)" opacity=".85"/>' +
     veins + spots + spongePores + shellRidges + botanicalAppendages + speciesStructures + eyes + mouth +
     '</g>' + caps + '</g></svg>' +
