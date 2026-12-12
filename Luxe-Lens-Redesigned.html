@@ -151,7 +151,7 @@
       <button data-page="home" onclick="showPage('home')" class="nav-btn">⌂ Home</button>
       <button data-page="login" onclick="showPage('login')" class="nav-btn">♡ Login</button>
       <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
-      <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">♡ Virtual Try-On</button>
+
      
      <button onclick="window.location.href='mood-tracker-refined.html'" class="nav-btn">
   ☼ Mood Tracker
@@ -330,7 +330,7 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
           </section>
 
           <section class="luxe-feature-grid">
-            <button onclick="showPage('virtualtryon')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>Virtual Try-On</strong><small>Explore your style in the Luxe Lens mirror</small></span><b>→</b></button>
+
             <button onclick="window.location.href='mood-tracker-refined.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Mood Tracker</strong><small>Pause, reflect & check in with yourself</small></span><b>↗</b></button>
             <button onclick="window.location.href='luxe-wellness-coach.html'" class="luxe-feature luxe-sage"><span class="luxe-feature-icon">❀</span><span><strong>Wellness Coach</strong><small>Build gentle, feel-good daily rituals</small></span><b>↗</b></button>
             <button onclick="window.location.href='my-planner.html'" class="luxe-feature luxe-blue"><span class="luxe-feature-icon">▦</span><span><strong>My Calendar</strong><small>See what is coming up</small></span><b>↗</b></button>
@@ -350,60 +350,6 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
 
       profile: `
         <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PRIVATE MEMBER SPACE</p><h2 class="luxe-wordmark">My Profile</h2><p class="luxe-subtitle">Your details, preferences and Luxe Lens identity.</p></section><section id="member-profile-root" class="max-w-3xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="text-center py-10 text-stone-500">Loading your private profile…</div></section></main>
-      `,
-
-      virtualtryon: `
-        <div class="bg-white rounded-3xl mirror-frame p-10">
-          <h2 class="text-4xl font-serif text-center mb-8">Virtual Try-On</h2>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div class="lg:col-span-2 aspect-[4/5] bg-gradient-to-br from-stone-900 to-black rounded-3xl flex items-center justify-center mirror-frame relative overflow-hidden">
-              <div class="text-center text-white">
-                <div class="w-40 h-40 mx-auto bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center mb-6 border border-white/30">
-                  <i class="fa-solid fa-camera text-6xl text-white/60"></i>
-                </div>
-                <p class="text-2xl font-medium">Live AR Mirror</p>
-                <p class="text-white/60 text-sm mt-1">Camera active • 4K • Real-time lighting</p>
-              </div>
-              <div class="absolute top-6 right-6 bg-black/70 text-white text-xs px-4 py-2 rounded-2xl flex items-center gap-2">
-                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-                LIVE
-              </div>
-            </div>
-
-            <div class="space-y-4">
-              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 cursor-pointer hover:bg-rose-100 transition">
-                <h4 class="font-semibold text-rose-700">Makeup Studio</h4>
-                <p class="text-xs text-stone-500 mt-1">Lipstick, Eyeshadow, Blush</p>
-              </div>
-              <div class="bg-purple-50 border border-purple-200 rounded-2xl p-6 cursor-pointer hover:bg-purple-100 transition">
-                <h4 class="font-semibold text-purple-700">Wardrobe</h4>
-                <p class="text-xs text-stone-500 mt-1">Outfits, Dresses, tops, sets</p>
-              </div>
-              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 cursor-pointer hover:bg-amber-100 transition">
-                <h4 class="font-semibold text-amber-700">Jewelry &amp; Accessories</h4>
-                <p class="text-xs text-stone-500 mt-1">Jewelry, Hair, Bags, glasses</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-6 border-2 border-gray-300 rounded-xl p-4 bg-gray-50">
-            <p class="text-sm font-bold mb-3">PRODUCT CAROUSEL</p>
-            <div class="flex gap-3 overflow-x-auto">
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
-            </div>
-          </div>
-
-          <div class="flex gap-4 mt-6">
-            <button class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white rounded-full py-4 font-bold">SAVE LOOK</button>
-            <button class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">SHARE</button>
-            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
-          </div>
-        </div>
       `,
 
       moodtracker: `
