@@ -1,93 +1,134 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Member Sign In | Katelyn's Luxe Life</title>
+<title>Email Access Code | Campus Spotlight</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;background:#faf6f3;color:#45404a;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
-main{background:white;padding:35px;border-radius:20px;width:min(390px,85%);box-shadow:0 8px 35px #b99a7222}
-h1{font-family:Georgia,serif;color:#987080;text-align:center}
-p{text-align:center;color:#817781}
-label{display:block;margin-top:14px;font-size:13px}
-input{box-sizing:border-box;width:100%;padding:12px;margin-top:6px;border:1px solid #e5d9dc;border-radius:9px}
-button{width:100%;padding:13px;margin-top:17px;border:0;border-radius:25px;background:#987080;color:white;font-weight:bold;cursor:pointer}
-.secondary{background:#b99a72}
-#message{font-size:13px;overflow-wrap:anywhere}
-a{color:#987080}
+:root{--bg:#faf6f3;--white:#fff;--rose:#987080;--gold:#b99a72;--ink:#45404a;--muted:#817781;--line:#e5d9dc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#f8edef,#fffaf6,#f1f3f6);font-family:Arial,sans-serif;color:var(--ink)}
+main{width:min(440px,100%);background:white;padding:36px;border:1px solid var(--line);border-radius:22px;box-shadow:0 16px 50px #98708018}
+h1{font:34px Georgia,serif;color:var(--rose);text-align:center;margin:0 0 8px}
+.intro{text-align:center;color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 24px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.tabs button{padding:11px;border:1px solid var(--line);border-radius:22px;background:white;color:var(--rose);font-weight:bold;cursor:pointer}
+.tabs button.active{background:var(--rose);color:white;border-color:var(--rose)}
+label{display:block;margin:15px 0 6px;font-size:12px;font-weight:bold;color:var(--ink)}
+input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit}
+button.primary{width:100%;padding:14px;margin-top:20px;border:0;border-radius:25px;background:var(--rose);color:white;font-weight:bold;letter-spacing:.5px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#codeStep[hidden],#nameWrap[hidden],#emailStep[hidden]{display:none}
+#message{min-height:42px;margin:16px 0 0;text-align:center;color:var(--rose);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.back{text-align:center;margin:18px 0 0;font-size:13px}
+a{color:var(--rose)}
+.note{font-size:11px;color:var(--muted);line-height:1.5;text-align:center;margin-top:15px}
 </style>
 </head>
 <body>
 <main>
-<h1>Katelyn's Luxe Life ♡</h1>
-<p>Welcome to your member space.</p>
+<h1>Campus Spotlight ♡</h1>
+<p class="intro">Sign in securely with a one-time access code sent to your email. No password needed.</p>
 
-<form id="authForm">
-<div id="nameWrap">
-<label>Display Name</label>
-<input id="displayName" maxlength="60" placeholder="Your name">
+<div class="tabs" id="modeTabs">
+<button type="button" id="loginMode" class="active">I have an account</button>
+<button type="button" id="signupMode">Create account</button>
 </div>
-<label>Email Address</label>
-<input id="email" type="email" required autocomplete="email">
-<label>Password</label>
-<input id="password" type="password" required minlength="6" autocomplete="current-password">
-<button id="submitButton">Sign In</button>
-</form>
 
-<button class="secondary" id="toggleButton" type="button">Create an Account</button>
-<p id="message"></p>
-<p><a href="campus-spotlight.html">Back to Campus Spotlight</a></p>
+<section id="emailStep">
+<form id="emailForm">
+<div id="nameWrap" hidden>
+<label for="displayName">Display name</label>
+<input id="displayName" maxlength="60" autocomplete="name" placeholder="What should we call you?">
+</div>
+<label for="email">Email address</label>
+<input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+<button class="primary" id="sendCode" type="submit">EMAIL ME A SIGN-IN CODE</button>
+</form>
+</section>
+
+<section id="codeStep" hidden>
+<form id="codeForm">
+<label for="code">8-digit access code</label>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required placeholder="Enter the code from your email">
+<button class="primary" id="verifyCode" type="submit">VERIFY CODE & SIGN IN</button>
+</form>
+<p class="note">The code is for one-time use. If it expires, return and request a new one.</p>
+</section>
+
+<p id="message" role="status" aria-live="polite"></p>
+<p class="back"><a href="campus-spotlight.html">← Back to Campus Spotlight</a></p>
 </main>
 
 <script>
-const SB_URL='https://aphoxrcceljstxvyueun.supabase.co';
-const SB_KEY='sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A';
-const sb=supabase.createClient(SB_URL,SB_KEY);
+const sb=supabase.createClient(
+ 'https://aphoxrcceljstxvyueun.supabase.co',
+ 'sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A'
+);
 let mode='signin';
+let pendingEmail='';
 
-const nameWrap=document.getElementById('nameWrap');
-nameWrap.hidden=true;
+const $=id=>document.getElementById(id);
+function setMode(next){
+ mode=next;
+ $('loginMode').classList.toggle('active',mode==='signin');
+ $('signupMode').classList.toggle('active',mode==='signup');
+ $('nameWrap').hidden=mode!=='signup';
+ $('displayName').required=mode==='signup';
+ $('sendCode').textContent=mode==='signup'?'CREATE ACCOUNT & SEND CODE':'EMAIL ME A SIGN-IN CODE';
+ $('message').textContent='';
+}
+$('loginMode').onclick=()=>setMode('signin');
+$('signupMode').onclick=()=>setMode('signup');
 
-document.getElementById('toggleButton').onclick=()=>{
- mode=mode==='signin'?'signup':'signin';
- nameWrap.hidden=mode!=='signup';
- document.getElementById('displayName').required=mode==='signup';
- document.getElementById('submitButton').textContent=mode==='signup'?'Create Account':'Sign In';
- document.getElementById('toggleButton').textContent=mode==='signup'?'Back to Sign In':'Create an Account';
- document.getElementById('message').textContent='';
+$('emailForm').onsubmit=async e=>{
+ e.preventDefault();
+ const button=$('sendCode');
+ const email=$('email').value.trim().toLowerCase();
+ const displayName=$('displayName').value.trim();
+ button.disabled=true;
+ $('message').textContent='Sending your secure access code…';
+ try{
+  const {error}=await sb.auth.signInWithOtp({
+   email,
+   options:{
+    shouldCreateUser:mode==='signup',
+    data:mode==='signup'?{display_name:displayName}:{}
+   }
+  });
+  if(error)throw error;
+  pendingEmail=email;
+  $('emailStep').hidden=true;
+  $('codeStep').hidden=false;
+  $('modeTabs').hidden=true;
+  $('message').textContent='Your access code has been sent to '+email+'. Check your inbox and spam folder.';
+  $('code').focus();
+ }catch(error){
+  $('message').textContent=error.message;
+ }finally{
+  button.disabled=false;
+ }
 };
 
-document.getElementById('authForm').onsubmit=async e=>{
+$('codeForm').onsubmit=async e=>{
  e.preventDefault();
- const message=document.getElementById('message');
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- const button=document.getElementById('submitButton');
+ const button=$('verifyCode');
+ const token=$('code').value.trim();
  button.disabled=true;
- message.textContent='Please wait...';
-
+ $('message').textContent='Verifying your code…';
  try{
-  let result;
-  if(mode==='signup'){
-   const displayName=document.getElementById('displayName').value.trim();
-   result=await sb.auth.signUp({
-    email,password,
-    options:{data:{display_name:displayName}}
-   });
-   if(!result.error && !result.data.session){
-    message.textContent='Check your email to confirm your account, then return here to sign in.';
-    return;
-   }
-  }else{
-   result=await sb.auth.signInWithPassword({email,password});
-  }
-
-  if(result.error)throw result.error;
-  window.location.href='campus-spotlight.html';
+  const {data,error}=await sb.auth.verifyOtp({
+   email:pendingEmail,
+   token,
+   type:'email'
+  });
+  if(error)throw error;
+  if(!data.session)throw new Error('The code was accepted, but no sign-in session was created. Please request a new code.');
+  $('message').textContent='You are signed in! Taking you to Campus Spotlight…';
+  window.location.replace('campus-spotlight.html');
  }catch(error){
-  message.textContent=error.message;
+  $('message').textContent=error.message;
  }finally{
   button.disabled=false;
  }
@@ -95,4 +136,3 @@ document.getElementById('authForm').onsubmit=async e=>{
 </script>
 </body>
 </html>
-
