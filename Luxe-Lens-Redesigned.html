@@ -151,7 +151,6 @@
       <button data-page="home" onclick="showPage('home')" class="nav-btn">⌂ Home</button>
       <button data-page="login" onclick="showPage('login')" class="nav-btn">♡ Login</button>
       <button data-page="profile" onclick="showPage('profile')" class="nav-btn">♙ Profile</button>
-      <a href="luxe-companions.html" class="nav-btn" style="text-decoration:none">✧ Luxe Companions</a>
       <button data-page="virtualtryon" onclick="showPage('virtualtryon')" class="nav-btn">♡ Virtual Try-On</button>
      
      <button onclick="window.location.href='mood-tracker-refined.html'" class="nav-btn">
@@ -331,11 +330,7 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
           </section>
 
           <section class="luxe-feature-grid">
-            <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">✧</span><span><strong>Companion Couture</strong><small>Dress your unique living companion</small></span><b>↗</b></button>
-            <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Character Creator</strong><small>Discover and welcome your personal companion</small></span><b>↗</b></button>
             <button onclick="showPage('virtualtryon')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>Virtual Try-On</strong><small>Explore your style in the Luxe Lens mirror</small></span><b>→</b></button>
-            <button onclick="showPage('companion')" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Luxe Lens Companion</strong><small>Meet, name, chat and listen to your living character</small></span><b>→</b></button>
-            <button onclick="showPage('collection')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">✧</span><span><strong>My Companions</strong><small>Keep every companion together as they grow</small></span><b>→</b></button>
             <button onclick="window.location.href='mood-tracker-refined.html'" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">♡</span><span><strong>Mood Tracker</strong><small>Pause, reflect & check in with yourself</small></span><b>↗</b></button>
             <button onclick="window.location.href='luxe-wellness-coach.html'" class="luxe-feature luxe-sage"><span class="luxe-feature-icon">❀</span><span><strong>Wellness Coach</strong><small>Build gentle, feel-good daily rituals</small></span><b>↗</b></button>
             <button onclick="window.location.href='my-planner.html'" class="luxe-feature luxe-blue"><span class="luxe-feature-icon">▦</span><span><strong>My Calendar</strong><small>See what is coming up</small></span><b>↗</b></button>
@@ -855,8 +850,6 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
 
     };
 
-    pages.breeding = "<main class=\"luxe-shell\"><section class=\"luxe-intro text-center\"><p class=\"luxe-eyebrow\">TWO ADULTS · ONE NEW GENERATION</p><h2 class=\"luxe-wordmark\">Breeding Studio</h2><p class=\"luxe-subtitle\">Choose two fully grown companions to create a one-of-a-kind offspring egg. ♡</p></section><section class=\"bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-5\"><label class=\"block text-sm text-stone-600\">Parent A<select id=\"breed-parent-a\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label><label class=\"block text-sm text-stone-600\">Parent B<select id=\"breed-parent-b\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label></div><p class=\"text-xs text-stone-500 mt-3\">Only companions whose growth stage is <strong>adult</strong> can be selected. Two different adults are required.</p><div id=\"breeding-parent-preview\" class=\"grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5\"></div><div class=\"flex flex-wrap gap-3 mt-6\"><button id=\"create-offspring-egg\" class=\"luxe-primary\" type=\"button\">♡ Create Offspring Egg</button><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('collection')\">Back to My Companions</button></div><p id=\"breeding-message\" class=\"text-sm mt-4\" role=\"status\" aria-live=\"polite\"></p></section></main>";
-    pages.nursery = "<main class=\"luxe-shell\"><section class=\"luxe-intro text-center\"><p class=\"luxe-eyebrow\">YOUR NEXT GENERATION</p><h2 class=\"luxe-wordmark\">Egg Nursery</h2><p class=\"luxe-subtitle\">Your newly created offspring eggs are kept safe here until you hatch them. ♡</p></section><section class=\"bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8\"><div class=\"flex items-center justify-between gap-3 mb-5\"><h3 class=\"text-2xl font-serif text-stone-700\">My Offspring Eggs</h3><span id=\"nursery-count\" class=\"text-sm text-stone-500\"></span></div><div id=\"nursery-grid\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4\"></div><p id=\"nursery-message\" class=\"text-sm text-center mt-5\" role=\"status\" aria-live=\"polite\"></p><div class=\"flex flex-wrap gap-3 mt-5\"><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('breeding')\">Open Breeding Studio</button><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('collection')\">My Companions</button></div></section></main>";
 
 let currentPage = 'home';
 let currentPlannerSection = null;
@@ -1345,6 +1338,5 @@ showPage(luxeRequestedPage === 'discover' ? 'discover' : 'home');
 
   </script>
 
-<script src="./luxe-biology-engine/companion-presence.js" defer></script>
 </body>
 </html>
