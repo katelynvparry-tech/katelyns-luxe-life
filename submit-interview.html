@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Submit an Interview | Campus Spotlight</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{background:#faf6f3;font-family:Arial;color:#45404a;margin:0;padding:30px 12px}
+main{max-width:650px;margin:auto;background:white;padding:30px;border-radius:18px}
+h1{font-family:Georgia;color:#987080}
+label{display:block;margin-top:14px;font-size:13px;font-weight:bold}
+input,textarea{box-sizing:border-box;width:100%;padding:12px;margin-top:6px;border:1px solid #e5d9dc;border-radius:9px}
+textarea{min-height:100px}
+button{margin-top:20px;padding:13px 22px;border:0;border-radius:25px;background:#987080;color:white;font-weight:bold;cursor:pointer}
+a{color:#987080}
+#message{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Share Your Story ♡</h1>
+<p>Introduce an athlete to the Campus Spotlight community.</p>
+
+<div id="loginNotice" hidden>
+<p>Please sign in before submitting an interview.</p>
+<a href="sign-in.html">Go to Member Sign In</a>
+</div>
+
+<form id="interviewForm" hidden>
+<label>Athlete Name *</label>
+<input id="athlete" required maxlength="120">
+
+<label>Sport *</label>
+<input id="sport" required maxlength="80">
+
+<label>College or University</label>
+<input id="college" maxlength="150">
+
+<label>Position / Year</label>
+<input id="position" maxlength="100">
+
+<label>Interview Title *</label>
+<input id="title" required maxlength="180">
+
+<label>YouTube or Vimeo Video URL (optional)</label>
+<input id="video" type="url" placeholder="https://...">
+
+<label>Athlete Photo URL (optional)</label>
+<input id="photo" type="url" placeholder="https://...">
+
+<label>Athlete Bio</label>
+<textarea id="bio"></textarea>
+
+<label>Interview Description</label>
+<textarea id="description"></textarea>
+
+<button id="submitButton">Submit Interview</button>
+</form>
+
+<p id="message"></p>
+<p><a href="campus-spotlight.html">← Back to Campus Spotlight</a></p>
+</main>
+
+<script>
+const sb=supabase.createClient(
+ 'https://aphoxrcceljstxvyueun.supabase.co',
+ 'sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A'
+);
+
+async function initialize(){
+ const {data}=await sb.auth.getSession();
+ const signedIn=!!data.session;
+ document.getElementById('interviewForm').hidden=!signedIn;
+ document.getElementById('loginNotice').hidden=signedIn;
+}
+initialize();
+
+document.getElementById('interviewForm').onsubmit=async e=>{
+ e.preventDefault();
+ const button=document.getElementById('submitButton');
+ const message=document.getElementById('message');
+ button.disabled=true;
+ message.textContent='Submitting...';
+
+ try{
+  const {data:{user},error:authError}=await sb.auth.getUser();
+  if(authError||!user)throw new Error('Please sign in again.');
+
+  const optionalUrl=id=>{
+   const value=document.getElementById(id).value.trim();
+   if(!value)return null;
+   const u=new URL(value);
+   if(!['https:','http:'].includes(u.protocol))throw new Error('Please enter a valid web URL.');
+   return u.href;
+  };
+
+  const submission={
+   submitted_by:user.id,
+   athlete_name:document.getElementById('athlete').value.trim(),
+   sport:document.getElementById('sport').value.trim(),
+   college:document.getElementById('college').value.trim()||null,
+   position_year:document.getElementById('position').value.trim()||null,
+   interview_title:document.getElementById('title').value.trim(),
+   video_url:optionalUrl('video'),
+   photo_url:optionalUrl('photo'),
+   athlete_bio:document.getElementById('bio').value.trim()||null,
+   interview_description:document.getElementById('description').value.trim()||null,
+   status:'pending'
+  };
+
+  const {error}=await sb.from('campus_interviews').insert(submission);
+  if(error)throw error;
+
+  message.textContent='Your interview was submitted successfully! It is now awaiting review.';
+  e.target.reset();
+ }catch(error){
+  message.textContent=error.message;
+ }finally{
+  button.disabled=false;
+ }
+};
+</script>
+</body>
+</html>
+

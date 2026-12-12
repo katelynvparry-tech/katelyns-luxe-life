@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Spotlight Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;padding:25px;background:#faf6f3;color:#45404a;font-family:Arial}
+main{max-width:950px;margin:auto}
+h1,h2{font-family:Georgia;color:#987080}
+.card{background:white;padding:20px;margin:16px 0;border:1px solid #eadfe1;border-radius:14px}
+button{padding:10px 17px;border:0;border-radius:22px;background:#987080;color:white;cursor:pointer;margin:5px}
+.reject{background:#a65e70}
+small{color:#827780}
+#message{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Campus Spotlight ♡</h1>
+<h2>Admin Dashboard</h2>
+<p id="message">Checking administrator access...</p>
+<div id="submissions"></div>
+<p><a href="campus-spotlight.html">Return to Campus Spotlight</a></p>
+</main>
+
+<script>
+const sb=supabase.createClient(
+ 'https://aphoxrcceljstxvyueun.supabase.co',
+ 'sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A'
+);
+const ADMIN_EMAIL='katelynvparry@gmail.com';
+
+function escapeHTML(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+async function initialize(){
+ const message=document.getElementById('message');
+ const {data:{user},error}=await sb.auth.getUser();
+
+ if(error||!user){
+  message.textContent='Please sign in first.';
+  setTimeout(()=>location.href='sign-in.html',1200);
+  return;
+ }
+
+ if((user.email||'').toLowerCase()!==ADMIN_EMAIL){
+  message.textContent='Access denied. This page is for the authorized administrator only.';
+  return;
+ }
+
+ const {data:admin,error:adminError}=await sb
+  .from('campus_spotlight_admins')
+  .select('user_id')
+  .eq('user_id',user.id)
+  .maybeSingle();
+
+ if(adminError||!admin){
+  message.textContent='Your account is not registered as an administrator.';
+  return;
+ }
+
+ message.textContent='Welcome, Administrator. You control Campus Spotlight publishing.';
+ await loadSubmissions();
+}
+
+async function loadSubmissions(){
+ const root=document.getElementById('submissions');
+ root.innerHTML='<p>Loading submissions...</p>';
+
+ const {data,error}=await sb
+  .from('campus_interviews')
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  root.textContent='Could not load submissions: '+error.message;
+  return;
+ }
+
+ if(!data.length){
+  root.innerHTML='<p>No interviews have been submitted yet.</p>';
+  return;
+ }
+
+ root.innerHTML='';
+ data.forEach(item=>{
+  const card=document.createElement('article');
+  card.className='card';
+  card.innerHTML=`
+   <small>${escapeHTML(item.status)} · ${escapeHTML(new Date(item.created_at).toLocaleString())}</small>
+   <h2>${escapeHTML(item.interview_title)}</h2>
+   <p><strong>Athlete:</strong> ${escapeHTML(item.athlete_name)}</p>
+   <p><strong>Sport:</strong> ${escapeHTML(item.sport)}</p>
+   <p><strong>College:</strong> ${escapeHTML(item.college||'Not provided')}</p>
+   <p>${escapeHTML(item.interview_description||'')}</p>
+   ${item.video_url?`<p><a target="_blank" rel="noopener" href="${escapeHTML(item.video_url)}">Open interview video</a></p>`:''}
+   ${item.photo_url?`<p><a target="_blank" rel="noopener" href="${escapeHTML(item.photo_url)}">View athlete photo</a></p>`:''}
+   <button data-status="published">Approve & Publish</button>
+   <button class="reject" data-status="rejected">Reject</button>
+   <button data-status="pending">Return to Pending</button>
+  `;
+
+  card.querySelectorAll('button').forEach(button=>{
+   button.onclick=()=>changeStatus(item.id,button.dataset.status);
+  });
+  root.appendChild(card);
+ });
+}
+
+async function changeStatus(id,status){
+ const message=document.getElementById('message');
+ const {data,error}=await sb
+  .from('campus_interviews')
+  .update({status})
+  .eq('id',id)
+  .select('id,status')
+  .maybeSingle();
+
+ if(error){
+  message.textContent='Update failed: '+error.message;
+  return;
+ }
+ if(!data){
+  message.textContent='No interview was updated. Please verify administrator permissions.';
+  return;
+ }
+
+ message.textContent='Interview status updated to '+status+'.';
+ await loadSubmissions();
+}
+
+initialize();
+</script>
+</body>
+</html>
+
+

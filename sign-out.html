@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signing Out | Katelyn's Luxe Life</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="background:#faf6f3;font-family:Arial;text-align:center;padding:80px 15px;color:#987080">
+<h1>Until Next Time ♡</h1>
+<p id="message">Signing you out securely...</p>
+<script>
+const sb=supabase.createClient(
+ 'https://aphoxrcceljstxvyueun.supabase.co',
+ 'sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A'
+);
+(async()=>{
+ const {error}=await sb.auth.signOut();
+ if(error){
+  document.getElementById('message').textContent='Sign out failed: '+error.message;
+  return;
+ }
+ document.getElementById('message').textContent='You have been signed out. See you soon!';
+ setTimeout(()=>location.replace('campus-spotlight.html'),1200);
+})();
+</script>
+</body>
+</html>
+
