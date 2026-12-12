@@ -139,6 +139,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy-soft);box-shadow
 .field{margin:12px 0}
 .field label{display:block;margin-bottom:7px;font-size:11px;color:var(--navy-soft);font-weight:800;letter-spacing:.5px}
 textarea{min-height:95px;resize:vertical}
+.admin-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}.admin-card h3{font:21px Georgia,serif;color:var(--navy);margin:6px 0}.admin-card p{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.admin-media{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.admin-media img,.admin-media video{max-width:100%;width:190px;max-height:150px;object-fit:contain;border-radius:8px;background:#f2edef}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-actions button{border:1px solid var(--gold);border-radius:22px;padding:9px 13px;cursor:pointer;background:var(--navy);color:#fff;font-size:10px;font-weight:800}.admin-actions button.reject{background:#fff;color:#8b5261}
 .media-library{margin:20px 0;padding:22px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
 .media-library h3{font:25px Georgia,serif;color:var(--navy);margin:0 0 7px}
 .media-library>p{font-size:12px;color:var(--muted);line-height:1.7}
@@ -192,6 +193,7 @@ footer a{color:#f0c6d0}
     <a href="#athletes">ATHLETES</a>
     <a href="#about">OUR STORY</a>
     <a href="#submit">SUBMIT</a>
+    <a href="#adminDashboard" id="adminNav" hidden>ADMIN</a>
     <a class="back" href="index.html">← LUXE LIFE</a>
   </nav>
 </header>
@@ -244,6 +246,17 @@ footer a{color:#f0c6d0}
     <p>From the first practice to the biggest moment, an athlete is more than a number, a position or a final score. This is your space to be seen, heard and celebrated.</p>
   </div>
   <div class="quote">“Every jersey has a name. Every name has a story.”</div>
+</section>
+
+<section id="adminDashboard" hidden>
+  <div class="formbox">
+    <div class="eyebrow">Owner controls</div>
+    <h2>Campus Spotlight Admin</h2>
+    <p>Review submissions before they appear publicly. Only designated Campus Spotlight administrators can access this dashboard.</p>
+    <div class="filters"><select id="adminStatusFilter" aria-label="Filter submissions"><option value="pending">Pending review</option><option value="published">Published</option><option value="rejected">Rejected</option><option value="all">All submissions</option></select><button class="btn secondary" type="button" id="refreshAdmin">REFRESH</button></div>
+    <p id="adminMessage" aria-live="polite"></p>
+    <div id="adminSubmissions" class="cards"><div class="empty">Loading admin dashboard…</div></div>
+  </div>
 </section>
 
 <section id="submit">
@@ -306,7 +319,7 @@ const SUPABASE_URL='https://aphoxrcceljstxvyueun.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A';
 const campusSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
-let campusUser=null,publishedPosts=[];
+let campusUser=null,publishedPosts=[],campusIsAdmin=false;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function initials(n){return String(n||'').trim().split(/\s+/).map(x=>x[0]||'').slice(0,2).join('').toUpperCase();}
 function embedUrl(value){
@@ -389,7 +402,7 @@ function setStatus(m,bad){$('status').textContent=m;$('status').style.color=bad?
 function updateMemberAccess(){
  const box=$('memberAccess');
  if(campusUser){
-  box.innerHTML='Signed in as <strong>'+esc(campusUser.email)+'</strong>. Your submissions are saved to the shared database and reviewed before publication. <button type="button" class="btn secondary" id="campusSignOut">SIGN OUT</button>';
+  box.innerHTML='Signed in as <strong>'+esc(campusUser.email)+'</strong>. Your submissions are saved to the shared database and shown publicly when you choose to publish them. <button type="button" class="btn secondary" id="campusSignOut">SIGN OUT</button>';
   $('campusSignOut').addEventListener('click',signOutCampus);$('postForm').hidden=false;loadMemberMedia();
  }else{
   box.innerHTML='To submit an interview, sign in with your existing Luxe Life account first. <a class="btn" href="Luxe-Lens-Redesigned.html">OPEN LUXE LIFE LOGIN →</a>';
@@ -429,6 +442,56 @@ async function loadCampusInterviews(){
  if(r.error){$('videos').innerHTML='<div class="empty">We could not load Campus Spotlight interviews. Refresh the page. ('+esc(r.error.message)+')</div>';$('profiles').innerHTML='';return;}
  publishedPosts=r.data||[];render();await loadMySubmissions();
 }
+
+async function refreshCampusAdminAccess(){
+ campusIsAdmin=false;
+ if(!campusUser){$('adminNav').hidden=true;$('adminDashboard').hidden=true;return;}
+ const r=await campusSupabase.from('campus_spotlight_admins').select('user_id').eq('user_id',campusUser.id).maybeSingle();
+ campusIsAdmin=!!r.data?.user_id;
+ $('adminNav').hidden=!campusIsAdmin;$('adminDashboard').hidden=!campusIsAdmin;
+ if(campusIsAdmin)await loadAdminSubmissions();
+}
+function adminMessage(msg,bad=false){$('adminMessage').textContent=msg;$('adminMessage').style.color=bad?'#a33b55':'#987080';}
+async function loadAdminSubmissions(){
+ if(!campusIsAdmin)return;
+ const status=$('adminStatusFilter').value;
+ let query=campusSupabase.from('campus_interviews').select('id,submitted_by,athlete_name,sport,college,position_year,interview_title,video_url,photo_url,video_media_id,photo_media_id,athlete_bio,interview_description,status,created_at').order('created_at',{ascending:false}).limit(100);
+ if(status!=='all')query=query.eq('status',status);
+ const r=await query,box=$('adminSubmissions');
+ if(r.error){box.innerHTML='<div class="empty">Could not load submissions: '+esc(r.error.message)+'</div>';return;}
+ if(!r.data?.length){box.innerHTML='<div class="empty">No submissions in this category.</div>';return;}
+ box.innerHTML='';
+ for(const item of r.data){
+  const card=document.createElement('article');card.className='admin-card';
+  const date=new Date(item.created_at).toLocaleString();
+  card.innerHTML='<div class="tag">'+esc(item.status)+' • '+esc(item.sport)+'</div><h3>'+esc(item.interview_title)+'</h3><p><strong>'+esc(item.athlete_name)+'</strong> · '+esc(item.college||'College not provided')+' · '+esc(item.position_year||'Year/position not provided')+'</p><p>Submitted '+esc(date)+'</p><p>'+esc(item.interview_description||'No interview description')+'</p><p>'+esc(item.athlete_bio||'No athlete bio')+'</p><div class="admin-media" data-media></div><div class="admin-actions"></div>';
+  const mediaBox=card.querySelector('[data-media]');
+  for(const [kind,url,mediaId] of [['video',item.video_url,item.video_media_id],['photo',item.photo_url,item.photo_media_id]]){
+   if(url){if(kind==='video'){const a=document.createElement('a');a.href=safeHttpUrl(url)||'#';a.target='_blank';a.rel='noopener';a.textContent='Open submitted video link';mediaBox.appendChild(a);}else{const img=document.createElement('img');img.src=safeHttpUrl(url);img.alt='Submitted athlete photo';mediaBox.appendChild(img);} }
+   else if(mediaId){
+    const mr=await campusSupabase.from('member_media').select('object_path,media_type,file_name').eq('id',mediaId).maybeSingle();
+    if(mr.data){const signed=await campusSupabase.storage.from(MEDIA_BUCKET).createSignedUrl(mr.data.object_path,1800);
+     if(signed.data?.signedUrl){if(kind==='photo'){const img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=mr.data.file_name;mediaBox.appendChild(img);}else{const v=document.createElement('video');v.src=signed.data.signedUrl;v.controls=true;mediaBox.appendChild(v);}}}
+   }
+  }
+  if(!mediaBox.childNodes.length)mediaBox.textContent='No photo or video attached.';
+  const actions=card.querySelector('.admin-actions');
+  if(item.status!=='published'){const approve=document.createElement('button');approve.textContent='APPROVE & PUBLISH';approve.addEventListener('click',()=>setInterviewStatus(item.id,'published'));actions.appendChild(approve);}
+  if(item.status!=='rejected'){const reject=document.createElement('button');reject.className='reject';reject.textContent='REJECT';reject.addEventListener('click',()=>setInterviewStatus(item.id,'rejected'));actions.appendChild(reject);}
+  if(item.status!=='pending'){const pending=document.createElement('button');pending.className='reject';pending.textContent='RETURN TO PENDING';pending.addEventListener('click',()=>setInterviewStatus(item.id,'pending'));actions.appendChild(pending);}
+  box.appendChild(card);
+ }
+}
+async function setInterviewStatus(id,status){
+ if(!campusIsAdmin)return;
+ const action=status==='published'?'publish':status==='rejected'?'reject':'return to pending';
+ if(!confirm('Are you sure you want to '+action+' this Campus Spotlight submission?'))return;
+ const r=await campusSupabase.from('campus_interviews').update({status}).eq('id',id).select('id,status').maybeSingle();
+ if(r.error||!r.data){adminMessage('Could not update this submission: '+(r.error?.message||'No row was updated.'),true);return;}
+ adminMessage('Submission updated: '+status+'.');
+ await loadAdminSubmissions();await loadCampusInterviews();
+}
+
 $('postForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!campusUser){setStatus('Please sign in with your Luxe Life account first.',true);return;}
  const video=$('video').value.trim(),photo=$('photo').value.trim();
@@ -441,14 +504,14 @@ $('postForm').addEventListener('submit',async e=>{
  const row={submitted_by:campusUser.id,athlete_name:$('name').value.trim(),sport:$('sport').value,college:$('college').value.trim()||null,position_year:$('position').value.trim()||null,interview_title:$('title').value.trim(),video_url:video||null,photo_url:photo||null,video_media_id:videoMediaId,photo_media_id:photoMediaId,athlete_bio:$('bio').value.trim()||null,interview_description:$('description').value.trim()||null,status:'pending'};
  const r=await campusSupabase.from('campus_interviews').insert(row);button.disabled=false;
  if(r.error){setStatus('We could not save this interview: '+r.error.message,true);return;}
- e.target.reset();setStatus('Your interview was submitted! It will appear publicly after it is approved.');await loadMySubmissions();
+ e.target.reset();setStatus('Your interview was submitted! It will appear publicly after you publish it from the Admin Dashboard.');await loadMySubmissions();
 });
-$('uploadMedia').addEventListener('click',uploadMemberMedia);$('photoMedia').addEventListener('change',()=>previewSelectedMedia('photoMedia','photoMediaPreview'));$('videoMedia').addEventListener('change',()=>previewSelectedMedia('videoMedia','videoMediaPreview'));$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('year').textContent=new Date().getFullYear();
+$('adminStatusFilter').addEventListener('change',loadAdminSubmissions);$('refreshAdmin').addEventListener('click',loadAdminSubmissions);$('uploadMedia').addEventListener('click',uploadMemberMedia);$('photoMedia').addEventListener('change',()=>previewSelectedMedia('photoMedia','photoMediaPreview'));$('videoMedia').addEventListener('change',()=>previewSelectedMedia('videoMedia','videoMediaPreview'));$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('year').textContent=new Date().getFullYear();
 async function initializeCampusSpotlight(){
  const r=await campusSupabase.auth.getSession();if(r.error)console.error('Luxe Life session check:',r.error);
- campusUser=r.data?.session?.user||null;updateMemberAccess();await loadCampusInterviews();
+ campusUser=r.data?.session?.user||null;updateMemberAccess();await refreshCampusAdminAccess();await loadCampusInterviews();
 }
-campusSupabase.auth.onAuthStateChange((_event,session)=>{campusUser=session?.user||null;updateMemberAccess();loadCampusInterviews();});
+campusSupabase.auth.onAuthStateChange((_event,session)=>{campusUser=session?.user||null;updateMemberAccess();refreshCampusAdminAccess();loadCampusInterviews();});
 initializeCampusSpotlight();
 </script>
 </body>
