@@ -903,6 +903,7 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
             <div class="luxe-welcome-copy"><p class="luxe-eyebrow">YOUR GROWING LITTLE WORLD</p><h3>Every companion belongs.</h3>
               <p>Keep your companions together, choose the one you'd like to feature in Luxe Lens, and visit each one as they grow.</p>
               <div class="luxe-actions"><button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Create Another Companion →</button><button onclick="showPage('companion')" class="luxe-secondary">Meet My Primary Companion</button></div>
+              <div class="luxe-actions"><button onclick="showPage('breeding')" class="luxe-primary">♡ Breeding Studio</button><button onclick="showPage('nursery')" class="luxe-secondary">🥚 Egg Nursery</button></div>
             </div><div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>MY<br>COMPANIONS</small></div>
           </section>
           <section class="bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8">
@@ -938,7 +939,9 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
       `,
     };
 
-    
+    pages.breeding = "<main class=\"luxe-shell\"><section class=\"luxe-intro text-center\"><p class=\"luxe-eyebrow\">TWO ADULTS · ONE NEW GENERATION</p><h2 class=\"luxe-wordmark\">Breeding Studio</h2><p class=\"luxe-subtitle\">Choose two fully grown companions to create a one-of-a-kind offspring egg. ♡</p></section><section class=\"bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-5\"><label class=\"block text-sm text-stone-600\">Parent A<select id=\"breed-parent-a\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label><label class=\"block text-sm text-stone-600\">Parent B<select id=\"breed-parent-b\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label></div><p class=\"text-xs text-stone-500 mt-3\">Only companions whose growth stage is <strong>adult</strong> can be selected. Two different adults are required.</p><div id=\"breeding-parent-preview\" class=\"grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5\"></div><div class=\"flex flex-wrap gap-3 mt-6\"><button id=\"create-offspring-egg\" class=\"luxe-primary\" type=\"button\">♡ Create Offspring Egg</button><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('collection')\">Back to My Companions</button></div><p id=\"breeding-message\" class=\"text-sm mt-4\" role=\"status\" aria-live=\"polite\"></p></section></main>";
+    pages.nursery = "<main class=\"luxe-shell\"><section class=\"luxe-intro text-center\"><p class=\"luxe-eyebrow\">YOUR NEXT GENERATION</p><h2 class=\"luxe-wordmark\">Egg Nursery</h2><p class=\"luxe-subtitle\">Your newly created offspring eggs are kept safe here until you hatch them. ♡</p></section><section class=\"bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8\"><div class=\"flex items-center justify-between gap-3 mb-5\"><h3 class=\"text-2xl font-serif text-stone-700\">My Offspring Eggs</h3><span id=\"nursery-count\" class=\"text-sm text-stone-500\"></span></div><div id=\"nursery-grid\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4\"></div><p id=\"nursery-message\" class=\"text-sm text-center mt-5\" role=\"status\" aria-live=\"polite\"></p><div class=\"flex flex-wrap gap-3 mt-5\"><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('breeding')\">Open Breeding Studio</button><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('collection')\">My Companions</button></div></section></main>";
+
 let currentPage = 'home';
 let currentPlannerSection = null;
 let luxeCalendar = null;
@@ -1052,6 +1055,52 @@ function setPrimaryCompanion(id) {
   try { localStorage.setItem('luxe-life-companion-v1',JSON.stringify(item.creature)); localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY,id); renderCompanionCollection(); const message=document.getElementById('companion-collection-message'); if(message) message.textContent=item.creature.name+' is now your primary Luxe Lens companion.'; } catch(error) { const message=document.getElementById('companion-collection-message'); if(message) message.textContent='We could not switch companions because browser storage was unavailable.'; }
 }
 function openCollectionCompanion(id) { setPrimaryCompanion(id); showPage('companion'); }
+
+const LUXE_BREEDING_EGGS_KEY = 'luxe-life-companion-eggs-v1';
+function luxeReadBreedingEggs(){try{const v=JSON.parse(localStorage.getItem(LUXE_BREEDING_EGGS_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){console.warn('Egg nursery read failed',e);return[];}}
+function luxeWriteBreedingEggs(v){localStorage.setItem(LUXE_BREEDING_EGGS_KEY,JSON.stringify(v));}
+function luxeGetAdultCompanions(){return readLuxeCompanionCollection().filter(x=>x&&x.creature&&x.creature.growth?.stage==='adult');}
+function luxeId(prefix){return prefix+'-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));}
+function luxeUnique(v){return [...new Set((v||[]).filter(Boolean))];}
+function luxeBlendHex(a,b){const parse=v=>{const h=/^#[0-9a-f]{6}$/i.test(v||'')?v:'#d8c9d8';return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));};const x=parse(a),y=parse(b);return'#'+x.map((v,i)=>Math.round((v+y[i])/2).toString(16).padStart(2,'0')).join('');}
+function luxeMakeOffspringEgg(pa,pb){
+ const a=pa.creature,b=pb.creature,id=luxeId('luxe-egg'),primary=Math.random()<.5?a:b,ai=a.biologicalIdentity||{},bi=b.biologicalIdentity||{},pi=primary.biologicalIdentity||{};
+ const secondary=luxeUnique([...(ai.secondary||[]),...(bi.secondary||[]),ai.primary,bi.primary]).filter(v=>v&&v!==pi.primary),aa=a.appearance||{},ba=b.appearance||{},ac=aa.palette?.colors||[],bc=ba.palette?.colors||[],traits={};
+ [a.traits||{},b.traits||{}].forEach(src=>Object.entries(src).forEach(([k,v])=>{if(Array.isArray(v))traits[k]=luxeUnique([...(traits[k]||[]),...v]);else if(v!==undefined&&traits[k]===undefined)traits[k]=v;}));
+ const parents=luxeUnique([a.id,b.id]),generation=Math.max(Number(a.generation||1),Number(b.generation||1))+1;
+ const child={creatureVersion:1,id:luxeId('luxe-companion'),eggId:id,seed:id,name:'Little Luxe '+generation,
+ biologicalIdentity:{primary:pi.primary||ai.primary||bi.primary||'unknown',secondary,planetId:pi.planetId||ai.planetId||bi.planetId||'',speciesId:pi.speciesId||ai.speciesId||bi.speciesId||'',speciesName:pi.speciesName||ai.speciesName||bi.speciesName||'Inherited biology',scientificName:pi.scientificName||ai.scientificName||bi.scientificName||'',parentIds:parents,identityVersion:2},
+ appearance:{palette:{name:'Blended inheritance',colors:[0,1,2].map(i=>luxeBlendHex(ac[i]||ac[0],bc[i]||bc[0]))},bodyShape:Math.random()<.5?(aa.bodyShape||'orb'):(ba.bodyShape||'orb'),speciesForm:Math.random()<.5?(aa.speciesForm||null):(ba.speciesForm||null),eyeVisibility:aa.eyeVisibility===false&&ba.eyeVisibility===false?false:true,eyeStyle:Math.random()<.5?(aa.eyeStyle||'oval'):(ba.eyeStyle||'oval'),eyeSpacing:Number((((Number(aa.eyeSpacing)||1)+(Number(ba.eyeSpacing)||1))/2).toFixed(2)),appendageTypes:luxeUnique([...(aa.appendageTypes||[]),...(ba.appendageTypes||[])]),appendageCount:Math.max(2,Math.round(((Number(aa.appendageCount)||2)+(Number(ba.appendageCount)||2))/2)),glow:!!(aa.glow||ba.glow),translucent:!!(aa.translucent||ba.translucent),freckles:!!(aa.freckles||ba.freckles),leafVeins:!!(aa.leafVeins||ba.leafVeins),surfacePattern:luxeUnique([aa.surfacePattern,ba.surfacePattern]).join(' + ')},
+ traits,growth:{ageDays:0,stage:'baby',experience:0,feedingCount:0,lastUpdatedAt:new Date().toISOString()},
+ personality:{energy:Math.random()<.5?(a.personality?.energy||'curious'):(b.personality?.energy||'curious'),social:Math.random()<.5?(a.personality?.social||'friendly'):(b.personality?.social||'friendly'),favoriteEnvironment:a.personality?.favoriteEnvironment||b.personality?.favoriteEnvironment||'luxe habitat'},
+ createdAt:new Date().toISOString(),generation,parents:parents};
+ child.individualId=child.id;return{id,name:'Offspring Egg',createdAt:new Date().toISOString(),parentIds:parents,parentNames:[a.name||'Parent A',b.name||'Parent B'],generation,child,hatchedAt:null};
+}
+function renderBreedingStudio(){
+ const aSel=document.getElementById('breed-parent-a'),bSel=document.getElementById('breed-parent-b');if(!aSel||!bSel)return;
+ const adults=luxeGetAdultCompanions(),opts=adults.map(x=>'<option value="'+luxeEscape(x.id)+'">'+luxeEscape(x.creature.name||'Unnamed adult')+'</option>').join(''),empty='<option value="">'+(adults.length?'Choose an adult companion':'No adult companions available yet')+'</option>';
+ aSel.innerHTML=empty+opts;bSel.innerHTML=empty+opts;if(adults.length>1)bSel.selectedIndex=2;
+ const msg=document.getElementById('breeding-message'),btn=document.getElementById('create-offspring-egg');
+ if(msg)msg.textContent=adults.length<2?'You need two adult companions before breeding. Babies and juveniles cannot be parents.':'Choose two different adults to begin.';
+ const preview=document.getElementById('breeding-parent-preview');if(preview)preview.innerHTML=adults.slice(0,2).map(x=>'<div class="rounded-2xl border border-rose-100 bg-rose-50/40 p-4"><strong>'+luxeEscape(x.creature.name||'Adult companion')+'</strong><p class="text-xs text-stone-500 mt-1">Adult · Eligible parent</p></div>').join('');
+ const validate=()=>{if(btn)btn.disabled=adults.length<2||!aSel.value||!bSel.value||aSel.value===bSel.value;};aSel.onchange=validate;bSel.onchange=validate;validate();
+ if(btn)btn.onclick=()=>{const current=luxeGetAdultCompanions(),p1=current.find(x=>x.id===aSel.value),p2=current.find(x=>x.id===bSel.value);if(!p1||!p2||p1.id===p2.id){if(msg)msg.textContent='Choose two different adult companions.';return;}if(p1.creature.growth?.stage!=='adult'||p2.creature.growth?.stage!=='adult'){if(msg)msg.textContent='Only adult companions can breed.';return;}const eggs=luxeReadBreedingEggs();eggs.push(luxeMakeOffspringEgg(p1,p2));try{luxeWriteBreedingEggs(eggs);if(msg)msg.textContent='A new offspring egg has been added to Egg Nursery! ♡';}catch(e){console.error(e);if(msg)msg.textContent='The egg could not be saved. Your existing companions were not changed.';}};
+}
+function renderEggNursery(){
+ const grid=document.getElementById('nursery-grid'),count=document.getElementById('nursery-count'),msg=document.getElementById('nursery-message');if(!grid)return;
+ const eggs=luxeReadBreedingEggs();if(count)count.textContent=eggs.length+' '+(eggs.length===1?'egg':'eggs');
+ if(!eggs.length){grid.innerHTML='<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 p-8 text-center"><div class="text-4xl mb-3">🥚</div><h4 class="font-serif text-xl text-stone-700">Your nursery is waiting</h4><p class="text-sm text-stone-500 mt-2">Breed two adult companions to create your first offspring egg.</p></div>';return;}
+ grid.innerHTML=eggs.map(e=>'<article class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm"><div class="text-5xl text-center py-4">🥚</div><h4 class="font-serif text-lg text-stone-700">'+luxeEscape(e.child?.name||'New companion egg')+'</h4><p class="text-xs text-stone-500 mt-2">'+luxeEscape((e.parentNames||[]).join(' × '))+'</p><p class="text-xs text-stone-500 mt-1">Generation '+luxeEscape(e.generation||2)+' · Traits inherited from both parents</p>'+(e.hatchedAt?'<p class="text-sm text-emerald-700 mt-3">Hatched · Now in My Companions</p>':'<button class="luxe-primary w-full mt-4" type="button" onclick="hatchLuxeOffspringEgg(\''+luxeEscape(e.id)+'\')">Hatch Egg</button>')+'</article>').join('');
+ if(msg)msg.textContent='Your eggs stay here until you choose to hatch them.';
+}
+function hatchLuxeOffspringEgg(id){
+ const eggs=luxeReadBreedingEggs(),i=eggs.findIndex(e=>e.id===id);if(i<0)return;const egg=eggs[i];if(egg.hatchedAt){const m=document.getElementById('nursery-message');if(m)m.textContent='This egg has already hatched.';return;}
+ const child={...egg.child,eggId:egg.id,growth:{...(egg.child.growth||{}),ageDays:0,stage:'baby',experience:0,feedingCount:0,lastUpdatedAt:new Date().toISOString()},createdAt:new Date().toISOString()},items=readLuxeCompanionCollection();
+ if(items.some(x=>x.id===child.id)){const m=document.getElementById('nursery-message');if(m)m.textContent='This companion is already in your collection.';return;}
+ items.push({id:child.id,creature:child,addedAt:child.createdAt,sourceEggId:egg.id,generation:egg.generation,parentIds:egg.parentIds});
+ try{saveLuxeCompanionCollection(items);eggs[i]={...egg,hatchedAt:new Date().toISOString(),hatchedCompanionId:child.id};luxeWriteBreedingEggs(eggs);const m=document.getElementById('nursery-message');if(m)m.textContent=child.name+' has hatched and joined My Companions! ♡';renderEggNursery();}catch(e){console.error(e);const m=document.getElementById('nursery-message');if(m)m.textContent='The hatch could not be saved. Please try again.';}
+}
+
 function showPage(pageName) {
   if (!pages[pageName]) {
     console.error('Page not found:', pageName);
@@ -1067,6 +1116,8 @@ function showPage(pageName) {
   document.getElementById('content').innerHTML = pages[pageName];
   if (pageName === 'profile') loadMemberProfile();
   if (pageName === 'collection') renderCompanionCollection();
+  if (pageName === 'breeding') renderBreedingStudio();
+  if (pageName === 'nursery') renderEggNursery();
   if (pageName === 'login') setAuthMode('signin');
 
   updateNavButtons();
