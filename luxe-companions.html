@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxe Lens • Smart Luxury </title>
+
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  
+  <style>
+    .gradient-text {
+      background: linear-gradient(to right, #d4af37, #e8a0b0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    /* Luxe Lens navigation */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #786b62;
+  background: #faf7f3;
+  border: 1px solid #eee3d8;
+  transition: all .25s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  color: #a66d79;
+  background: white;
+  border-color: #dfb9bd;
+  transform: translateY(-2px);
+}
+
+.nav-btn.active {
+  color: white;
+  background: linear-gradient(110deg, #c9a34a, #d98f9d);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(190,145,120,.22);
+}
+
+.nav-divider {
+  width: 1px;
+  height: 28px;
+  background: #eadccf;
+  align-self: center;
+  margin: 0 5px;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 1rem;
+  }
+
+  .nav-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .nav-divider {
+    display: none;
+  }
+}
+  </style>
+
+  <style id="luxe-lens-redesign">
+    body { background: linear-gradient(135deg,#fbf8f3 0%,#f8f1ed 52%,#f4f3ef 100%) !important; color:#51483f; }
+    .gradient-text { background:linear-gradient(110deg,#b99652,#c98791); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .nav-btn { background:rgba(255,255,255,.82); border:1px solid #e9dfd4; color:#75685e; box-shadow:0 2px 8px rgba(90,70,50,.035); }
+    .nav-btn:hover { background:#fff; color:#a66f78; border-color:#d9b9b5; }
+    .nav-btn.active { background:linear-gradient(110deg,#b99a5b,#cb9298); color:#fff; }
+    #content { min-height:42vh; }
+    .companion-embed { width:100%; min-height:1050px; border:1px solid #eadfd4; border-radius:24px; background:#fffaf5; box-shadow:0 12px 35px rgba(80,65,50,.06); }
+    .luxe-shell { max-width:1120px; margin:0 auto; padding:8px 4px 26px; }
+    .luxe-intro { margin:10px auto 30px; }
+    .luxe-eyebrow { color:#aa8d66; font-size:10px; letter-spacing:.22em; font-weight:700; }
+    .luxe-wordmark { margin:7px 0; font-family:Georgia,serif; font-size:clamp(42px,7vw,64px); line-height:1.1; background:linear-gradient(110deg,#b99652,#c98791); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .luxe-subtitle { color:#8c8178; font-size:16px; }
+    .luxe-welcome { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:clamp(26px,5vw,48px); border:1px solid #eadfd4; border-radius:28px; background:linear-gradient(115deg,rgba(255,255,255,.96),rgba(250,242,237,.96)); box-shadow:0 16px 40px rgba(91,70,52,.07); }
+    .luxe-welcome-copy { max-width:680px; }
+    .luxe-welcome h3 { margin:10px 0 12px; color:#51483f; font:clamp(28px,4vw,40px)/1.15 Georgia,serif; }
+    .luxe-welcome-copy > p:not(.luxe-eyebrow) { max-width:620px; color:#776d65; line-height:1.8; }
+    .luxe-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+    .luxe-primary,.luxe-secondary { border-radius:999px; padding:12px 19px; font-size:13px; font-weight:650; transition:.2s ease; }
+    .luxe-primary { background:linear-gradient(110deg,#b99a5b,#c98f98); color:white; box-shadow:0 7px 16px rgba(180,139,103,.2); }
+    .luxe-secondary { border:1px solid #e3d6ca; color:#75675d; background:#fff; }
+    .luxe-primary:hover,.luxe-secondary:hover { transform:translateY(-2px); }
+    .luxe-welcome-mark { flex:0 0 142px; width:142px; height:142px; border:1px solid #e8d8c8; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#b49665; background:radial-gradient(circle,#fff 0%,#f7eee8 72%); }
+    .luxe-welcome-mark span { font-size:50px; line-height:1; }
+    .luxe-welcome-mark small { margin-top:7px; text-align:center; letter-spacing:.2em; font-size:8px; line-height:1.6; }
+    .luxe-collection-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:36px 2px 16px; }
+    .luxe-collection-heading h3 { margin-top:5px; color:#51483f; font:30px Georgia,serif; }
+    .luxe-collection-heading > span { color:#a0968e; font-size:12px; }
+    .luxe-feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .luxe-feature { min-height:112px; display:flex; align-items:center; gap:16px; padding:21px; text-align:left; border:1px solid #e9e1d8; border-radius:20px; background:#fff; box-shadow:0 7px 22px rgba(80,65,50,.045); transition:transform .2s ease,box-shadow .2s ease; }
+    .luxe-feature:hover { transform:translateY(-3px); box-shadow:0 12px 26px rgba(80,65,50,.09); }
+    .luxe-feature-icon { flex:0 0 48px; width:48px; height:48px; display:grid; place-items:center; border-radius:15px; font-size:25px; }
+    .luxe-feature > span:nth-child(2) { display:flex; flex:1; flex-direction:column; gap:5px; }
+    .luxe-feature strong { color:#554b43; font:20px Georgia,serif; }
+    .luxe-feature small { color:#8a8078; font-size:12px; line-height:1.5; }
+    .luxe-feature > b { color:#b4a394; font-size:17px; font-weight:400; }
+    .luxe-rose .luxe-feature-icon { background:#f8e9e8; color:#bd8588; }
+    .luxe-lilac .luxe-feature-icon { background:#f0ebf5; color:#9885aa; }
+    .luxe-gold .luxe-feature-icon { background:#f7f0df; color:#b39452; }
+    .luxe-sage .luxe-feature-icon { background:#eaf1e9; color:#82977d; }
+    .luxe-blue .luxe-feature-icon { background:#eaf0f3; color:#7f9aa6; }
+    .luxe-sand .luxe-feature-icon { background:#f3ece4; color:#a88e73; }
+    .luxe-bottom-links { display:flex; justify-content:center; gap:13px; margin-top:25px; color:#b9aaa0; font-size:12px; }
+    .luxe-bottom-links button { color:#88796e; text-decoration:underline; text-underline-offset:3px; }
+    .luxe-signoff { margin-top:18px; text-align:center; color:#a99b91; font:italic 14px Georgia,serif; }
+    .luxe-site-footer { max-width:1120px; margin:34px auto 12px; padding:18px 12px; display:flex; justify-content:space-between; gap:12px; border-top:1px solid #e9dfd5; color:#9b8d82; font-size:12px; }
+    .luxe-site-footer a { color:#a4777b; text-decoration:underline; text-underline-offset:3px; }
+    @media(max-width:640px) { body { padding:1rem !important; } .luxe-welcome { align-items:flex-start; } .luxe-welcome-mark { flex-basis:82px; width:82px; height:82px; } .luxe-welcome-mark span { font-size:32px; } .luxe-welcome-mark small { font-size:6px; } .luxe-feature-grid { grid-template-columns:1fr; } .luxe-collection-heading { align-items:flex-start; flex-direction:column; } .luxe-site-footer { flex-direction:column; text-align:center; } }
+  </style>
+
+</head>
+<body class="min-h-screen bg-gradient-to-br from-amber-50 via-rose-50 to-purple-50 p-8">
+  
+  <!-- Header -->
+  <div class="max-w-7xl mx-auto mb-8">
+    <div class="text-center mb-4">
+      <div class="inline-flex items-center gap-3 mb-2">
+        <svg class="w-12 h-12 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+        </svg>
+        <h1 class="text-5xl font-serif gradient-text">Luxe Lens</h1>
+       <p class="text-stone-500 text-sm tracking-widest -mt-1">SMART LUXURY LIFESTYLE</p>
+        <svg class="w-12 h-12 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+        </svg>
+      </div>
+  </div>
+</div>  
+  
+    <!-- Navigation Tree -->
+<!-- Luxe Life Navigation -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 mb-8 sticky top-3 z-40">
+  <div class="bg-white/90 backdrop-blur-xl rounded-3xl shadow-lg border border-amber-100 p-3">
+    <div class="flex flex-wrap justify-center gap-2" id="navigation">
+      <button data-page="home" onclick="showPage('home')" class="nav-btn">⌂ Home</button>
+      <button data-page="collection" onclick="showPage('collection')" class="nav-btn">♡ My Companions</button>
+      <button data-page="nursery" onclick="showPage('nursery')" class="nav-btn">🥚 Egg Nursery</button>
+      <button data-page="breeding" onclick="showPage('breeding')" class="nav-btn">✧ Breeding Studio</button>
+      <a href="luxe-lens-studio.html" class="nav-btn" style="text-decoration:none">❀ Care & Couture</a>
+      <button data-page="companion" onclick="showPage('companion')" class="nav-btn">♡ Companion Chat</button>
+      <button data-page="login" onclick="showPage('login')" class="nav-btn">Login</button>
+      <button data-page="profile" onclick="showPage('profile')" class="nav-btn">Profile</button>
+      <a href="Luxe-Lens-Redesigned.html" class="nav-btn" style="text-decoration:none">↗ Luxe Lens</a>
+    </div>
+  </div>
+</div>
+
+  <!-- Lo-Fi Wireframe Content -->
+  <div class="max-w-6xl mx-auto" id="content">
+    
+    <!-- Pages will be loaded here -->
+  </div>
+
+     
+  <footer class="luxe-site-footer">
+    <span>♡ Katelyn's Luxe Life</span>
+    <a href="Luxe-Lens-Redesigned.html">Return to Luxe Lens</a>
+  </footer>
+
+  <script>
+
+    // LUXE_MEMBER_AUTH_V1
+    const LUXE_SUPABASE_URL = 'https://aphoxrcceljstxvyueun.supabase.co';
+    const LUXE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A';
+    const luxeSupabase = window.supabase.createClient(LUXE_SUPABASE_URL, LUXE_SUPABASE_PUBLISHABLE_KEY);
+    let luxeCurrentUser = null;
+    let luxeAuthMode = 'signin';
+
+    function luxeEscape(value) {
+      return String(value || '').replace(/[&<>"']/g, function(ch) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+      });
+    }
+    function setAuthMessage(message, isError) {
+      const el = document.getElementById('auth-message');
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'text-sm text-center ' + (isError ? 'text-rose-700' : 'text-emerald-700');
+    }
+    function setAuthMode(mode) {
+      luxeAuthMode = mode;
+      const signup = mode === 'signup';
+      document.getElementById('auth-name-wrap')?.classList.toggle('hidden', !signup);
+      const pass = document.getElementById('auth-password');
+      if (pass) pass.autocomplete = signup ? 'new-password' : 'current-password';
+      const submit = document.getElementById('auth-submit');
+      if (submit) submit.textContent = signup ? 'Create My Account' : 'Sign In';
+      document.getElementById('auth-signin-tab')?.classList.toggle('luxe-primary', !signup);
+      document.getElementById('auth-signin-tab')?.classList.toggle('luxe-secondary', signup);
+      document.getElementById('auth-signup-tab')?.classList.toggle('luxe-primary', signup);
+      document.getElementById('auth-signup-tab')?.classList.toggle('luxe-secondary', !signup);
+      setAuthMessage('');
+    }
+    async function submitLuxeAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const displayName = document.getElementById('auth-display-name')?.value.trim() || email.split('@')[0];
+      const button = document.getElementById('auth-submit');
+      button.disabled = true;
+      try {
+        if (luxeAuthMode === 'signup') {
+          const result = await luxeSupabase.auth.signUp({email, password, options:{data:{display_name:displayName}, emailRedirectTo:window.location.origin + window.location.pathname}});
+          if (result.error) throw result.error;
+          if (result.data.session) {
+            luxeCurrentUser = result.data.user;
+            showPage('profile');
+          } else {
+            setAuthMessage('Please check your email and confirm your address before signing in.');
+          }
+        } else {
+          const result = await luxeSupabase.auth.signInWithPassword({email, password});
+          if (result.error) throw result.error;
+          luxeCurrentUser = result.data.user;
+          showPage('profile');
+        }
+      } catch (error) {
+        setAuthMessage(error.message || 'We could not complete that request.', true);
+      } finally {
+        button.disabled = false;
+        button.textContent = luxeAuthMode === 'signup' ? 'Create My Account' : 'Sign In';
+      }
+    }
+    async function sendLuxePasswordReset() {
+      const email = document.getElementById('auth-email')?.value.trim();
+      if (!email) { setAuthMessage('Enter your email address first.', true); return; }
+      const result = await luxeSupabase.auth.resetPasswordForEmail(email, {redirectTo:window.location.origin + window.location.pathname});
+      setAuthMessage(result.error ? result.error.message : 'If an account exists for that email, a reset link is on its way.', !!result.error);
+    }
+    async function loadMemberProfile() {
+      const root = document.getElementById('member-profile-root');
+      if (!root) return;
+      if (!luxeCurrentUser) {
+        root.innerHTML = '<div class="text-center py-10"><p class="mb-4">Sign in to see your private profile.</p><button class="luxe-primary" onclick="showPage(\'login\')">Go to Login</button></div>';
+        return;
+      }
+      root.innerHTML = '<div class="text-center py-10">Loading your profile…</div>';
+      const result = await luxeSupabase.from('profiles').select('id,display_name,username,bio,location,avatar_url,style_preferences,created_at').eq('id',luxeCurrentUser.id).maybeSingle();
+      if (result.error) { root.textContent = 'Could not load profile: ' + result.error.message; return; }
+      const p = result.data || {};
+      root.innerHTML = '<div class="flex flex-col sm:flex-row gap-5 items-center mb-8"><div class="w-24 h-24 rounded-full bg-gradient-to-br from-amber-100 to-rose-100 flex items-center justify-center text-4xl text-rose-400">♡</div><div class="text-center sm:text-left"><p class="text-xs tracking-widest uppercase text-amber-700">Luxe Lens Member</p><h3 class="text-3xl font-serif">' + luxeEscape(p.display_name || luxeCurrentUser.user_metadata?.display_name || 'Luxe Member') + '</h3><p class="text-sm text-stone-500">' + luxeEscape(luxeCurrentUser.email) + '</p></div></div>' +
+      '<form id="luxe-profile-form" onsubmit="saveLuxeProfile(event)" class="space-y-4">' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-display-name">Display name</label><input id="profile-display-name" maxlength="60" required value="' + luxeEscape(p.display_name || '') + '" class="w-full rounded-xl border p-3"></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-username">Username</label><input id="profile-username" maxlength="30" value="' + luxeEscape(p.username || '') + '" class="w-full rounded-xl border p-3" placeholder="Choose a username"></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-location">Location (optional)</label><input id="profile-location" maxlength="100" value="' + luxeEscape(p.location || '') + '" class="w-full rounded-xl border p-3"></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-bio">About me</label><textarea id="profile-bio" maxlength="500" rows="3" class="w-full rounded-xl border p-3">' + luxeEscape(p.bio || '') + '</textarea></div>' +
+      '<div><label class="block text-sm font-semibold mb-1" for="profile-style">Style preferences</label><input id="profile-style" maxlength="120" value="' + luxeEscape(p.style_preferences?.summary || '') + '" class="w-full rounded-xl border p-3" placeholder="Romantic, classic, minimalist…"></div>' +
+      '<p id="profile-save-message" role="status" class="text-sm"></p><div class="flex flex-wrap gap-3"><button id="profile-save-button" class="luxe-primary" type="submit">Save My Profile</button><button class="luxe-secondary" type="button" onclick="signOutLuxeMember()">Sign Out</button></div></form>';
+    }
+    async function saveLuxeProfile(event) {
+      event.preventDefault();
+      if (!luxeCurrentUser) { showPage('login'); return; }
+      const button = document.getElementById('profile-save-button');
+      const message = document.getElementById('profile-save-message');
+      button.disabled = true;
+      const updates = {id:luxeCurrentUser.id, display_name:document.getElementById('profile-display-name').value.trim(), username:document.getElementById('profile-username').value.trim() || null, location:document.getElementById('profile-location').value.trim() || null, bio:document.getElementById('profile-bio').value.trim() || null, style_preferences:{summary:document.getElementById('profile-style').value.trim()}};
+      const result = await luxeSupabase.from('profiles').upsert(updates, {onConflict:'id'});
+      button.disabled = false;
+      message.textContent = result.error ? result.error.message : 'Your profile has been saved.';
+      message.className = 'text-sm ' + (result.error ? 'text-rose-700' : 'text-emerald-700');
+      if (!result.error) await loadMemberProfile();
+    }
+    async function signOutLuxeMember() {
+      const result = await luxeSupabase.auth.signOut();
+      if (result.error) { alert(result.error.message); return; }
+      luxeCurrentUser = null;
+      luxeSupabase.auth.getSession().then(function(result) { luxeCurrentUser = result.data.session?.user || null; const btn = document.querySelector('[data-page="login"]'); if (btn) btn.textContent = luxeCurrentUser ? '♡ Account' : '♡ Login'; const luxeStartPage = new URLSearchParams(window.location.search).get('open');
+showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
+    }
+    luxeSupabase.auth.onAuthStateChange(function(_event, session) {
+      luxeCurrentUser = session?.user || null;
+      const loginButton = document.querySelector('[data-page="login"]');
+      if (loginButton) loginButton.textContent = luxeCurrentUser ? '♡ Account' : '♡ Login';
+      if (currentPage === 'profile') loadMemberProfile();
+    });
+
+    // Page Templates
+    const pages = {
+      home: `
+        <main class="luxe-shell">
+          <section class="luxe-intro text-center">
+            <p class="luxe-eyebrow">KATELYN'S LUXE LIFE PRESENTS</p>
+            <h2 class="luxe-wordmark">Luxe Companions</h2>
+            <p class="luxe-subtitle">A little world for the companions you create, nurture, and grow. ♡</p>
+          </section>
+          <section class="luxe-welcome">
+            <div class="luxe-welcome-copy">
+              <p class="luxe-eyebrow">YOUR COMPANION WORLD</p>
+              <h3>Every little life has its own story.</h3>
+              <p>Welcome your companions, care for their needs, discover their biology, and create new generations through adult-only breeding.</p>
+              <div class="luxe-actions">
+                <button onclick="showPage('collection')" class="luxe-primary">My Companions →</button>
+                <button onclick="showPage('breeding')" class="luxe-secondary">Open Breeding Studio</button>
+              </div>
+            </div>
+            <div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>GROW<br>TOGETHER</small></div>
+          </section>
+          <section class="luxe-collection-heading">
+            <div><p class="luxe-eyebrow">YOUR LITTLE WORLD</p><h3>Explore Your Companion Space</h3></div>
+            <span>One collection · Every generation ♡</span>
+          </section>
+          <section class="luxe-feature-grid">
+            <button onclick="showPage('collection')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>My Companions</strong><small>Meet and manage your saved companions</small></span><b>→</b></button>
+            <button onclick="showPage('nursery')" class="luxe-feature luxe-lilac"><span class="luxe-feature-icon">🥚</span><span><strong>Egg Nursery</strong><small>Keep track of eggs and hatchlings</small></span><b>→</b></button>
+            <button onclick="showPage('breeding')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">✧</span><span><strong>Breeding Studio</strong><small>Pair two eligible adult companions</small></span><b>→</b></button>
+            <a href="luxe-lens-studio.html" class="luxe-feature luxe-lilac" style="text-decoration:none"><span class="luxe-feature-icon">❀</span><span><strong>Care & Couture</strong><small>Feed, play, and choose accessories</small></span><b>↗</b></a>
+            <button onclick="showPage('companion')" class="luxe-feature luxe-rose"><span class="luxe-feature-icon">♡</span><span><strong>Companion Chat</strong><small>Talk and listen to your companion</small></span><b>→</b></button>
+            <a href="luxe-biology-engine/egg-visual.html" class="luxe-feature luxe-lilac" style="text-decoration:none"><span class="luxe-feature-icon">✧</span><span><strong>Egg Creator</strong><small>Explore biological egg development</small></span><b>↗</b></a>
+          </section>
+          <p class="text-center text-sm mt-6" style="color:#9b8d82">Your existing companion collection and nursery are shared with the original Luxe Lens companion features on this browser.</p>
+        </main>
+      `,
+      login: `
+        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PERSONAL LUXE LIFE</p><h2 class="luxe-wordmark">Welcome to Luxe Lens</h2><p class="luxe-subtitle">Sign in or create your own private member account.</p></section><section class="max-w-xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="flex flex-wrap justify-center gap-2 mb-7"><button id="auth-signin-tab" type="button" class="luxe-primary" onclick="setAuthMode('signin')">Sign In</button><button id="auth-signup-tab" type="button" class="luxe-secondary" onclick="setAuthMode('signup')">Create Account</button></div><form id="luxe-auth-form" class="space-y-4" onsubmit="submitLuxeAuth(event)"><div id="auth-name-wrap" class="hidden"><label for="auth-display-name" class="block text-sm font-semibold mb-1">Your display name</label><input id="auth-display-name" maxlength="60" autocomplete="name" class="w-full rounded-xl border p-3" placeholder="How should we call you?"></div><div><label for="auth-email" class="block text-sm font-semibold mb-1">Email address</label><input id="auth-email" type="email" required autocomplete="email" class="w-full rounded-xl border p-3" placeholder="you@example.com"></div><div><label for="auth-password" class="block text-sm font-semibold mb-1">Password</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" class="w-full rounded-xl border p-3" placeholder="At least 8 characters"></div><button id="auth-submit" type="submit" class="luxe-primary w-full">Sign In</button><p id="auth-message" role="status" aria-live="polite" class="text-sm text-center"></p></form><button type="button" onclick="sendLuxePasswordReset()" class="block mx-auto mt-4 text-sm underline text-stone-500">Forgot your password?</button><p class="text-xs text-stone-400 text-center mt-6">Your account is protected by Supabase authentication.</p></section></main>
+      `,
+
+      profile: `
+        <main class="luxe-shell"><section class="luxe-intro text-center"><p class="luxe-eyebrow">YOUR PRIVATE MEMBER SPACE</p><h2 class="luxe-wordmark">My Profile</h2><p class="luxe-subtitle">Your details, preferences and Luxe Lens identity.</p></section><section id="member-profile-root" class="max-w-3xl mx-auto bg-white rounded-3xl p-7 md:p-10 shadow-xl border border-rose-100"><div class="text-center py-10 text-stone-500">Loading your private profile…</div></section></main>
+      `,
+
+      virtualtryon: `
+        <div class="bg-white rounded-3xl mirror-frame p-10">
+          <h2 class="text-4xl font-serif text-center mb-8">Virtual Try-On</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 aspect-[4/5] bg-gradient-to-br from-stone-900 to-black rounded-3xl flex items-center justify-center mirror-frame relative overflow-hidden">
+              <div class="text-center text-white">
+                <div class="w-40 h-40 mx-auto bg-white/10 backdrop-blur-xl rounded-3xl flex items-center justify-center mb-6 border border-white/30">
+                  <i class="fa-solid fa-camera text-6xl text-white/60"></i>
+                </div>
+                <p class="text-2xl font-medium">Live AR Mirror</p>
+                <p class="text-white/60 text-sm mt-1">Camera active • 4K • Real-time lighting</p>
+              </div>
+              <div class="absolute top-6 right-6 bg-black/70 text-white text-xs px-4 py-2 rounded-2xl flex items-center gap-2">
+                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                LIVE
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 cursor-pointer hover:bg-rose-100 transition">
+                <h4 class="font-semibold text-rose-700">Makeup Studio</h4>
+                <p class="text-xs text-stone-500 mt-1">Lipstick, Eyeshadow, Blush</p>
+              </div>
+              <div class="bg-purple-50 border border-purple-200 rounded-2xl p-6 cursor-pointer hover:bg-purple-100 transition">
+                <h4 class="font-semibold text-purple-700">Wardrobe</h4>
+                <p class="text-xs text-stone-500 mt-1">Outfits, Dresses, tops, sets</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 cursor-pointer hover:bg-amber-100 transition">
+                <h4 class="font-semibold text-amber-700">Jewelry &amp; Accessories</h4>
+                <p class="text-xs text-stone-500 mt-1">Jewelry, Hair, Bags, glasses</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 border-2 border-gray-300 rounded-xl p-4 bg-gray-50">
+            <p class="text-sm font-bold mb-3">PRODUCT CAROUSEL</p>
+            <div class="flex gap-3 overflow-x-auto">
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+              <div class="min-w-24 h-24 bg-gray-300 rounded-lg border-2 border-gray-400"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 mt-6">
+            <button class="flex-1 bg-gradient-to-r from-rose-500 to-pink-500 text-white rounded-full py-4 font-bold">SAVE LOOK</button>
+            <button class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">SHARE</button>
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `,
+
+      moodtracker: `
+        <div class="bg-white rounded-3xl mirror-frame p-10 max-w-2xl mx-auto">
+          <h2 class="text-4xl font-serif text-center mb-8">How are you feeling today?</h2>
+          
+          <div class="flex justify-center gap-6 mb-10" id="mood-buttons">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="grid grid-cols-2 gap-6 mb-10">
+            <div>
+              <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Energy</p>
+              <input type="range" min="1" max="10" value="8" class="w-full accent-rose-400">
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Stress</p>
+              <input type="range" min="1" max="10" value="3" class="w-full accent-amber-400">
+            </div>
+          </div>
+
+          <div class="mb-8">
+            <p class="text-xs uppercase tracking-widest text-stone-400 mb-3">Mood History • Last 30 days</p>
+            <div class="grid grid-cols-7 gap-2 text-center text-xs" id="calendar"></div>
+          </div>
+
+          <textarea id="reflection" class="w-full h-32 border border-stone-200 rounded-2xl p-6 resize-none focus:outline-none focus:border-purple-300" placeholder="Today's reflection..."></textarea>
+           
+
+        
+          <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 mb-6">
+            <h4 class="font-bold mb-2">TODAY'S REFLECTION</h4>
+            <div class="h-24 bg-white border-2 border-gray-300 rounded p-2">
+              <p class="text-xs text-gray-400">Write your thoughts here...</p>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <button class="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full py-4 font-bold">SAVE ENTRY</button>
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `,
+
+      luxerecs: `
+        <div class="bg-white rounded-3xl p-8 shadow-xl border-4 border-amber-200">
+         <h2 class="text-4xl font-serif text-center mb-8">Luxe Picks • Just for You</h2>
+         
+          <div class="space-y-4 mb-6">
+            <div class="border-2 border-rose-300 rounded-xl p-4 bg-rose-50">
+              <h3 class="font-bold mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                TODAY'S OUTFIT SUGGESTION
+              </h3>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">      
+                <img src="https://m.media-amazon.com/images/I/71C3ZoUTQJL._AC_SY879_.jpg" alt="Pink Mini Fridge">
+      <h3>PRETTYGARDEN Summer Cocktail Dresses for Women</h3>
+      <div class="price">$$41.99 </div>
+      <a href="https://amzn.to/4lzMvFv" class="btn" target="_blank">Add to Cart ♡</a>
+</div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">
+                <img src="https://m.media-amazon.com/images/I/61naM+hK+8L._AC_SY879_.jpg" alt="Pink Mini Fridge">
+      <h3>Women's 2026 Summer Hawaiian Dresses Ruffle Sundress </h3>
+      <div class="price">$$35.99 </div>
+      <a href="https://amzn.to/4cSDkxU" class="btn" target="_blank">Add to Cart ♡</a>               
+      </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-rose-400">
+                <img src="https://m.media-amazon.com/images/I/71fk0pl0RHL._AC_SY879_.jpg" alt="Pink Mini Fridge">
+      <h3>LYANER Women's Ruched V Neck Sleeveless Ruffle A Line Tie Knot Front Sexy Mini Dress</h3>
+      <div class="price">$$43.99 </div>
+      <a href="https://amzn.to/4uBjOMz" class="btn" target="_blank">Add to Cart ♡</a>                </div>
+              </div>
+            </div>
+
+            <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50">
+              <h3 class="font-bold mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                SKINCARE ROUTINE
+              </h3>
+              <div class="grid grid-cols-4 gap-2">
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
+                <img src="https://m.media-amazon.com/images/I/71A5GIBHiYL._SX679_.jpg" alt="Tallow Balm">
+      <h3>Hearth & Homestead Tallow Balm</h3>
+      <div class="price">$29.99</div>
+      <a href="https://a.co/d/g46jP2l?tag=katesluxelife-20" class="btn" target="_blank">Add to Cart ♡</a>
+                </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
+                <img src="https://m.media-amazon.com/images/I/71VPKcb3GmL._SL1500_.jpg" alt="Aspen Kay Naturals Turmeric Soap for Face & Body">
+      <h3>Aspen Kay Naturals Turmeric Soap for Face & Body</h3>
+      <div class="price">$9.99</div>
+      <a href="https://amzn.to/4rkxgSg" class="btn" target="_blank">Add to Cart ♡</a>
+      </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400">
+                 <img src="https://m.media-amazon.com/images/I/31SDmhQVOlL._SY300_SX300_QL70_FMwebp_.jpg" alt="Andalou Naturals, Willow Bark Pure">
+      <h3>Andalou Naturals Toner Ounces, Willow Bark Pure Pore, 6 Fl Oz</h3>
+      <div class="price">$11.79</div>
+      <a href="https://amzn.to/4s0mXDV" class="btn" target="_blank">Add to Cart ♡</a>
+      </div>
+                <div class="aspect-square bg-gray-300 rounded border-2 border-purple-400"></div>
+<img src="https://m.media-amazon.com/images/I/51JvQWI+5zL._SY300_SX300_QL70_FMwebp_.jpg" alt="Lavanila Vanilla Eucalyptus Aluminum Free Deodorant">
+      <h3>Lavanila Vanilla Eucalyptus Aluminum Free Deodorant</h3>
+      <div class="price">$23.97</div> <!-- Update if price shows up -->
+      <a href="https://amzn.to/4s3JWOG" class="btn" target="_blank">Add to Cart ♡</a>       
+      </div>
+            </div>
+
+            <div class="border-2 border-amber-300 rounded-xl p-4 bg-amber-50">
+              <h3 class="font-bold mb-3 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                TRENDING LUXE PICKS
+              </h3>
+              <div class="space-y-2">
+                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
+                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
+                  <div class="flex-1">
+                    <p class="font-semibold text-sm">Designer Bag Collection</p>
+                    <p class="text-xs text-gray-500">$$$</p>
+                  </div>
+                </div>
+                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
+                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
+                  <div class="flex-1">
+                    <p class="font-semibold text-sm">Luxury Fragrance Set</p>
+                    <p class="text-xs text-gray-500">$$$</p>
+                  </div>
+                </div>
+                <div class="flex gap-3 p-2 bg-white border-2 border-gray-300 rounded">
+                  <div class="w-12 h-12 bg-gray-300 rounded"></div>
+                  <div class="flex-1">
+                    <p class="font-semibold text-sm">Silk Pillowcase Set</p>
+                    <p class="text-xs text-gray-500">$$$</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `,
+      calendar: `
+        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
+          <div class="text-center mb-8">
+            <p class="text-xs tracking-widest text-amber-600 font-semibold">
+              YOUR LIFE, BEAUTIFULLY ORGANIZED
+            </p>
+            <h2 class="text-4xl font-serif gradient-text mt-2">
+              Luxe Life Calendar
+            </h2>
+            <p class="text-stone-500 mt-2">
+              Classes, appointments, plans and special moments.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <p id="calendar-access" class="text-sm text-stone-500">
+              Viewing calendar • Admin access is required to manage events.
+            </p>
+
+            <div class="flex gap-2">
+              <button onclick="showCalendarLogin()"
+                class="px-4 py-2 rounded-full border border-rose-200 text-rose-700">
+                Admin Login
+              </button>
+
+              <button id="calendar-add" onclick="openCalendarEvent()"
+                class="hidden px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white">
+                + Add Event
+              </button>
+            </div>
+          </div>
+
+          <div id="luxe-calendar"
+            class="bg-white rounded-2xl p-3 border border-stone-100">
+          </div>
+
+          <p class="text-xs text-stone-400 mt-4">
+            Calendar events are saved in this browser on this device.
+          </p>
+
+          <div id="calendar-login-panel"
+            class="hidden mt-5 rounded-2xl bg-rose-50 border border-rose-100 p-5">
+
+            <h3 class="font-semibold mb-2">Calendar Admin Access</h3>
+            <p class="text-sm text-stone-500 mb-3">
+              Enter the calendar admin code to manage events.
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              <input id="calendar-code" type="password"
+                placeholder="Admin code"
+                class="flex-1 min-w-0 rounded-xl border border-rose-200 p-3">
+
+              <button onclick="unlockLuxeCalendar()"
+                class="rounded-xl bg-rose-500 text-white px-5 py-3">
+                Unlock
+              </button>
+
+              <button onclick="hideCalendarLogin()"
+                class="rounded-xl border border-stone-200 px-4 py-3">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div id="calendar-event-panel"
+            class="hidden mt-5 rounded-2xl bg-amber-50 border border-amber-100 p-5">
+
+            <h3 id="calendar-event-heading" class="font-semibold mb-3">
+              Add an event
+            </h3>
+
+            <form onsubmit="saveLuxeCalendarEvent(event)"
+              class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+              <input id="luxe-event-title" required
+                placeholder="Event title"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-date" type="date" required
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-time" type="time"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <input id="luxe-event-location"
+                placeholder="Location"
+                class="rounded-xl border border-amber-200 p-3">
+
+              <textarea id="luxe-event-desc"
+                placeholder="Notes or details"
+                class="md:col-span-2 rounded-xl border border-amber-200 p-3"></textarea>
+
+              <div class="md:col-span-2 flex flex-wrap gap-2">
+                <button type="submit"
+                  class="rounded-full bg-gradient-to-r from-amber-500 to-rose-400 text-white px-6 py-3">
+                  Save Event
+                </button>
+
+                <button type="button" id="calendar-delete"
+                  onclick="deleteLuxeCalendarEvent()"
+                  class="hidden rounded-full bg-rose-100 text-rose-700 px-6 py-3">
+                  Delete Event
+                </button>
+
+                <button type="button" onclick="closeCalendarEvent()"
+                  class="rounded-full border border-stone-300 px-6 py-3">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <button onclick="showPage('home')"
+            class="mt-7 w-full border border-stone-200 rounded-full py-3">
+            Back to Home
+          </button>
+        </div>
+      `,
+
+      planner: `
+        <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-amber-100">
+
+          <div class="text-center mb-8">
+            <p class="text-xs tracking-widest text-amber-600 font-semibold">
+              YOUR PERSONAL COMMAND CENTER
+            </p>
+            <h2 class="text-4xl font-serif gradient-text mt-2">
+              My Luxe Planner
+            </h2>
+            <p class="text-stone-500 mt-2">
+              A little structure, a lot more breathing room.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            <section id="planner-card-homework"
+              class="rounded-2xl bg-rose-50 border border-rose-100 p-5">
+
+              <h3 class="text-xl font-serif text-rose-800 mb-2">
+                📚 Homework Priorities
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Assignments, projects and deadlines.
+              </p>
+
+              <ul id="planner-homework" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-homework-input"
+                  class="min-w-0 flex-1 rounded-xl border border-rose-200 p-3"
+                  placeholder="Add homework...">
+
+                <button onclick="addPlannerTask('homework')"
+                  class="rounded-xl bg-rose-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+            <section id="planner-card-shopping"
+              class="rounded-2xl bg-amber-50 border border-amber-100 p-5">
+
+              <h3 class="text-xl font-serif text-amber-800 mb-2">
+                🛍 Shopping List
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Keep your essentials in one place.
+              </p>
+
+              <ul id="planner-shopping" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-shopping-input"
+                  class="min-w-0 flex-1 rounded-xl border border-amber-200 p-3"
+                  placeholder="Add an item...">
+
+                <button onclick="addPlannerTask('shopping')"
+                  class="rounded-xl bg-amber-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+            <section id="planner-card-glowup"
+              class="rounded-2xl bg-purple-50 border border-purple-100 p-5">
+
+              <h3 class="text-xl font-serif text-purple-800 mb-2">
+                ✨ Glow-Up Goals
+              </h3>
+              <p class="text-sm text-stone-500 mb-4">
+                Small steps toward your best self.
+              </p>
+
+              <ul id="planner-glowup" class="space-y-2 mb-4"></ul>
+
+              <div class="flex gap-2">
+                <input id="planner-glowup-input"
+                  class="min-w-0 flex-1 rounded-xl border border-purple-200 p-3"
+                  placeholder="Add a goal...">
+
+                <button onclick="addPlannerTask('glowup')"
+                  class="rounded-xl bg-purple-500 text-white px-4">
+                  Add
+                </button>
+              </div>
+            </section>
+
+          </div>
+
+          <p class="mt-6 rounded-2xl bg-stone-50 border border-stone-100 p-4 text-sm text-stone-500">
+            Your lists save automatically in this browser on this device.
+          </p>
+
+          <button onclick="showPage('home')"
+            class="mt-6 w-full border border-stone-200 rounded-full py-3">
+            Back to Home
+          </button>
+        </div>
+      `,
+      
+      wellness: `
+        <div class="bg-white rounded-3xl mirror-frame p-10">
+          <h2 class="text-4xl font-serif text-center mb-8">Wellness Coach</h2>
+          
+          <div class="border-4 border-green-400 rounded-2xl p-6 bg-green-50 mb-6">
+            <h3 class="font-bold text-xl mb-4 text-center">POSTURE ANALYSIS</h3>
+            <div class="aspect-video bg-gradient-to-br from-green-100 to-blue-100 rounded-xl flex items-center justify-center border-2 border-green-300">
+              <div class="text-center">
+            <p class="text-5xl mb-2">🧍‍♀️</p>
+              <p class="font-medium">Excellent posture detected</p>
+              <p class="text-emerald-300 text-sm">+12% improvement this week</p>                
+              </div>
+            </div>
+            
+            <div class="mt-4 p-3 bg-white rounded-lg border-2 border-green-300">
+              <p class="text-sm font-bold text-green-700">✓ Good posture detected</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 text-center mb-10">
+            <div class="bg-emerald-50 rounded-2xl py-6">8/8 glasses</div>
+            <div class="bg-purple-50 rounded-2xl py-6">7h 42m sleep</div>
+            <div class="bg-rose-50 rounded-2xl py-6">22 min self-care</div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="border-2 border-blue-300 rounded-xl p-4 bg-blue-50 text-center">
+              <div class="text-2xl font-bold text-blue-600 mb-1">8/8</div>
+              <p class="text-xs text-gray-600">Glasses of Water</p>
+            </div>
+            <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 text-center">
+              <div class="text-2xl font-bold text-purple-600 mb-1">7.5h</div>
+              <p class="text-xs text-gray-600">Sleep Last Night</p>
+            </div>
+            <div class="border-2 border-rose-300 rounded-xl p-4 bg-rose-50 text-center">
+              <div class="text-2xl font-bold text-rose-600 mb-1">15min</div>
+              <p class="text-xs text-gray-600">Self-Care Time</p>
+            </div>
+          </div>
+
+          <div class="border-2 border-gray-300 rounded-xl p-6 bg-gray-50 mb-6">
+            <h3 class="font-bold mb-4">TODAY'S WELLNESS GOALS</h3>
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 bg-green-500 border-green-600"></div>
+                <p class="flex-1 line-through text-gray-400">Morning skincare routine</p>
+              </div>
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 bg-green-500 border-green-600"></div>
+                <p class="flex-1 line-through text-gray-400">10-minute meditation</p>
+              </div>
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 border-gray-400"></div>
+                <p class="flex-1 font-semibold">Stretch break</p>
+              </div>
+              <div class="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-gray-300">
+                <div class="w-6 h-6 rounded border-2 border-gray-400"></div>
+                <p class="flex-1 font-semibold">Evening self-care</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-2 border-purple-300 rounded-xl p-4 bg-purple-50 mb-6">
+            <h4 class="font-bold mb-3">GUIDED ACTIVITIES</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button class="border-2 border-purple-400 rounded-lg py-3 font-semibold hover:bg-purple-100">🧘 Meditation</button>
+              <button class="border-2 border-purple-400 rounded-lg py-3 font-semibold hover:bg-purple-100">💆 Face Massage</button>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <button class="flex-1 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-full py-4 font-bold">START SESSION</button>
+            <button onclick="showPage('home')" class="flex-1 border-2 border-gray-400 rounded-full py-4 font-bold">BACK</button>
+          </div>
+        </div>
+      `,
+
+      discover: `
+        <main class="luxe-shell">
+          <section class="luxe-intro text-center">
+            <p class="luxe-eyebrow">A LITTLE COSMIC SELF-DISCOVERY</p>
+            <h2 class="luxe-wordmark">Find Your First Companion</h2>
+            <p class="luxe-subtitle">Discover which living world feels like home, then choose the little life you will welcome into your nursery.</p>
+          </section>
+          <section class="luxe-welcome" style="display:block">
+            <p class="luxe-eyebrow">THE PLANET AFFINITY QUIZ</p>
+            <h3>Choose the environments and qualities that call to you.</h3>
+            <p>Your answers reveal a starting planet. You can still discover every planet and species as you explore SE Alien City.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+              <label class="block text-sm">1. Which habitat would you explore first?
+                <select id="alien-q1" class="w-full mt-2 rounded-xl border p-3"><option value="carnivorous-plants">A lush garden of unusual plants</option><option value="sea-anemones">A colorful, swaying reef</option><option value="mushrooms">A glowing mushroom forest</option><option value="succulents">A sunlit desert oasis</option><option value="sponges">A crystal-clear underwater garden</option><option value="corals">A branching coral kingdom</option><option value="oysters">A pearly shell garden</option></select>
+              </label>
+              <label class="block text-sm">2. Which kind of beauty draws you in?
+                <select id="alien-q2" class="w-full mt-2 rounded-xl border p-3"><option value="mushrooms">Mysterious, delicate and luminous</option><option value="succulents">Sculptural, resilient and calm</option><option value="carnivorous-plants">Unexpected, clever and bold</option><option value="corals">Colorful, intricate and social</option><option value="sea-anemones">Flowing, soft and expressive</option><option value="oysters">Pearlescent, layered and elegant</option><option value="sponges">Organic, intricate and quietly useful</option></select>
+              </label>
+              <label class="block text-sm">3. How would you describe your ideal companion?
+                <select id="alien-q3" class="w-full mt-2 rounded-xl border p-3"><option value="sea-anemones">Expressive and welcoming</option><option value="succulents">Steady and self-sufficient</option><option value="mushrooms">Curious and quietly magical</option><option value="carnivorous-plants">Clever and adventurous</option><option value="sponges">Gentle and helpful</option><option value="corals">Creative and community-minded</option><option value="oysters">Thoughtful and protective</option></select>
+              </label>
+              <label class="block text-sm">4. Pick the natural element you love most.
+                <select id="alien-q4" class="w-full mt-2 rounded-xl border p-3"><option value="corals">Warm, colorful reef life</option><option value="carnivorous-plants">Rain, leaves and sunlight</option><option value="mushrooms">Mist, soil and forest shade</option><option value="succulents">Sun-warmed stone and dry air</option><option value="sea-anemones">Tidal motion and ocean currents</option><option value="sponges">Clear water and hidden passages</option><option value="oysters">Pearl, shell and shoreline</option></select>
+              </label>
+            </div>
+            <button onclick="revealAlienPlanet()" class="luxe-primary mt-6">Reveal My Planet ♡</button>
+            <p id="alien-quiz-message" class="text-sm mt-3" aria-live="polite"></p>
+          </section>
+          <section id="alien-planet-result" class="luxe-welcome mt-6" style="display:none">
+            <p class="luxe-eyebrow">YOUR COSMIC MATCH</p><h3 id="alien-planet-name">Your planet</h3><p id="alien-planet-description"></p>
+            <p class="text-sm mt-4">Choose a real organism from your matched planet, then welcome your companion. Each choice becomes a first-generation egg in the Alien Nursery.</p>
+            <label class="block text-sm mt-4" for="alien-organism-choice">Choose its biological inspiration</label><select id="alien-organism-choice" class="w-full mt-2 rounded-xl border p-3"></select>
+            <div id="alien-companion-choices" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-5"></div>
+          </section>
+        </main>
+      `,
+      collection: `
+        <main class="luxe-shell">
+          <section class="luxe-intro text-center">
+            <p class="luxe-eyebrow">YOUR PERSONAL COMPANION COLLECTION</p>
+            <h2 class="luxe-wordmark">My Companions</h2>
+            <p class="luxe-subtitle">A little home for every life you've welcomed into Luxe Lens. ♡</p>
+          </section>
+          <section class="luxe-welcome mb-6">
+            <div class="luxe-welcome-copy"><p class="luxe-eyebrow">YOUR GROWING LITTLE WORLD</p><h3>Every companion belongs.</h3>
+              <p>Keep your companions together, choose the one you'd like to feature in Luxe Lens, and visit each one as they grow.</p>
+              <div class="luxe-actions"><button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Create Another Companion →</button><button onclick="showPage('companion')" class="luxe-secondary">Meet My Primary Companion</button></div>
+              <div class="luxe-actions"><button onclick="showPage('breeding')" class="luxe-primary">♡ Breeding Studio</button><button onclick="showPage('nursery')" class="luxe-secondary">🥚 Egg Nursery</button></div>
+            </div><div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>MY<br>COMPANIONS</small></div>
+          </section>
+          <section class="bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div><p class="luxe-eyebrow">YOUR COLLECTION</p><h3 class="text-2xl font-serif text-stone-700">All My Companions</h3></div><span id="companion-collection-count" class="text-sm text-stone-500">Loading collection…</span></div>
+            <div id="companion-collection-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"><p class="text-sm text-stone-500">Gathering your companions…</p></div>
+            <p id="companion-collection-message" class="text-sm text-center mt-5 text-stone-500" role="status"></p>
+          </section>
+          <p class="text-xs text-center text-stone-500 mt-4">For now, this collection is saved in this browser. Member-account syncing will be connected so your companions can follow you between devices.</p>
+        </main>
+      `,
+      companion: `
+        <main class="luxe-shell">
+          <section class="luxe-intro text-center">
+            <p class="luxe-eyebrow">YOUR LIVING BIOLOGY COMPANION</p>
+            <h2 class="luxe-wordmark">Luxe Lens Companion</h2>
+            <p class="luxe-subtitle">Your same companion, now with a place to talk, listen and be heard.</p>
+          </section>
+          <section class="luxe-welcome" style="margin-bottom:18px">
+            <div class="luxe-welcome-copy">
+              <p class="luxe-eyebrow">ONE COMPANION · ONE IDENTITY</p>
+              <h3>Chat and voice belong right here in Luxe Lens.</h3>
+              <p>This is the same living character you style in Companion Couture. Give them their own name, talk with them, and choose a voice that fits their personality.</p>
+              <div class="luxe-actions">
+                <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Open Companion Couture →</button>
+                <button onclick="showPage('home')" class="luxe-secondary">Back to Luxe Lens Home</button>
+              </div>
+            </div>
+            <div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>YOUR<br>COMPANION</small></div>
+          </section>
+          <iframe class="companion-embed" title="Luxe Lens companion chat and voice" src="luxe-lens-companion-chat.html" loading="lazy" allow="microphone"></iframe>
+          <p class="text-center text-sm mt-4" style="color:#9b8d82">Voice input depends on browser support and microphone permission. The panel uses the companion identity saved in this browser.</p>
+        </main>
+      `,
+    };
+
+    pages.breeding = "<main class=\"luxe-shell\"><section class=\"luxe-intro text-center\"><p class=\"luxe-eyebrow\">TWO ADULTS · ONE NEW GENERATION</p><h2 class=\"luxe-wordmark\">Breeding Studio</h2><p class=\"luxe-subtitle\">Choose two fully grown companions to create a one-of-a-kind offspring egg. ♡</p></section><section class=\"bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8\"><div class=\"grid grid-cols-1 md:grid-cols-2 gap-5\"><label class=\"block text-sm text-stone-600\">Parent A<select id=\"breed-parent-a\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label><label class=\"block text-sm text-stone-600\">Parent B<select id=\"breed-parent-b\" class=\"w-full mt-2 rounded-xl border border-rose-100 p-3 bg-white\"></select></label></div><p class=\"text-xs text-stone-500 mt-3\">Only companions whose growth stage is <strong>adult</strong> can be selected. Two different adults are required.</p><div id=\"breeding-parent-preview\" class=\"grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5\"></div><div class=\"flex flex-wrap gap-3 mt-6\"><button id=\"create-offspring-egg\" class=\"luxe-primary\" type=\"button\">♡ Create Offspring Egg</button><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('collection')\">Back to My Companions</button></div><p id=\"breeding-message\" class=\"text-sm mt-4\" role=\"status\" aria-live=\"polite\"></p></section></main>";
+    pages.nursery = "<main class=\"luxe-shell\"><section class=\"luxe-intro text-center\"><p class=\"luxe-eyebrow\">YOUR NEXT GENERATION</p><h2 class=\"luxe-wordmark\">Egg Nursery</h2><p class=\"luxe-subtitle\">Your newly created offspring eggs are kept safe here until you hatch them. ♡</p></section><section class=\"bg-white rounded-3xl border border-rose-100 shadow-xl p-5 md:p-8\"><div class=\"flex items-center justify-between gap-3 mb-5\"><h3 class=\"text-2xl font-serif text-stone-700\">My Offspring Eggs</h3><span id=\"nursery-count\" class=\"text-sm text-stone-500\"></span></div><div id=\"nursery-grid\" class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4\"></div><p id=\"nursery-message\" class=\"text-sm text-center mt-5\" role=\"status\" aria-live=\"polite\"></p><div class=\"flex flex-wrap gap-3 mt-5\"><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('breeding')\">Open Breeding Studio</button><button class=\"luxe-secondary\" type=\"button\" onclick=\"showPage('collection')\">My Companions</button></div></section></main>";
+
+let currentPage = 'home';
+let currentPlannerSection = null;
+let luxeCalendar = null;
+let isCalendarAdmin = false;
+let editingCalendarEventId = null;
+
+const CALENDAR_STORAGE_KEY = 'campusQueensEvents';
+const PLANNER_STORAGE_KEY = 'luxePlannerLists';
+const CALENDAR_ADMIN_CODE = 'queens2025';
+
+// ------------------------------------
+// MAIN PAGE NAVIGATION
+// ------------------------------------
+
+
+const LUXE_STARTER_EGG_KEY = 'luxeLensPendingStarterEggV1';
+const LUXE_PLANETS = {
+ 'carnivorous-plants':{name:'Virelia',type:'Carnivorous Plants',description:'A botanical world of ingenious traps, pitcher chambers and glistening capture leaves.',organisms:[
+  {id:'venus-flytrap',name:'Venus flytrap',scientific:'Dionaea muscipula'},
+  {id:'pitcher-plant',name:'Pitcher plant',scientific:'Nepenthes'},
+  {id:'sundew',name:'Sundew',scientific:'Drosera'},
+  {id:'cobra-lily',name:'Cobra lily',scientific:'Darlingtonia californica'}
+ ]},
+ 'sea-anemones':{name:'Anemora',type:'Sea Anemones',description:'A flowing reef world filled with soft columns and graceful stinging crowns.',organisms:[
+  {id:'beadlet-anemone',name:'Beadlet anemone'},
+  {id:'bubble-tip-anemone',name:'Bubble-tip anemone'},
+  {id:'plumose-anemone',name:'Plumose anemone'},
+  {id:'giant-green-anemone',name:'Giant green anemone'},
+  {id:'corkscrew-anemone',name:'Corkscrew anemone'}
+ ]},
+ 'mushrooms':{name:'Mycelia',type:'Mushrooms',description:'A luminous fungal world of caps, stems, veils and hidden spore gardens.',organisms:[
+  {id:'veiled-lady',name:'Veiled Lady',scientific:'Phallus indusiatus'},
+  {id:'bleeding-tooth-fungus',name:'Bleeding Tooth Fungus',scientific:'Hydnellum peckii'},
+  {id:'blue-pinkgill',name:'Blue Pinkgill',scientific:'Entoloma hochstetteri'},
+  {id:'lions-mane',name:'Lion’s Mane',scientific:'Hericium erinaceus'},
+  {id:'birds-nest-fungus',name:'Bird’s Nest Fungus',scientific:'Nidulariaceae'}
+ ]},
+ 'succulents':{name:'Solivara',type:'Succulents',description:'A sunlit world of sculptural rosettes, water-storing leaves and resilient plantlets.',organisms:[
+  {id:'senecio',name:'Senecio (String of Pearls, Bananas & Dolphins)',scientific:'Senecio rowleyanus'},
+  {id:'faucaria',name:'Faucaria (Tiger Jaws)'},
+  {id:'showy-stonecrop',name:'Showy Stonecrop',scientific:'Hylotelephium'},
+  {id:'adromischus',name:'Adromischus (Plover Eggs)'},
+  {id:'conophytum',name:'Conophytum (Dwarf Living Stones)'}
+ ]},
+ 'sponges':{name:'Porifera',type:'Sponges',description:'A living underwater maze of porous bodies and flowing channels.',organisms:[
+  {id:'harp-sponge',name:'Harp Sponge',scientific:'Chondrocladia lyra'},
+  {id:'azure-vase-sponge',name:'Azure Vase Sponge',scientific:'Niphates digitalis'},
+  {id:'stinging-sponge',name:'Stinging Sponge',scientific:'Tedania ignis'},
+  {id:'golf-ball-sponge',name:'Golf Ball Sponge',scientific:'Tethya aurantium'}
+ ]},
+ 'corals':{name:'Corallia',type:'Corals',description:'A vibrant colony world of branching forms and tiny polyp gardens.',organisms:[
+  {id:'grooved-brain-coral',name:'Grooved Brain Coral',scientific:'Diploria labyrinthiformis'},
+  {id:'table-coral',name:'Table Coral',scientific:'Acropora hyacinthus'},
+  {id:'pulsing-xenia',name:'Pulsing Xenia'},
+  {id:'sea-pen',name:'Sea Pen',scientific:'Pennatulacea'},
+  {id:'sun-coral',name:'Sun Coral',scientific:'Tubastraea'}
+ ]},
+ 'oysters':{name:'Ostrelle',type:'Oysters',description:'A pearly shore world of layered shells and soft mantle tissue.',organisms:[
+  {id:'olympia-oyster',name:'Olympia Oyster',scientific:'Ostrea lurida'},
+  {id:'blue-mud-oyster',name:'Blue Mud Oyster',scientific:'Ostrea angasi'},
+  {id:'suminoe-oyster',name:'Suminoe Oyster',scientific:'Crassostrea ariakensis'}
+ ]}
+};
+function revealAlienPlanet(){
+ const ids=['alien-q1','alien-q2','alien-q3','alien-q4'],scores={};
+ ids.forEach(id=>{const v=document.getElementById(id)?.value;if(v)scores[v]=(scores[v]||0)+1;});
+ const winner=Object.keys(scores).sort((a,b)=>scores[b]-scores[a]||a.localeCompare(b))[0],planet=LUXE_PLANETS[winner];
+ if(!planet)return;
+ document.getElementById('alien-planet-name').textContent=planet.name+' · '+planet.type;
+ document.getElementById('alien-planet-description').textContent=planet.description;
+ const organismSelect=document.getElementById('alien-organism-choice');
+ organismSelect.innerHTML=planet.organisms.map((organism,index)=>'<option value="'+organism.id+'">'+luxeEscape(organism.name)+(organism.scientific?' · '+luxeEscape(organism.scientific):'')+'</option>').join('');
+ const names=['Auri','Lumi','Mira'];
+ document.getElementById('alien-companion-choices').innerHTML=names.map(name=>'<button type="button" class="rounded-2xl border border-rose-200 bg-white p-5 text-center hover:shadow-lg" onclick="chooseLuxeStarter(\''+winner+'\',\''+name+'\')"><span class="block text-3xl mb-2">✧</span><strong class="block">'+name+'</strong><span class="block text-xs text-stone-500 mt-2">Meet your '+planet.type+' companion</span><span class="block text-xs text-rose-500 mt-3">Choose this companion →</span></button>').join('');
+ document.getElementById('alien-planet-result').style.display='block';
+ document.getElementById('alien-planet-result').scrollIntoView({behavior:'smooth',block:'start'});
+ document.getElementById('alien-quiz-message').textContent='Your affinity points to '+planet.name+'. You can discover all the other worlds later.';
+}
+function chooseLuxeStarter(speciesId,companionName){
+ if(!LUXE_PLANETS[speciesId])return;
+ const p=LUXE_PLANETS[speciesId],organism=p.organisms.find(item=>item.id===document.getElementById('alien-organism-choice')?.value)||p.organisms[0],payload={planetId:p.name.toLowerCase(),planetName:p.name,speciesId,organismId:organism.id,organismName:organism.name,scientificName:organism.scientific||'',companionName,origin:'luxe-lens-quiz',createdAt:new Date().toISOString()};
+ try{localStorage.setItem(LUXE_STARTER_EGG_KEY,JSON.stringify(payload));}
+ catch(error){alert('Your browser could not save the companion choice. Please allow site storage and try again.');return;}
+ window.location.href='luxe-biology-engine/egg-visual.html?from=luxe-lens-quiz';
+}
+
+const LUXE_COMPANIONS_COLLECTION_KEY = 'luxe-life-companions-collection-v1';
+const LUXE_PRIMARY_COMPANION_ID_KEY = 'luxe-life-primary-companion-id-v1';
+function readLuxeCompanionCollection() {
+  try { const value = JSON.parse(localStorage.getItem(LUXE_COMPANIONS_COLLECTION_KEY) || '[]'); return Array.isArray(value) ? value.filter(item => item && item.creature && item.creature.creatureVersion === 1) : []; } catch { return []; }
+}
+function saveLuxeCompanionCollection(items) { localStorage.setItem(LUXE_COMPANIONS_COLLECTION_KEY, JSON.stringify(items)); }
+function renderCompanionCollection() {
+  const grid = document.getElementById('companion-collection-grid'), count = document.getElementById('companion-collection-count'), message = document.getElementById('companion-collection-message');
+  if (!grid || !count) return;
+  let items = readLuxeCompanionCollection();
+  try { const current = JSON.parse(localStorage.getItem('luxe-life-companion-v1') || 'null'); if (current && current.creatureVersion === 1 && !items.some(item => item.id === current.id)) { items.push({id:current.id,creature:current,addedAt:current.createdAt || new Date().toISOString()}); saveLuxeCompanionCollection(items); } } catch (error) { console.warn('Could not migrate the featured companion into the collection.', error); }
+  const primaryId = localStorage.getItem(LUXE_PRIMARY_COMPANION_ID_KEY) || (items[0] && items[0].id) || '';
+  if (!localStorage.getItem(LUXE_PRIMARY_COMPANION_ID_KEY) && primaryId) localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY, primaryId);
+  count.textContent = items.length + (items.length === 1 ? ' companion' : ' companions');
+  if (!items.length) { grid.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 text-center rounded-2xl border border-dashed border-rose-200 bg-rose-50/50 p-8"><div class="text-4xl mb-3">✧</div><h4 class="font-serif text-xl text-stone-700 mb-2">Your collection is waiting</h4><p class="text-sm text-stone-500 mb-5">Create your first companion and they will have a home here.</p><button onclick="window.location.href=\'luxe-lens-studio.html\'" class="luxe-primary">Create My First Companion</button></div>'; if (message) message.textContent = ''; return; }
+  grid.innerHTML = items.map(item => {
+    const c=item.creature, colors=c.appearance?.palette?.colors || ['#ead8df','#d7c6e8','#fff1e8'], stage=c.growth?.stage || 'egg', bio=c.biologicalIdentity || {}, species=[bio.primary,...(bio.secondary || [])].filter(Boolean).join(' + ') || 'Unclassified biology', isPrimary=item.id===primaryId;
+    const swatches=colors.slice(0,3).map(color=>'<span class="inline-block w-4 h-4 rounded-full border border-white shadow-sm" style="background:'+luxeEscape(color)+'"></span>').join('');
+    return '<article class="rounded-2xl border '+(isPrimary?'border-amber-300 bg-amber-50/40':'border-rose-100 bg-white')+' p-4 shadow-sm"><div class="flex items-center justify-between gap-2 mb-3"><span class="text-xs uppercase tracking-wider text-stone-500">'+luxeEscape(stage)+'</span>'+(isPrimary?'<span class="text-xs rounded-full bg-amber-100 text-amber-800 px-3 py-1">♡ Primary</span>':'<span class="text-xs text-stone-400">Luxe companion</span>')+'</div><div class="rounded-2xl p-5 mb-4 flex items-center justify-center" style="background:linear-gradient(135deg,'+luxeEscape(colors[0]||'#ead8df')+'55,'+luxeEscape(colors[2]||'#fff1e8')+'99)"><div class="w-20 h-20 rounded-[42%] flex items-center justify-center text-4xl shadow-inner border border-white/70" style="background:radial-gradient(circle at 35% 30%,'+luxeEscape(colors[2]||'#fff1e8')+','+luxeEscape(colors[0]||'#ead8df')+')">✧</div></div><h4 class="font-serif text-xl text-stone-700">'+luxeEscape(c.name||'Your Little Luxe')+'</h4><p class="text-xs text-stone-500 mt-1">'+luxeEscape(species)+'</p><div class="flex items-center gap-2 mt-3">'+swatches+'</div><p class="text-xs text-stone-500 mt-3">Age: '+luxeEscape(c.growth?.ageDays??0)+' days · Care XP: '+luxeEscape(c.growth?.experience??0)+'</p><div class="flex flex-wrap gap-2 mt-4"><button class="luxe-primary flex-1" onclick="setPrimaryCompanion(\''+luxeEscape(item.id)+'\')">'+(isPrimary?'Featured Companion':'Make Primary')+'</button><button class="luxe-secondary" onclick="openCollectionCompanion(\''+luxeEscape(item.id)+'\')">Open</button></div></article>';
+  }).join('');
+  if (message) message.textContent = 'Your companions are kept together here. Choose a primary companion whenever you like.';
+}
+function setPrimaryCompanion(id) {
+  const item=readLuxeCompanionCollection().find(entry=>entry.id===id); if(!item)return;
+  try { localStorage.setItem('luxe-life-companion-v1',JSON.stringify(item.creature)); localStorage.setItem(LUXE_PRIMARY_COMPANION_ID_KEY,id); renderCompanionCollection(); const message=document.getElementById('companion-collection-message'); if(message) message.textContent=item.creature.name+' is now your primary Luxe Lens companion.'; } catch(error) { const message=document.getElementById('companion-collection-message'); if(message) message.textContent='We could not switch companions because browser storage was unavailable.'; }
+}
+function openCollectionCompanion(id) { setPrimaryCompanion(id); showPage('companion'); }
+
+const LUXE_BREEDING_EGGS_KEY = 'luxe-life-companion-eggs-v1';
+function luxeReadBreedingEggs(){try{const v=JSON.parse(localStorage.getItem(LUXE_BREEDING_EGGS_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){console.warn('Egg nursery read failed',e);return[];}}
+function luxeWriteBreedingEggs(v){localStorage.setItem(LUXE_BREEDING_EGGS_KEY,JSON.stringify(v));}
+function luxeGetAdultCompanions(){return readLuxeCompanionCollection().filter(x=>x&&x.creature&&x.creature.growth?.stage==='adult');}
+function luxeId(prefix){return prefix+'-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));}
+function luxeUnique(v){return [...new Set((v||[]).filter(Boolean))];}
+function luxeBlendHex(a,b){const parse=v=>{const h=/^#[0-9a-f]{6}$/i.test(v||'')?v:'#d8c9d8';return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));};const x=parse(a),y=parse(b);return'#'+x.map((v,i)=>Math.round((v+y[i])/2).toString(16).padStart(2,'0')).join('');}
+function luxeMakeOffspringEgg(pa,pb){
+ const a=pa.creature,b=pb.creature,id=luxeId('luxe-egg'),primary=Math.random()<.5?a:b,ai=a.biologicalIdentity||{},bi=b.biologicalIdentity||{},pi=primary.biologicalIdentity||{};
+ const secondary=luxeUnique([...(ai.secondary||[]),...(bi.secondary||[]),ai.primary,bi.primary]).filter(v=>v&&v!==pi.primary),aa=a.appearance||{},ba=b.appearance||{},ac=aa.palette?.colors||[],bc=ba.palette?.colors||[],traits={};
+ [a.traits||{},b.traits||{}].forEach(src=>Object.entries(src).forEach(([k,v])=>{if(Array.isArray(v))traits[k]=luxeUnique([...(traits[k]||[]),...v]);else if(v!==undefined&&traits[k]===undefined)traits[k]=v;}));
+ const parents=luxeUnique([a.id,b.id]),generation=Math.max(Number(a.generation||1),Number(b.generation||1))+1;
+ const child={creatureVersion:1,id:luxeId('luxe-companion'),eggId:id,seed:id,name:'Little Luxe '+generation,
+ biologicalIdentity:{primary:pi.primary||ai.primary||bi.primary||'unknown',secondary,planetId:pi.planetId||ai.planetId||bi.planetId||'',speciesId:pi.speciesId||ai.speciesId||bi.speciesId||'',speciesName:pi.speciesName||ai.speciesName||bi.speciesName||'Inherited biology',scientificName:pi.scientificName||ai.scientificName||bi.scientificName||'',parentIds:parents,identityVersion:2},
+ appearance:{palette:{name:'Blended inheritance',colors:[0,1,2].map(i=>luxeBlendHex(ac[i]||ac[0],bc[i]||bc[0]))},bodyShape:Math.random()<.5?(aa.bodyShape||'orb'):(ba.bodyShape||'orb'),speciesForm:Math.random()<.5?(aa.speciesForm||null):(ba.speciesForm||null),eyeVisibility:aa.eyeVisibility===false&&ba.eyeVisibility===false?false:true,eyeStyle:Math.random()<.5?(aa.eyeStyle||'oval'):(ba.eyeStyle||'oval'),eyeSpacing:Number((((Number(aa.eyeSpacing)||1)+(Number(ba.eyeSpacing)||1))/2).toFixed(2)),appendageTypes:luxeUnique([...(aa.appendageTypes||[]),...(ba.appendageTypes||[])]),appendageCount:Math.max(2,Math.round(((Number(aa.appendageCount)||2)+(Number(ba.appendageCount)||2))/2)),glow:!!(aa.glow||ba.glow),translucent:!!(aa.translucent||ba.translucent),freckles:!!(aa.freckles||ba.freckles),leafVeins:!!(aa.leafVeins||ba.leafVeins),surfacePattern:luxeUnique([aa.surfacePattern,ba.surfacePattern]).join(' + ')},
+ traits,growth:{ageDays:0,stage:'baby',experience:0,feedingCount:0,lastUpdatedAt:new Date().toISOString()},
+ personality:{energy:Math.random()<.5?(a.personality?.energy||'curious'):(b.personality?.energy||'curious'),social:Math.random()<.5?(a.personality?.social||'friendly'):(b.personality?.social||'friendly'),favoriteEnvironment:a.personality?.favoriteEnvironment||b.personality?.favoriteEnvironment||'luxe habitat'},
+ createdAt:new Date().toISOString(),generation,parents:parents};
+ child.individualId=child.id;return{id,name:'Offspring Egg',createdAt:new Date().toISOString(),parentIds:parents,parentNames:[a.name||'Parent A',b.name||'Parent B'],generation,child,hatchedAt:null};
+}
+function renderBreedingStudio(){
+ const aSel=document.getElementById('breed-parent-a'),bSel=document.getElementById('breed-parent-b');if(!aSel||!bSel)return;
+ const adults=luxeGetAdultCompanions(),opts=adults.map(x=>'<option value="'+luxeEscape(x.id)+'">'+luxeEscape(x.creature.name||'Unnamed adult')+'</option>').join(''),empty='<option value="">'+(adults.length?'Choose an adult companion':'No adult companions available yet')+'</option>';
+ aSel.innerHTML=empty+opts;bSel.innerHTML=empty+opts;if(adults.length>1)bSel.selectedIndex=2;
+ const msg=document.getElementById('breeding-message'),btn=document.getElementById('create-offspring-egg');
+ if(msg)msg.textContent=adults.length<2?'You need two adult companions before breeding. Babies and juveniles cannot be parents.':'Choose two different adults to begin.';
+ const preview=document.getElementById('breeding-parent-preview');if(preview)preview.innerHTML=adults.slice(0,2).map(x=>'<div class="rounded-2xl border border-rose-100 bg-rose-50/40 p-4"><strong>'+luxeEscape(x.creature.name||'Adult companion')+'</strong><p class="text-xs text-stone-500 mt-1">Adult · Eligible parent</p></div>').join('');
+ const validate=()=>{if(btn)btn.disabled=adults.length<2||!aSel.value||!bSel.value||aSel.value===bSel.value;};aSel.onchange=validate;bSel.onchange=validate;validate();
+ if(btn)btn.onclick=()=>{const current=luxeGetAdultCompanions(),p1=current.find(x=>x.id===aSel.value),p2=current.find(x=>x.id===bSel.value);if(!p1||!p2||p1.id===p2.id){if(msg)msg.textContent='Choose two different adult companions.';return;}if(p1.creature.growth?.stage!=='adult'||p2.creature.growth?.stage!=='adult'){if(msg)msg.textContent='Only adult companions can breed.';return;}const eggs=luxeReadBreedingEggs();eggs.push(luxeMakeOffspringEgg(p1,p2));try{luxeWriteBreedingEggs(eggs);if(msg)msg.textContent='A new offspring egg has been added to Egg Nursery! ♡';}catch(e){console.error(e);if(msg)msg.textContent='The egg could not be saved. Your existing companions were not changed.';}};
+}
+function renderEggNursery(){
+ const grid=document.getElementById('nursery-grid'),count=document.getElementById('nursery-count'),msg=document.getElementById('nursery-message');if(!grid)return;
+ const eggs=luxeReadBreedingEggs();if(count)count.textContent=eggs.length+' '+(eggs.length===1?'egg':'eggs');
+ if(!eggs.length){grid.innerHTML='<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 p-8 text-center"><div class="text-4xl mb-3">🥚</div><h4 class="font-serif text-xl text-stone-700">Your nursery is waiting</h4><p class="text-sm text-stone-500 mt-2">Breed two adult companions to create your first offspring egg.</p></div>';return;}
+ grid.innerHTML=eggs.map(e=>'<article class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm"><div class="text-5xl text-center py-4">🥚</div><h4 class="font-serif text-lg text-stone-700">'+luxeEscape(e.child?.name||'New companion egg')+'</h4><p class="text-xs text-stone-500 mt-2">'+luxeEscape((e.parentNames||[]).join(' × '))+'</p><p class="text-xs text-stone-500 mt-1">Generation '+luxeEscape(e.generation||2)+' · Traits inherited from both parents</p>'+(e.hatchedAt?'<p class="text-sm text-emerald-700 mt-3">Hatched · Now in My Companions</p>':'<button class="luxe-primary w-full mt-4" type="button" onclick="hatchLuxeOffspringEgg(\''+luxeEscape(e.id)+'\')">Hatch Egg</button>')+'</article>').join('');
+ if(msg)msg.textContent='Your eggs stay here until you choose to hatch them.';
+}
+function hatchLuxeOffspringEgg(id){
+ const eggs=luxeReadBreedingEggs(),i=eggs.findIndex(e=>e.id===id);if(i<0)return;const egg=eggs[i];if(egg.hatchedAt){const m=document.getElementById('nursery-message');if(m)m.textContent='This egg has already hatched.';return;}
+ const child={...egg.child,eggId:egg.id,growth:{...(egg.child.growth||{}),ageDays:0,stage:'baby',experience:0,feedingCount:0,lastUpdatedAt:new Date().toISOString()},createdAt:new Date().toISOString()},items=readLuxeCompanionCollection();
+ if(items.some(x=>x.id===child.id)){const m=document.getElementById('nursery-message');if(m)m.textContent='This companion is already in your collection.';return;}
+ items.push({id:child.id,creature:child,addedAt:child.createdAt,sourceEggId:egg.id,generation:egg.generation,parentIds:egg.parentIds});
+ try{saveLuxeCompanionCollection(items);eggs[i]={...egg,hatchedAt:new Date().toISOString(),hatchedCompanionId:child.id};luxeWriteBreedingEggs(eggs);const m=document.getElementById('nursery-message');if(m)m.textContent=child.name+' has hatched and joined My Companions! ♡';renderEggNursery();}catch(e){console.error(e);const m=document.getElementById('nursery-message');if(m)m.textContent='The hatch could not be saved. Please try again.';}
+}
+
+function showPage(pageName) {
+  if (!pages[pageName]) {
+    console.error('Page not found:', pageName);
+    return;
+  }
+
+  currentPage = pageName;
+
+  if (pageName !== 'planner') {
+    currentPlannerSection = null;
+  }
+
+  document.getElementById('content').innerHTML = pages[pageName];
+  if (pageName === 'profile') loadMemberProfile();
+  if (pageName === 'collection') renderCompanionCollection();
+  if (pageName === 'breeding') renderBreedingStudio();
+  if (pageName === 'nursery') renderEggNursery();
+  if (pageName === 'login') setAuthMode('signin');
+
+  updateNavButtons();
+
+  if (pageName === 'calendar') {
+    initializeLuxeCalendar();
+  }
+
+  if (pageName === 'planner') {
+    renderPlanner();
+
+    if (currentPlannerSection) {
+      setTimeout(() => {
+        document.getElementById(
+          'planner-card-' + currentPlannerSection
+        )?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+      }, 100);
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateNavButtons() {
+  document.querySelectorAll('.nav-btn').forEach(button => {
+    const page = button.dataset.page;
+    const section = button.dataset.section;
+
+    let isActive = false;
+
+    if (page === currentPage) {
+      if (section) {
+        isActive = currentPlannerSection === section;
+      } else {
+        isActive = !currentPlannerSection;
+      }
+    }
+
+    button.classList.toggle('active', isActive);
+  });
+}
+
+function showPlannerSection(section) {
+  currentPlannerSection = section;
+  showPage('planner');
+}
+
+// ------------------------------------
+// CALENDAR
+// ------------------------------------
+
+function getCalendarEvents() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(CALENDAR_STORAGE_KEY) || '[]'
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveCalendarEvents(events) {
+  localStorage.setItem(
+    CALENDAR_STORAGE_KEY,
+    JSON.stringify(events)
+  );
+}
+
+function initializeLuxeCalendar() {
+  const calendarElement = document.getElementById('luxe-calendar');
+
+  if (!calendarElement || !window.FullCalendar) {
+    if (calendarElement) {
+      calendarElement.innerHTML =
+        '<p class="text-rose-600 p-4">Calendar could not load. Please refresh the page.</p>';
+    }
+    return;
+  }
+
+  const events = getCalendarEvents();
+
+  luxeCalendar = new FullCalendar.Calendar(calendarElement, {
+    initialView: 'dayGridMonth',
+    height: 'auto',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,listMonth'
+    },
+    selectable: true,
+    editable: isCalendarAdmin,
+    events: events.map(item => ({
+      id: item.id,
+      title: item.title,
+      start: item.time
+        ? item.date + 'T' + item.time
+        : item.date,
+      extendedProps: {
+        location: item.location || '',
+        description: item.description || '',
+        time: item.time || ''
+      }
+    })),
+
+    dateClick: function(info) {
+      if (isCalendarAdmin) {
+        openCalendarEvent(info.dateStr);
+      }
+    },
+
+    eventClick: function(info) {
+      if (!isCalendarAdmin) {
+        alert('Please log in as calendar admin to edit events.');
+        return;
+      }
+
+      openCalendarEvent(null, info.event);
+    },
+
+    eventDrop: function(info) {
+      if (!isCalendarAdmin) {
+        info.revert();
+        return;
+      }
+
+      const events = getCalendarEvents();
+      const updated = events.map(item => {
+        if (item.id === info.event.id) {
+          const dateTime = info.event.startStr.split('T');
+
+          item.date = dateTime[0];
+          item.time = dateTime[1]
+            ? dateTime[1].slice(0, 5)
+            : '';
+        }
+
+        return item;
+      });
+
+      saveCalendarEvents(updated);
+    }
+  });
+
+  luxeCalendar.render();
+  updateCalendarAccess();
+}
+
+function updateCalendarAccess() {
+  const accessText = document.getElementById('calendar-access');
+  const addButton = document.getElementById('calendar-add');
+
+  if (accessText) {
+    accessText.textContent = isCalendarAdmin
+      ? 'Admin mode active • You can add, edit and delete events.'
+      : 'Viewing calendar • Admin access is required to manage events.';
+  }
+
+  if (addButton) {
+    addButton.classList.toggle('hidden', !isCalendarAdmin);
+  }
+
+  if (luxeCalendar) {
+    luxeCalendar.setOption('editable', isCalendarAdmin);
+  }
+}
+
+function showCalendarLogin() {
+  document.getElementById('calendar-login-panel')
+    ?.classList.remove('hidden');
+}
+
+function hideCalendarLogin() {
+  document.getElementById('calendar-login-panel')
+    ?.classList.add('hidden');
+}
+
+function unlockLuxeCalendar() {
+  const code = document.getElementById('calendar-code')?.value;
+
+  if (code === CALENDAR_ADMIN_CODE) {
+    isCalendarAdmin = true;
+    hideCalendarLogin();
+    updateCalendarAccess();
+    alert('Calendar admin access granted!');
+  } else {
+    alert('That admin code is incorrect. Please try again.');
+  }
+}
+
+function openCalendarEvent(date = null, event = null) {
+  if (!isCalendarAdmin) {
+    alert('Please log in as calendar admin first.');
+    return;
+  }
+
+  const panel = document.getElementById('calendar-event-panel');
+  const heading = document.getElementById('calendar-event-heading');
+  const deleteButton = document.getElementById('calendar-delete');
+
+  if (!panel) return;
+
+  editingCalendarEventId = event ? event.id : null;
+
+  heading.textContent = event ? 'Edit event' : 'Add an event';
+
+  document.getElementById('luxe-event-title').value =
+    event ? event.title : '';
+
+  document.getElementById('luxe-event-date').value =
+    event ? event.startStr.split('T')[0] :
+    date || new Date().toISOString().slice(0, 10);
+
+  document.getElementById('luxe-event-time').value =
+    event ? event.extendedProps.time || '' : '';
+
+  document.getElementById('luxe-event-location').value =
+    event ? event.extendedProps.location || '' : '';
+
+  document.getElementById('luxe-event-desc').value =
+    event ? event.extendedProps.description || '' : '';
+
+  deleteButton.classList.toggle('hidden', !event);
+  panel.classList.remove('hidden');
+
+  panel.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
+
+function closeCalendarEvent() {
+  document.getElementById('calendar-event-panel')
+    ?.classList.add('hidden');
+
+  editingCalendarEventId = null;
+}
+
+function saveLuxeCalendarEvent(event) {
+  event.preventDefault();
+
+  if (!isCalendarAdmin) {
+    alert('Admin access is required.');
+    return;
+  }
+
+  const events = getCalendarEvents();
+
+  const eventData = {
+    id: editingCalendarEventId || String(Date.now()),
+    title: document.getElementById('luxe-event-title').value.trim(),
+    date: document.getElementById('luxe-event-date').value,
+    time: document.getElementById('luxe-event-time').value,
+    location: document.getElementById('luxe-event-location').value.trim(),
+    description: document.getElementById('luxe-event-desc').value.trim()
+  };
+
+  if (!eventData.title || !eventData.date) {
+    alert('Please enter an event title and date.');
+    return;
+  }
+
+  const existingIndex = events.findIndex(
+    item => item.id === editingCalendarEventId
+  );
+
+  if (existingIndex >= 0) {
+    events[existingIndex] = eventData;
+  } else {
+    events.push(eventData);
+  }
+
+  saveCalendarEvents(events);
+  closeCalendarEvent();
+
+  if (luxeCalendar) {
+    luxeCalendar.destroy();
+  }
+
+  initializeLuxeCalendar();
+}
+
+function deleteLuxeCalendarEvent() {
+  if (!isCalendarAdmin || !editingCalendarEventId) return;
+
+  if (!confirm('Are you sure you want to delete this event?')) {
+    return;
+  }
+
+  const events = getCalendarEvents().filter(
+    item => item.id !== editingCalendarEventId
+  );
+
+  saveCalendarEvents(events);
+  closeCalendarEvent();
+
+  if (luxeCalendar) {
+    luxeCalendar.destroy();
+  }
+
+  initializeLuxeCalendar();
+}
+
+// ------------------------------------
+// MY LUXE PLANNER
+// ------------------------------------
+
+function getPlannerData() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(PLANNER_STORAGE_KEY) ||
+      '{"homework":[],"shopping":[],"glowup":[]}'
+    );
+  } catch {
+    return {
+      homework: [],
+      shopping: [],
+      glowup: []
+    };
+  }
+}
+
+function savePlannerData(data) {
+  localStorage.setItem(
+    PLANNER_STORAGE_KEY,
+    JSON.stringify(data)
+  );
+}
+
+function escapePlannerText(text) {
+  return String(text).replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
+function renderPlanner() {
+  const data = getPlannerData();
+
+  ['homework', 'shopping', 'glowup'].forEach(section => {
+    const list = document.getElementById('planner-' + section);
+
+    if (!list) return;
+
+    list.innerHTML = '';
+
+    data[section] = data[section] || [];
+
+    if (data[section].length === 0) {
+      list.innerHTML =
+        '<li class="text-sm text-stone-400 italic">Nothing here yet. Add your first item!</li>';
+      return;
+    }
+
+    data[section].forEach(item => {
+      const li = document.createElement('li');
+
+      li.className =
+        'flex items-center gap-2 bg-white rounded-xl p-3 border border-stone-100';
+
+      li.innerHTML = `
+        <input
+          type="checkbox"
+          ${item.done ? 'checked' : ''}
+          onchange="togglePlannerTask('${section}', '${item.id}')"
+          class="accent-rose-500 w-4 h-4">
+
+        <span class="flex-1 text-sm ${item.done ? 'line-through text-stone-400' : 'text-stone-700'}">
+          ${escapePlannerText(item.text)}
+        </span>
+
+        <button
+          onclick="deletePlannerTask('${section}', '${item.id}')"
+          class="text-stone-400 hover:text-rose-600 px-2"
+          aria-label="Delete task">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      `;
+
+      list.appendChild(li);
+    });
+  });
+
+  savePlannerData(data);
+}
+
+function addPlannerTask(section) {
+  const input = document.getElementById(
+    'planner-' + section + '-input'
+  );
+
+  if (!input) return;
+
+  const text = input.value.trim();
+
+  if (!text) {
+    alert('Please enter an item first.');
+    return;
+  }
+
+  const data = getPlannerData();
+
+  data[section] = data[section] || [];
+
+  data[section].push({
+    id: String(Date.now()) + Math.random().toString(16).slice(2),
+    text: text,
+    done: false
+  });
+
+  savePlannerData(data);
+  input.value = '';
+
+  renderPlanner();
+}
+
+function togglePlannerTask(section, id) {
+  const data = getPlannerData();
+
+  data[section] = data[section] || [];
+
+  data[section] = data[section].map(item => {
+    if (item.id === id) {
+      item.done = !item.done;
+    }
+
+    return item;
+  });
+
+  savePlannerData(data);
+  renderPlanner();
+}
+
+function deletePlannerTask(section, id) {
+  const data = getPlannerData();
+
+  data[section] = (data[section] || []).filter(
+    item => item.id !== id
+  );
+
+  savePlannerData(data);
+  renderPlanner();
+}
+
+// ------------------------------------
+// START THE WEBSITE
+// ------------------------------------
+
+const luxeRequestedPage = new URLSearchParams(window.location.search).get('open');
+showPage(luxeRequestedPage === 'discover' ? 'discover' : 'home');
+
+  </script>
+
+<script src="./luxe-biology-engine/companion-presence.js" defer></script>
+</body>
+</html>
