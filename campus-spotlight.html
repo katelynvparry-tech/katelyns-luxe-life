@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf7f5">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Campus Spotlight | Katelyn's Luxe Life</title>
 <style>
 :root{
@@ -234,7 +235,7 @@ footer a{color:#f0c6d0}
     <div class="eyebrow">Get in the spotlight</div>
     <h2>Submit an Athlete or Interview</h2>
     <p>Know an athlete with a story worth sharing? Add their details and a published interview video below.</p>
-    <div class="notice">This version saves submissions in this browser only. To make interviews appear for every visitor, we'll connect this page to your shared Supabase database in a later step.</div>
+    <div class="notice" id="memberAccess" aria-live="polite">Checking your Luxe Life account…</div><div class="notice" id="submissionNotice">New interviews are reviewed before they appear publicly. Sign in with your existing Katelyn's Luxe Life account to submit.</div><div id="mySubmissions" class="notice" hidden></div>
     <form id="postForm">
       <div class="formgrid">
         <div class="field"><label for="name">Athlete Name *</label><input id="name" required placeholder="Full name"></div>
@@ -269,121 +270,84 @@ footer a{color:#f0c6d0}
 </footer>
 
 <script>
-const KEY = "luxeCampusSpotlight";
-const $ = id => document.getElementById(id);
-
-function getPosts(){
-  try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
-  catch{return []}
+const SUPABASE_URL='https://aphoxrcceljstxvyueun.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A';
+const campusSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let campusUser=null,publishedPosts=[];
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function initials(n){return String(n||'').trim().split(/\s+/).map(x=>x[0]||'').slice(0,2).join('').toUpperCase();}
+function embedUrl(value){
+ try{const u=new URL(value),host=u.hostname.replace(/^www\./,'');let id='';
+ if(host==='youtu.be')id=u.pathname.slice(1).split('/')[0];
+ if(host==='youtube.com'||host==='m.youtube.com'){if(u.pathname==='/watch')id=u.searchParams.get('v');else if(/^\/(shorts|embed|live)\//.test(u.pathname))id=u.pathname.split('/')[2];}
+ if(id&&/^[\w-]{11}$/.test(id))return 'https://www.youtube-nocookie.com/embed/'+id;
+ if(host==='vimeo.com'||host==='player.vimeo.com'){const m=u.pathname.match(/(\d+)/);if(m)return 'https://player.vimeo.com/video/'+m[1];}
+ }catch(e){} return '';
 }
-function savePosts(posts){localStorage.setItem(KEY,JSON.stringify(posts))}
-function esc(v){
-  return String(v||"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
+function safeHttpUrl(v){if(!v)return '';try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(e){return '';}}
+function setStatus(m,bad){$('status').textContent=m;$('status').style.color=bad?'#a33b55':'#987080';}
+function updateMemberAccess(){
+ const box=$('memberAccess');
+ if(campusUser){
+  box.innerHTML='Signed in as <strong>'+esc(campusUser.email)+'</strong>. Your submissions are saved to the shared database and reviewed before publication. <button type="button" class="btn secondary" id="campusSignOut">SIGN OUT</button>';
+  $('campusSignOut').addEventListener('click',signOutCampus);$('postForm').hidden=false;
+ }else{
+  box.innerHTML='To submit an interview, sign in with your existing Luxe Life account first. <a class="btn" href="Luxe-Lens-Redesigned.html">OPEN LUXE LIFE LOGIN →</a>';
+  $('postForm').hidden=true;$('mySubmissions').hidden=true;
+ }
 }
-function initials(name){
-  return String(name||"").trim().split(/\s+/).map(x=>x[0]||"").slice(0,2).join("").toUpperCase();
-}
-function embedUrl(url){
-  try{
-    const u=new URL(url);
-    const host=u.hostname.replace(/^www\./,"");
-    let id="";
-    if(host==="youtu.be") id=u.pathname.slice(1).split("/")[0];
-    if(host==="youtube.com"||host==="m.youtube.com"){
-      if(u.pathname==="/watch") id=u.searchParams.get("v");
-      else if(/^\/(shorts|embed|live)\//.test(u.pathname)) id=u.pathname.split("/")[2];
-    }
-    if(id && /^[\w-]{11}$/.test(id)) return "https://www.youtube-nocookie.com/embed/"+id;
-    if(host==="vimeo.com"||host==="player.vimeo.com"){
-      const match=u.pathname.match(/(\d+)/);
-      if(match)return "https://player.vimeo.com/video/"+match[1];
-    }
-  }catch(e){}
-  return "";
+async function signOutCampus(){const r=await campusSupabase.auth.signOut();if(r.error){setStatus(r.error.message,true);return;}campusUser=null;updateMemberAccess();await loadCampusInterviews();}
+async function loadMySubmissions(){
+ if(!campusUser)return;
+ const r=await campusSupabase.from('campus_interviews').select('id,interview_title,status,created_at').eq('submitted_by',campusUser.id).neq('status','published').order('created_at',{ascending:false}).limit(10);
+ const box=$('mySubmissions');
+ if(r.error){box.hidden=false;box.textContent='Could not load submission status: '+r.error.message;return;}
+ if(!r.data?.length){box.hidden=true;return;}
+ box.hidden=false;box.innerHTML='<strong>Your submission status</strong><br>'+r.data.map(p=>esc(p.interview_title)+' — <strong>'+esc(p.status)+'</strong>').join('<br>');
 }
 function render(){
-  const posts=getPosts();
-  const query=$("search").value.toLowerCase().trim();
-  const sport=$("filter").value;
-  const list=posts.filter(p=>
-    (!sport||p.sport===sport) &&
-    [p.name,p.sport,p.college,p.title].join(" ").toLowerCase().includes(query)
-  );
-  $("videos").innerHTML="";
-  $("profiles").innerHTML="";
-  if(!list.length){
-    $("videos").innerHTML='<div class="empty">Your first Campus Spotlight interview is waiting to be featured. Add one below to get started!</div>';
-    $("profiles").innerHTML='<div class="empty">Athlete profiles will appear here as interviews are added.</div>';
-    return;
-  }
-  list.forEach(p=>{
-    const frame=embedUrl(p.video);
-    const card=document.createElement("article");
-    card.className="card";
-    card.innerHTML=`
-      <div class="video">
-      ${frame?`<iframe src="${esc(frame)}" title="${esc(p.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:'<p style="padding:40px;color:#40536d">Video unavailable</p>'}
-      </div>
-      <div class="info">
-        <div class="tag">${esc(p.sport)} • INTERVIEW</div>
-        <h3>${esc(p.title)}</h3>
-        <p>${esc(p.description)}</p>
-        <p><strong>${esc(p.name)}</strong>${p.college?' · '+esc(p.college):''}</p>
-        <button class="btn secondary" type="button" onclick="profile('${esc(p.id)}')">MEET THE ATHLETE</button>
-      </div>`;
-    $("videos").appendChild(card);
-
-    const profileCard=document.createElement("article");
-    profileCard.className="profile";
-    profileCard.innerHTML=`
-      <div class="avatar">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:esc(initials(p.name))}</div>
-      <h3>${esc(p.name)}</h3>
-      <p>${esc(p.sport)}${p.position?' · '+esc(p.position):''}</p>
-      <p>${esc(p.college)}</p>
-      <button type="button" onclick="profile('${esc(p.id)}')">VIEW PROFILE</button>`;
-    $("profiles").appendChild(profileCard);
-  });
+ const q=$('search').value.toLowerCase().trim(),sport=$('filter').value;
+ const list=publishedPosts.filter(p=>(!sport||p.sport===sport)&&[p.athlete_name,p.sport,p.college,p.interview_title].join(' ').toLowerCase().includes(q));
+ $('videos').innerHTML='';$('profiles').innerHTML='';
+ if(!list.length){$('videos').innerHTML='<div class="empty">No published interviews match your search yet. Check back as new athlete stories are featured!</div>';$('profiles').innerHTML='<div class="empty">Published athlete profiles will appear here.</div>';return;}
+ list.forEach(p=>{
+  const frame=embedUrl(p.video_url),card=document.createElement('article');card.className='card';
+  card.innerHTML='<div class="video">'+(frame?'<iframe src="'+esc(frame)+'" title="'+esc(p.interview_title)+'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>':'<p style="padding:40px;color:#40536d">Video unavailable</p>')+'</div><div class="info"><div class="tag">'+esc(p.sport)+' • INTERVIEW</div><h3>'+esc(p.interview_title)+'</h3><p>'+esc(p.interview_description||'')+'</p><p><strong>'+esc(p.athlete_name)+'</strong>'+(p.college?' · '+esc(p.college):'')+'</p><button class="btn secondary" type="button">MEET THE ATHLETE</button></div>';
+  card.querySelector('button').addEventListener('click',()=>showAthleteProfile(p.id));$('videos').appendChild(card);
+  const pc=document.createElement('article');pc.className='profile';const photo=safeHttpUrl(p.photo_url);
+  pc.innerHTML='<div class="avatar">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(p.athlete_name)+'" loading="lazy" referrerpolicy="no-referrer">':esc(initials(p.athlete_name)))+'</div><h3>'+esc(p.athlete_name)+'</h3><p>'+esc(p.sport)+(p.position_year?' · '+esc(p.position_year):'')+'</p><p>'+esc(p.college||'')+'</p><button type="button">VIEW PROFILE</button>';
+  pc.querySelector('button').addEventListener('click',()=>showAthleteProfile(p.id));$('profiles').appendChild(pc);
+ });
 }
-function profile(id){
-  const p=getPosts().find(x=>x.id===id);
-  if(!p)return;
-  alert("ATHLETE SPOTLIGHT\n\n"+p.name+
-    "\n"+p.sport+" | "+(p.position||"")+
-    "\n"+(p.college||"")+
-    "\n\nABOUT THE ATHLETE\n"+(p.bio||"More about this athlete coming soon.")+
-    "\n\nINTERVIEW\n"+p.title+"\n"+(p.description||""));
+function showAthleteProfile(id){
+ const p=publishedPosts.find(x=>x.id===id);if(!p)return;
+ alert('ATHLETE SPOTLIGHT\n\n'+p.athlete_name+'\n'+p.sport+' | '+(p.position_year||'')+'\n'+(p.college||'')+'\n\nABOUT THE ATHLETE\n'+(p.athlete_bio||'More about this athlete coming soon.')+'\n\nINTERVIEW\n'+p.interview_title+'\n'+(p.interview_description||''));
 }
-$("postForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const video=$("video").value.trim();
-  if(!embedUrl(video)){
-    $("status").textContent="Please enter a valid YouTube or Vimeo link.";
-    return;
-  }
-  const post={
-    id:Date.now().toString(),
-    name:$("name").value.trim(),
-    sport:$("sport").value,
-    college:$("college").value.trim(),
-    position:$("position").value.trim(),
-    title:$("title").value.trim(),
-    video,
-    photo:$("photo").value.trim(),
-    bio:$("bio").value.trim(),
-    description:$("description").value.trim()
-  };
-  const posts=getPosts();
-  posts.unshift(post);
-  savePosts(posts);
-  e.target.reset();
-  $("status").textContent="Interview added to this browser's preview!";
-  render();
-  $("interviews").scrollIntoView({behavior:"smooth"});
+async function loadCampusInterviews(){
+ $('videos').innerHTML='<div class="empty">Loading interviews…</div>';
+ const r=await campusSupabase.from('campus_interviews').select('id,athlete_name,sport,college,position_year,interview_title,video_url,photo_url,athlete_bio,interview_description,created_at').eq('status','published').order('created_at',{ascending:false}).limit(100);
+ if(r.error){$('videos').innerHTML='<div class="empty">We could not load Campus Spotlight interviews. Refresh the page. ('+esc(r.error.message)+')</div>';$('profiles').innerHTML='';return;}
+ publishedPosts=r.data||[];render();await loadMySubmissions();
+}
+$('postForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!campusUser){setStatus('Please sign in with your Luxe Life account first.',true);return;}
+ const video=$('video').value.trim(),photo=$('photo').value.trim();
+ if(!embedUrl(video)){setStatus('Please enter a valid YouTube or Vimeo link.',true);return;}
+ if(photo&&!safeHttpUrl(photo)){setStatus('Please enter a valid photo URL, or leave it blank.',true);return;}
+ const button=$('postForm').querySelector('button[type="submit"]');button.disabled=true;setStatus('Submitting your interview…');
+ const row={submitted_by:campusUser.id,athlete_name:$('name').value.trim(),sport:$('sport').value,college:$('college').value.trim()||null,position_year:$('position').value.trim()||null,interview_title:$('title').value.trim(),video_url:video,photo_url:photo||null,athlete_bio:$('bio').value.trim()||null,interview_description:$('description').value.trim()||null,status:'pending'};
+ const r=await campusSupabase.from('campus_interviews').insert(row);button.disabled=false;
+ if(r.error){setStatus('We could not save this interview: '+r.error.message,true);return;}
+ e.target.reset();setStatus('Your interview was submitted! It will appear publicly after it is approved.');await loadMySubmissions();
 });
-$("year").textContent=new Date().getFullYear();
-render();
+$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('year').textContent=new Date().getFullYear();
+async function initializeCampusSpotlight(){
+ const r=await campusSupabase.auth.getSession();if(r.error)console.error('Luxe Life session check:',r.error);
+ campusUser=r.data?.session?.user||null;updateMemberAccess();await loadCampusInterviews();
+}
+campusSupabase.auth.onAuthStateChange((_event,session)=>{campusUser=session?.user||null;updateMemberAccess();loadCampusInterviews();});
+initializeCampusSpotlight();
 </script>
 </body>
 </html>
