@@ -121,7 +121,18 @@
     .luxe-site-footer { max-width:1120px; margin:34px auto 12px; padding:18px 12px; display:flex; justify-content:space-between; gap:12px; border-top:1px solid #e9dfd5; color:#9b8d82; font-size:12px; }
     .luxe-site-footer a { color:#a4777b; text-decoration:underline; text-underline-offset:3px; }
     @media(max-width:640px) { body { padding:1rem !important; } .luxe-welcome { align-items:flex-start; } .luxe-welcome-mark { flex-basis:82px; width:82px; height:82px; } .luxe-welcome-mark span { font-size:32px; } .luxe-welcome-mark small { font-size:6px; } .luxe-feature-grid { grid-template-columns:1fr; } .luxe-collection-heading { align-items:flex-start; flex-direction:column; } .luxe-site-footer { flex-direction:column; text-align:center; } }
-  </style>
+  
+/* Professional app shell refinement */
+body{background:radial-gradient(ellipse at 10% 0%,rgba(231,207,190,.25),transparent 35%),linear-gradient(145deg,#fbf8f4,#f8f3ef 55%,#f6f3ee)!important;color:#51483f}
+body>div:first-of-type{max-width:1200px}
+#navigation{align-items:center;gap:8px!important}
+#navigation .nav-btn{min-height:40px;padding:10px 15px;border-radius:12px;font-size:12px;letter-spacing:.01em;background:#fffdfa;border:1px solid #e9dfd5;color:#766b62;box-shadow:0 2px 8px rgba(90,70,50,.035)}
+#navigation .nav-btn.active{background:linear-gradient(110deg,#b99a5b,#cb9298);color:#fff;border-color:transparent}
+#navigation .nav-divider{height:22px;opacity:.65}
+.luxe-site-footer{margin-top:38px}
+@media(max-width:640px){#navigation{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}#navigation .nav-btn{flex:0 0 auto}}
+
+</style>
 
 </head>
 <body class="min-h-screen bg-gradient-to-br from-amber-50 via-rose-50 to-stone-50 p-8">
