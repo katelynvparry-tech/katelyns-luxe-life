@@ -16,7 +16,9 @@ input[type=text],textarea{width:100%;padding:12px;border:1px solid #ead8dc;borde
 .record{padding:17px;border:1px solid #ead8dc;border-radius:17px;background:linear-gradient(135deg,#fffaf2,#fff4f7)}.status{min-height:20px;margin-top:10px;font:12px/1.5 Arial,sans-serif;color:#927f83}
 .entries{display:grid;gap:10px;margin-top:14px}.entry{padding:14px;border:1px solid #efdee2;border-radius:16px;background:#fff}.entry h3{margin:0 0 5px;font-size:17px;font-weight:400;color:#806579}.entry small{font:11px Arial,sans-serif;color:#a18d91}.entry p{font:13px/1.5 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.entry-actions{display:flex;gap:7px;margin-top:10px}.entry-actions button{border:1px solid #ead8dc;background:#fff8f8;color:#806579;border-radius:99px;padding:7px 11px;font:11px Arial,sans-serif}
 .media{width:100%;max-height:300px;margin-top:10px;border-radius:12px;background:#f5edf0}.empty{padding:24px;text-align:center;border:1px dashed #e6cfd5;border-radius:16px;color:#a18d91;font:13px/1.6 Arial,sans-serif}
-.voice-companion{max-width:720px;margin:0 auto 24px;padding:20px;background:#ffffffdf;border:1px solid #c49b583d;border-radius:24px;box-shadow:0 12px 35px #80576112;text-align:center}.voice-stage{max-width:360px;min-height:190px;margin:12px auto;display:grid;place-items:center;border-radius:20px;background:radial-gradient(ellipse at center,#fff,#fff7f8 60%,#f8edf0);overflow:hidden}.voice-stage svg{width:100%;height:auto}.voice-stage .luxe-companion-card{width:min(100%,320px);margin:auto}.voice-stage.is-listening{box-shadow:inset 0 0 0 2px #d99eae}.voice-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}.voice-mic{border:0;border-radius:999px;padding:14px 23px;background:linear-gradient(110deg,#806579,#a77d91);color:#fff;font:600 14px Arial}.voice-mic.active{background:linear-gradient(110deg,#b66f89,#d99eae)}.voice-state{min-height:20px;font:12px/1.5 Arial;color:#806579;margin-top:8px}.voice-small{font:11px/1.5 Arial;color:#9a8589}@media(max-width:760px){.voice-companion{padding:15px}}
+
+
+.journal-hero{max-width:720px;margin:0 auto 24px;padding:24px 20px;text-align:center;background:linear-gradient(125deg,#fffdf9,#fff4f5 58%,#f8f1e5);border:1px solid #e8d8c8;border-radius:26px;box-shadow:0 12px 35px #80576112}.journal-hero-mark{width:76px;height:76px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;font-size:38px;color:#fff;background:linear-gradient(135deg,#c9a34a,#d99eae);box-shadow:0 0 0 9px #f8eee8}.journal-hero h2{font-size:28px;font-weight:400;margin:8px 0;color:#876b57}.journal-hero .muted{max-width:520px;margin:0 auto}
 </style><style id="luxe-global-navigation">
 .luxe-global-nav{position:sticky;top:0;z-index:1000;padding:10px clamp(12px,3vw,28px);background:rgba(255,253,249,.96);backdrop-filter:blur(14px);border-bottom:1px solid #eadfd4;box-shadow:0 5px 20px rgba(91,70,53,.045)}
 .luxe-global-nav-inner{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
@@ -28,21 +30,14 @@ input[type=text],textarea{width:100%;padding:12px;border:1px solid #ead8dc;borde
 </head><body>
 <nav class="luxe-global-nav" aria-label="Katelyn's Luxe Life navigation"><div class="luxe-global-nav-inner">
 <a href="Luxe-Lens-Redesigned.html">⌂ Home</a>
-<a href="luxe-lens-companion-chat.html">✧ My Companion</a>
+<a href="Luxe-Lens-Redesigned.html">✧ Luxe Lens</a>
 <a href="luxe-virtual-try-on.html" aria-current="page">♡ My Journal</a>
 <a href="mood-tracker-refined.html">☼ Mood Tracker</a>
 <a href="luxe-wellness-coach.html">❀ Wellness Coach</a>
 <a href="my-planner.html">▦ My Luxe Planner</a>
 </div></nav><main class="page">
-<section class="voice-companion" aria-label="Talk with your companion">
-<div class="eyebrow">A LITTLE MOMENT WITH YOUR COMPANION</div><h2 id="voiceCompanionName">Your companion ♡</h2>
-<p class="muted">Talk naturally. Your companion will listen and answer aloud.</p>
-<div class="voice-stage" id="journalCompanionStage"><div id="journalCompanionVisual"><p class="muted">Loading your companion…</p></div></div>
-<div class="voice-controls"><button class="voice-mic" id="journalVoiceMic" type="button">🎙 Start talking</button><button class="btn secondary" id="journalVoiceStop" type="button">Stop</button></div>
-<div class="voice-state" id="journalVoiceState" role="status" aria-live="polite">Your companion is ready when you are.</div>
-<div class="voice-small">Microphone access is requested only when you start talking.</div></section>
-<header><div class="eyebrow">Luxe Lens · A quiet space for you</div><h1>My Journal ♡</h1><p class="sub">A private place to write, speak, record, and keep the moments that matter to you.</p></header>
-<div class="privacy"><strong>♡ Your journal is yours.</strong> This first version saves entries privately in this browser on this device. They are not sent to your AI companion or shared with anyone. Clearing browser data may erase locally saved entries.</div>
+<section class="journal-hero" aria-label="Luxe Lens journal welcome"><div class="journal-hero-mark" aria-hidden="true">✧</div><div class="eyebrow">LUXE LENS · YOUR PERSONAL SPACE</div><h2>A moment for you</h2><p class="muted">Reflect, capture your thoughts, and keep the little moments that make up your story.</p></section><header><div class="eyebrow">Luxe Lens · A quiet space for you</div><h1>My Journal ♡</h1><p class="sub">A private place to write, speak, record, and keep the moments that matter to you.</p></header>
+<div class="privacy"><strong>♡ Your journal is yours.</strong> This first version saves entries privately in this browser on this device. They are not sent to an AI service or shared with anyone. Clearing browser data may erase locally saved entries.</div>
 <div class="layout"><section class="panel"><h2>Create an entry</h2><p class="muted">Choose how you want to capture today. The microphone or camera is only requested when you press Start recording.</p>
 <div class="tabs"><button class="tab active" data-mode="written">✎ Written</button><button class="tab" data-mode="audio">♫ Audio diary</button><button class="tab" data-mode="video">▣ Video diary</button></div>
 <div id="writtenPanel"><div class="field"><label for="writtenTitle">Entry title</label><input id="writtenTitle" type="text" maxlength="100" placeholder="A little note to myself..."></div><div class="field"><label for="writtenBody">Your thoughts</label><textarea id="writtenBody" placeholder="What's on your mind today? This space is just for you."></textarea></div><button class="btn primary" id="saveWritten">Save journal entry</button></div>
@@ -51,28 +46,7 @@ input[type=text],textarea{width:100%;padding:12px;border:1px solid #ead8dc;borde
 <section class="panel"><h2>Your saved entries</h2><p class="muted">Entries saved in this browser profile appear here.</p><div class="field"><label for="filterEntries">Show</label><select id="filterEntries" style="padding:11px;border:1px solid #ead8dc;border-radius:12px;background:white;color:#705e60"><option value="all">All entries</option><option value="written">Written</option><option value="audio">Audio diaries</option><option value="video">Video diaries</option></select></div><div id="entries" class="entries"><div class="empty">Your journal is waiting for its first entry. ♡</div></div></section></div>
 <div class="actions" style="justify-content:center;margin-top:22px"><a class="btn secondary" href="./Luxe-Lens-Redesigned.html" style="text-decoration:none">← Back to Luxe Lens</a></div>
 </main>
-<script type="module">
-import {createClient} from "https://esm.sh/@supabase/supabase-js@2.95.0";
-import {deserializeCreature,renderCreature2D5D} from "./luxe-biology-engine/creature-generator.js";
-const supabase=createClient("https://aphoxrcceljstxvyueun.supabase.co","sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A");
-const $=id=>document.getElementById(id),KEY="luxe-life-companion-v1",SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let companion=null,recognition=null,active=false,busy=false,voice=null;
-function state(s,m=""){ $("journalVoiceState").textContent=s;$("journalCompanionStage").classList.toggle("is-listening",m==="listen");}
-function load(){try{companion=JSON.parse(localStorage.getItem(KEY)||"null");if(!companion||companion.creatureVersion!==1)throw 0;$("voiceCompanionName").textContent=(companion.name||"Your companion")+" ♡";$("journalCompanionVisual").innerHTML=renderCreature2D5D(deserializeCreature(companion));}catch{$("voiceCompanionName").textContent="Your companion ♡";$("journalCompanionVisual").innerHTML='<p class="muted">Choose your saved companion in Luxe Lens to see them here.</p>'; $("journalVoiceMic").disabled=true;state("No saved companion found in this browser.");}}
-function history(){try{return JSON.parse(localStorage.getItem("luxe-lens-chat-v1:"+companion.id)||"[]").slice(-40)}catch{return []}}
-function saveHistory(a){try{localStorage.setItem("luxe-lens-chat-v1:"+companion.id,JSON.stringify(a.slice(-40)))}catch{}}
-function listen(){if(active&&!busy&&recognition){try{recognition.start()}catch{}}}
-function speak(t){if(!("speechSynthesis"in window)){state("Your browser cannot play spoken replies.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.94;u.pitch=1.12;if(voice)u.voice=voice;u.onstart=()=>state((companion.name||"Your companion")+" is speaking…");u.onend=()=>{if(active){state("Listening for you…","listen");setTimeout(listen,350)}else state("Ready when you are.")};speechSynthesis.speak(u)}
-function fallback(t){if(/hello|hi|hey/i.test(t))return "Hello, lovely! It's me, "+(companion.name||"your companion")+". I'm so happy to hear your voice. What's on your mind?";if(/sad|upset|stressed|lonely|anxious/i.test(t))return "I'm here with you. We don't have to solve everything at once. Would you like to tell me what's happening?";return "I'm listening. Tell me a little more so I can understand you. ♡"}
-async function answer(t){if(!t.trim()||busy)return;busy=true;if(recognition)try{recognition.stop()}catch{}state("Your companion is thinking…","listen");let h=history();h.push({role:"user",content:t});saveHistory(h);let reply="";try{let session=(await supabase.auth.getSession()).data?.session;if(!session)session=(await supabase.auth.signInAnonymously()).data?.session;if(session){const r=await supabase.functions.invoke("luxe-companion-chat",{body:{message:t,history:h.slice(-13,-1),companion:{id:companion.id,name:companion.name,biology:companion.biologicalIdentity,stage:companion.growth?.stage,traits:companion.traits,personality:companion.personality}}});if(!r.error&&r.data?.reply)reply=String(r.data.reply).trim()}}catch(e){console.warn(e)}if(!reply)reply=fallback(t);h.push({role:"assistant",content:reply});saveHistory(h);busy=false;speak(reply)}
-function stop(){active=false;if(recognition)try{recognition.stop()}catch{}if("speechSynthesis"in window)speechSynthesis.cancel();$("journalVoiceMic").classList.remove("active");$("journalVoiceMic").textContent="🎙 Start talking";state("Conversation stopped.")}
-load();
-if("speechSynthesis"in window){const voices=()=>{let v=speechSynthesis.getVoices();let p={};try{p=JSON.parse(localStorage.getItem("luxe-lens-voice-prefs-v1")||"{}")}catch{}voice=v.find(x=>x.name===p.voice)||v.find(x=>/^en-us$/i.test(x.lang))||v[0]};voices();speechSynthesis.onvoiceschanged=voices}
-if(!SR){$("journalVoiceMic").disabled=true;state("Voice recognition isn't supported here. Please use Chrome for hands-free conversation.");}
-else{recognition=new SR();recognition.lang=navigator.language||"en-US";recognition.interimResults=false;recognition.continuous=false;recognition.onstart=()=>state("I'm listening…","listen");recognition.onresult=e=>answer(e.results[e.results.length-1][0].transcript);recognition.onerror=e=>{if(active){state(e.error==="not-allowed"?"Please allow microphone access.":"I couldn't hear that. Tap Start talking to try again.");stop()}};recognition.onend=()=>{if(active&&!busy&&!("speechSynthesis"in window&&speechSynthesis.speaking))setTimeout(listen,300)};
-$("journalVoiceMic").onclick=()=>{if(!companion)return;if(active){stop();return}active=true;$("journalVoiceMic").classList.add("active");$("journalVoiceMic").textContent="♡ Listening — tap to pause";state("Listening for you…","listen");listen()};$("journalVoiceStop").onclick=stop}
-window.addEventListener("storage",e=>{if(e.key===KEY)load()});
-</script>
+
 <script>
 const DB='luxe-private-journal-v1',TABLE='entries';let db,mode='written',recorder,stream,chunks=[],pendingBlob=null,pendingUrl=null,pendingType='';
 const $=id=>document.getElementById(id);
@@ -93,5 +67,5 @@ $('saveRecording').onclick=async()=>{if(!pendingBlob)return;await save({id:crypt
 $('filterEntries').onchange=render;window.addEventListener('beforeunload',()=>{stopTracks();if(pendingUrl)URL.revokeObjectURL(pendingUrl);});
 (async()=>{try{db=await openDB();await render();}catch(e){$('entries').textContent='Private journal storage could not be opened in this browser.';$('editorStatus').textContent=e.message;}})();
 </script>
-<script src="./luxe-biology-engine/companion-presence.js" defer></script>
+
 </body></html>
