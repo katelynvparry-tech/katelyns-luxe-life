@@ -56,7 +56,7 @@ footer strong{color:#e5cda7;letter-spacing:3px}
     <a href="campus-spotlight.html#interviews">INTERVIEWS</a>
     <a href="athletes.html">ATHLETES</a>
     <a href="our-story.html">OUR STORY</a>
-    <a href="interview.html">SUBMIT</a>
+    <a href="submit-interview.html">SUBMIT</a>
     <a href="sign-in.html">SIGN IN</a>
   </nav>
 </header>
@@ -158,7 +158,7 @@ function renderAthletes(){
         <p>${escapeHTML(a.college||'College not listed')}</p>
         <button type="button">VIEW PROFILE</button>
       </div>`;
-    card.querySelector('button').addEventListener('click',()=>showProfile(a));
+    card.querySelector('button').addEventListener('click',()=>location.href='interview.html?id='+encodeURIComponent(a.id));
     grid.appendChild(card);
   });
 }
