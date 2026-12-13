@@ -38,21 +38,34 @@ h2{font:23px Georgia,serif;color:var(--navy);margin:8px 0}
 footer{text-align:center;padding:35px 15px;background:var(--navy);color:white;font-size:12px}footer strong{color:#e5cda7;letter-spacing:3px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){header{position:static}.grid{grid-template-columns:1fr}.hero{padding:58px 7%}main{padding:35px 5%}nav{gap:12px}input,select{width:100%;max-width:none}}
+
+/* Shared Campus Spotlight navigation system */
+.site-nav-header{background:#fff;border-bottom:1px solid #e6e2da;position:sticky;top:0;z-index:50}
+.site-nav-inner{max-width:1240px;min-height:82px;margin:0 auto;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.site-brand{display:block;flex-shrink:0;text-decoration:none!important}
+.site-brand-name{font:700 24px/1 Georgia,'Times New Roman',serif;letter-spacing:.5px;color:#24364b}
+.site-brand-name span{color:#ad8b56}
+.site-brand-tag{margin-top:6px;font:8px Arial,sans-serif;letter-spacing:2.7px;color:#77766f}
+.site-nav-links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,2vw,24px);flex-wrap:wrap}
+.site-nav-links a{font:700 10px Arial,sans-serif;letter-spacing:1px;color:#475363;text-decoration:none;padding:9px 0;border-bottom:2px solid transparent}
+.site-nav-links a:hover,.site-nav-links a[aria-current=page]{color:#24364b;border-color:#ad8b56}
+.site-nav-links .site-nav-action{border:1px solid #ad8b56;padding:10px 14px;color:#24364b}
+@media(max-width:760px){.site-nav-inner{align-items:flex-start;flex-direction:column;padding:15px 20px;gap:13px}.site-nav-links{justify-content:flex-start;gap:8px 17px}.site-nav-links a{font-size:9px}}
 </style>
 </head>
 <body>
 <div class="top">KATELYN'S LUXE LIFE PRESENTS • COLLEGE ATHLETICS • CULTURE • STORIES</div>
-<header>
- <div><div class="logo">CAMPUS <span>SPOTLIGHT</span></div><div class="sublogo">BEYOND THE GAME</div></div>
- <nav>
-  <a href="campus-spotlight.html">HOME</a>
-  <a href="interviews.html">INTERVIEWS</a>
-  <a href="athletes.html">ATHLETES</a>
-  <a href="our-story.html">OUR STORY</a>
-  <a href="submit-interview.html">SUBMIT</a>
-  <a href="sign-in.html">SIGN IN</a>
- </nav>
-</header>
+<header class="site-nav-header"><div class="site-nav-inner">
+<a class="site-brand" href="campus-spotlight.html"><div class="site-brand-name">CAMPUS <span>SPOTLIGHT</span></div><div class="site-brand-tag">BEYOND THE GAME</div></a>
+<nav class="site-nav-links" aria-label="Main navigation">
+<a href="campus-spotlight.html">HOME</a>
+<a href="interviews.html" aria-current="page">INTERVIEWS</a>
+<a href="athletes.html">ATHLETES</a>
+<a href="our-story.html">OUR STORY</a>
+<a class="site-nav-action" href="submit-interview.html">SUBMIT A STORY</a>
+<a href="sign-in.html" id="accountButton">SIGN IN</a>
+
+</nav></div></header>
 <section class="hero">
  <div class="eyebrow">The voices behind the jerseys</div>
  <h1>Stories Worth <span style="color:var(--deep)">Sharing.</span></h1>
