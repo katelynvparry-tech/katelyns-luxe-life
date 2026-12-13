@@ -192,7 +192,7 @@ footer a{color:#f0c6d0}
     <a href="#interviews">INTERVIEWS</a>
     <a href="athletes.html">ATHLETES</a>
     <a href="our-story.html">OUR STORY</a>
-    <a href="interview.html">SUBMIT</a>
+    <a href="submit-interview.html">SUBMIT</a>
     <a href="admin-dashboard.html" id="adminNav" hidden>ADMIN DASHBOARD</a>
     <a href="sign-in.html" id="accountButton" class="back">SIGN IN</a>
     <a class="back" href="index.html">← LUXE LIFE</a>
@@ -434,10 +434,10 @@ function render(){
  list.forEach(p=>{
   const frame=embedUrl(p.video_url),card=document.createElement('article');card.className='card';
   card.innerHTML='<div class="video">'+(frame?'<iframe src="'+esc(frame)+'" title="'+esc(p.interview_title)+'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>':'<p style="padding:40px;color:#40536d">Video unavailable</p>')+'</div><div class="info"><div class="tag">'+esc(p.sport)+' • INTERVIEW</div><h3>'+esc(p.interview_title)+'</h3><p>'+esc(p.interview_description||'')+'</p><p><strong>'+esc(p.athlete_name)+'</strong>'+(p.college?' · '+esc(p.college):'')+'</p><button class="btn secondary" type="button">MEET THE ATHLETE</button></div>';
-  card.querySelector('button').addEventListener('click',()=>showAthleteProfile(p.id));$('videos').appendChild(card);
+  card.querySelector('button').addEventListener('click',()=>location.href='interview.html?id='+encodeURIComponent(p.id));$('videos').appendChild(card);
   const pc=document.createElement('article');pc.className='profile';const photo=safeHttpUrl(p.photo_url);
   pc.innerHTML='<div class="avatar">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(p.athlete_name)+'" loading="lazy" referrerpolicy="no-referrer">':esc(initials(p.athlete_name)))+'</div><h3>'+esc(p.athlete_name)+'</h3><p>'+esc(p.sport)+(p.position_year?' · '+esc(p.position_year):'')+'</p><p>'+esc(p.college||'')+'</p><button type="button">VIEW PROFILE</button>';
-  pc.querySelector('button').addEventListener('click',()=>showAthleteProfile(p.id));$('profiles').appendChild(pc);
+  pc.querySelector('button').addEventListener('click',()=>location.href='interview.html?id='+encodeURIComponent(p.id));$('profiles').appendChild(pc);
  });
 }
 function showAthleteProfile(id){
