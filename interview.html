@@ -4,34 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#faf7f5">
-<title>Submit an Interview | Campus Spotlight</title>
+<title>Featured Interview | Campus Spotlight</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#faf7f5;--white:#fff;--pink:#c99eaa;--deep:#987080;--gold:#b99a72;--navy:#3d4655;--ink:#45434a;--muted:#817980;--line:#e9e1e2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;line-height:1.65}
-a{text-decoration:none;color:inherit}header{background:white;border-bottom:1px solid var(--line);padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+:root{--bg:#faf7f5;--paper:#fff;--pink:#c99eaa;--deep:#987080;--gold:#b99a72;--navy:#3d4655;--ink:#45434a;--muted:#817980;--line:#e9e1e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;line-height:1.7}a{text-decoration:none;color:inherit}
+.top{text-align:center;background:var(--navy);color:#fff;padding:10px 14px;font-size:10px;letter-spacing:2px}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
 .logo{font:bold 24px Georgia,serif;color:var(--navy);letter-spacing:1px}.logo span{color:var(--deep)}.sublogo{font-size:9px;letter-spacing:3px;color:var(--gold)}
-nav{display:flex;gap:15px;flex-wrap:wrap}nav a{font-size:10px;font-weight:bold;letter-spacing:1px;color:var(--navy)}
-.hero{text-align:center;padding:65px 7%;background:linear-gradient(120deg,#f7edef,#fffaf6,#f1f3f6);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center}nav a{font-size:10px;font-weight:bold;letter-spacing:1px;color:var(--navy)}nav a:hover{color:var(--deep)}
+.hero{text-align:center;padding:54px 7%;background:linear-gradient(120deg,#f7edef,#fffaf6,#f1f3f6);border-bottom:1px solid var(--line)}
 .eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--deep);font-weight:bold}
-h1{font:clamp(38px,6vw,60px)/1.1 Georgia,serif;color:var(--navy);margin:12px 0}.hero p{max-width:650px;margin:auto;color:var(--muted)}
-main{max-width:850px;margin:42px auto;padding:0 18px 55px}
-.form-card{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(22px,5vw,38px);box-shadow:0 12px 35px #51434a0c}
-.form-card h2{font:30px Georgia,serif;color:var(--navy);margin:5px 0}
-.intro{font-size:13px;color:var(--muted);margin:5px 0 22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.field{margin:11px 0}.field.full{grid-column:1/-1}
-label{display:block;margin-bottom:6px;font-size:11px;font-weight:bold;letter-spacing:.4px;color:var(--navy)}
-input,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
-textarea{min-height:100px;resize:vertical}input:focus,textarea:focus{outline:2px solid #c99eaa55;border-color:var(--pink)}
-small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-button,.button{display:inline-block;margin-top:17px;padding:13px 22px;border:1px solid var(--gold);border-radius:25px;background:var(--navy);color:white;font-size:11px;font-weight:bold;letter-spacing:1px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}#message{min-height:25px;color:var(--deep);font-size:13px;font-weight:bold;overflow-wrap:anywhere}
-.notice{padding:17px;background:#f7f1f2;border-left:3px solid var(--gold);border-radius:8px;color:var(--muted);font-size:13px}
-footer{text-align:center;padding:30px;background:var(--navy);color:white;font-size:11px}footer a{color:#f0c6d0}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:17px 5%}.hero{padding:48px 6%}}
+h1{font:clamp(36px,6vw,58px)/1.12 Georgia,serif;color:var(--navy);margin:12px 0}.hero p{max-width:680px;margin:auto;color:var(--muted);font-size:14px}
+main{max-width:1050px;margin:42px auto;padding:0 20px 60px}
+.back-link{display:inline-block;margin-bottom:20px;color:var(--deep);font-size:12px;font-weight:bold}
+.story{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 35px #51434a0c}
+.media{background:#ece8e9;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden}
+.media iframe{width:100%;height:100%;border:0}.media img{width:100%;height:100%;object-fit:cover}.media-placeholder{padding:30px;text-align:center;color:var(--muted)}
+.content{padding:clamp(22px,5vw,42px)}.tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--deep);font-weight:bold}
+h2{font:clamp(27px,4vw,38px)/1.2 Georgia,serif;color:var(--navy);margin:10px 0}
+.meta{color:var(--muted);font-size:13px;margin:8px 0 24px}.section-title{font:24px Georgia,serif;color:var(--navy);margin:28px 0 8px}
+.description{color:#625e64;white-space:pre-line}.bio{padding:20px;background:#f8f3f3;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;white-space:pre-line;color:#625e64}
+.notice{padding:25px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.button{display:inline-block;margin-top:22px;padding:12px 20px;border:1px solid var(--gold);border-radius:25px;background:var(--navy);color:#fff;font-size:10px;font-weight:bold;letter-spacing:1px}
+footer{text-align:center;padding:32px 16px;background:var(--navy);color:white;font-size:11px}footer strong{letter-spacing:3px;color:#e5cda7}footer a{color:#f0c6d0}
+[hidden]{display:none!important}
+@media(max-width:620px){header{padding:16px 5%}nav{gap:11px}.hero{padding:42px 6%}main{padding:0 13px 45px;margin:28px auto}.media{aspect-ratio:4/3}}
 </style>
 </head>
 <body>
+<div class="top">KATELYN'S LUXE LIFE PRESENTS • COLLEGE ATHLETICS • CULTURE • STORIES</div>
 <header>
  <div><div class="logo">CAMPUS <span>SPOTLIGHT</span></div><div class="sublogo">BEYOND THE GAME</div></div>
  <nav>
@@ -39,79 +41,83 @@ footer{text-align:center;padding:30px;background:var(--navy);color:white;font-si
   <a href="campus-spotlight.html#interviews">INTERVIEWS</a>
   <a href="athletes.html">ATHLETES</a>
   <a href="our-story.html">OUR STORY</a>
-  <a href="sign-in.html">SIGN IN</a>
+  <a href="submit-interview.html">SUBMIT</a>
  </nav>
 </header>
 <section class="hero">
- <div class="eyebrow">Your story deserves a spotlight</div>
- <h1>Share an Athlete's Story.</h1>
- <p>Submit an interview for review by the Campus Spotlight team. Approved interviews can then be featured with the community.</p>
+ <div class="eyebrow">The story behind the athlete</div>
+ <h1>In the Spotlight.</h1>
+ <p>Get to know the people, dedication, and experiences that make every athlete's journey unique.</p>
 </section>
 <main>
- <div class="form-card">
-  <div class="eyebrow">Campus Spotlight submissions</div>
-  <h2>Interview Submission</h2>
-  <p class="intro">Please sign in with your email access code before submitting. Required fields are marked with an asterisk.</p>
-  <div id="loginNotice" class="notice" hidden>
-   You need to be signed in to submit an interview. <a href="sign-in.html"><strong>Sign in with your email code →</strong></a>
+ <a class="back-link" href="campus-spotlight.html#interviews">← BACK TO ALL INTERVIEWS</a>
+ <div id="loading" class="notice" role="status">Loading this interview…</div>
+ <div id="error" class="notice" hidden></div>
+ <article id="story" class="story" hidden>
+  <div id="media" class="media"></div>
+  <div class="content">
+   <div id="sportTag" class="tag"></div>
+   <h2 id="interviewTitle"></h2>
+   <div id="meta" class="meta"></div>
+   <section id="descriptionSection" hidden>
+    <h3 class="section-title">The Interview</h3>
+    <p id="description" class="description"></p>
+   </section>
+   <section id="bioSection" hidden>
+    <h3 class="section-title">About the Athlete</h3>
+    <div id="bio" class="bio"></div>
+   </section>
+   <a class="button" href="campus-spotlight.html#interviews">EXPLORE MORE INTERVIEWS</a>
   </div>
-  <form id="interviewForm" hidden>
-   <div class="grid">
-    <div class="field"><label for="athlete">Athlete Name *</label><input id="athlete" maxlength="120" required></div>
-    <div class="field"><label for="sport">Sport *</label><input id="sport" maxlength="80" required placeholder="e.g. Golf, Basketball"></div>
-    <div class="field"><label for="college">College or University</label><input id="college" maxlength="150"></div>
-    <div class="field"><label for="position">Position / Year</label><input id="position" maxlength="100" placeholder="e.g. Junior, Forward"></div>
-    <div class="field full"><label for="title">Interview Title *</label><input id="title" maxlength="180" required placeholder="Give this interview a title"></div>
-    <div class="field full"><label for="video">YouTube or Vimeo Video URL *</label><input id="video" type="url" required placeholder="https://www.youtube.com/watch?v=..."><small>Paste a public YouTube or Vimeo video link.</small></div>
-    <div class="field full"><label for="photo">Athlete Photo URL (optional)</label><input id="photo" type="url" placeholder="https://..."><small>Optional direct link to an athlete photo.</small></div>
-    <div class="field full"><label for="bio">Athlete Bio</label><textarea id="bio" maxlength="3000" placeholder="Tell us a little about the athlete..."></textarea></div>
-    <div class="field full"><label for="description">Interview Description</label><textarea id="description" maxlength="3000" placeholder="What will viewers learn from this interview?"></textarea></div>
-   </div>
-   <button id="submitButton" type="submit">SUBMIT FOR REVIEW →</button>
-  </form>
-  <p id="message" role="status" aria-live="polite"></p>
-  <p><a href="campus-spotlight.html">← Back to Campus Spotlight</a></p>
- </div>
+ </article>
 </main>
-<footer><strong>CAMPUS SPOTLIGHT</strong><br>BEYOND THE GAME • PART OF KATELYN'S LUXE LIFE</footer>
+<footer><strong>CAMPUS SPOTLIGHT</strong><p>BEYOND THE GAME • PART OF KATELYN'S LUXE LIFE</p><p><a href="campus-spotlight.html">← Return to Campus Spotlight</a></p><p>© <span id="year"></span> Katelyn's Luxe Life</p></footer>
 <script>
-const sb=supabase.createClient('https://aphoxrcceljstxvyueun.supabase.co','sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A');
+const SUPABASE_URL='https://aphoxrcceljstxvyueun.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
-async function initialize(){
- const {data,error}=await sb.auth.getSession();
- if(error){$('message').textContent=error.message;return}
- const signedIn=!!data.session;
- $('interviewForm').hidden=!signedIn;
- $('loginNotice').hidden=signedIn;
- if(!signedIn){$('message').textContent='Redirecting you to member sign in…';setTimeout(()=>location.href='sign-in.html',2200)}
-}
-initialize();
-$('interviewForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const button=$('submitButton');button.disabled=true;$('message').textContent='Submitting your interview…';
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeWebUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(e){return '';}}
+function videoEmbed(value){
+ const safe=safeWebUrl(value);if(!safe)return '';
  try{
-  const {data:{user},error:authError}=await sb.auth.getUser();
-  if(authError||!user)throw new Error('Your sign-in session has expired. Please sign in again.');
-  const videoValue=$('video').value.trim();
-  const videoUrl=new URL(videoValue);
-  const host=videoUrl.hostname.toLowerCase().replace(/^www\./,'');
-  if(!(host==='youtube.com'||host==='youtu.be'||host.endsWith('.youtube.com')||host==='vimeo.com'||host.endsWith('.vimeo.com')))throw new Error('Please use a YouTube or Vimeo video URL.');
-  const photoValue=$('photo').value.trim();
-  let photoUrl=null;
-  if(photoValue){photoUrl=new URL(photoValue);if(!['http:','https:'].includes(photoUrl.protocol))throw new Error('Please enter a valid athlete photo URL.');photoUrl=photoUrl.href}
-  const submission={
-   submitted_by:user.id,athlete_name:$('athlete').value.trim(),sport:$('sport').value.trim(),
-   college:$('college').value.trim()||null,position_year:$('position').value.trim()||null,
-   interview_title:$('title').value.trim(),video_url:videoUrl.href,photo_url:photoUrl,
-   athlete_bio:$('bio').value.trim()||null,interview_description:$('description').value.trim()||null,status:'pending'
-  };
-  const {error}=await sb.from('campus_interviews').insert(submission);
-  if(error)throw error;
-  $('message').textContent='Thank you! Your interview has been submitted and is now awaiting review.';
-  e.target.reset();
- }catch(error){$('message').textContent=error.message||'Something went wrong. Please try again.'}
- finally{button.disabled=false}
-});
+  const u=new URL(safe),host=u.hostname.toLowerCase().replace(/^www\./,'');let id='';
+  if(host==='youtu.be')id=u.pathname.slice(1).split('/')[0];
+  if(host==='youtube.com'||host==='m.youtube.com'){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(shorts|embed|live)\//.test(u.pathname))id=u.pathname.split('/')[2]||'';}
+  if(id&&/^[\w-]{11}$/.test(id))return 'https://www.youtube-nocookie.com/embed/'+id;
+  if(host==='vimeo.com'||host==='player.vimeo.com'){const match=u.pathname.match(/\/(\d+)/);if(match)return 'https://player.vimeo.com/video/'+match[1];}
+ }catch(e){}
+ return '';
+}
+function showError(message){$('loading').hidden=true;$('story').hidden=true;$('error').hidden=false;$('error').textContent=message;}
+async function loadInterview(){
+ const id=new URLSearchParams(location.search).get('id');
+ if(!id){showError('No interview was selected. Please return to the Interviews page and choose a published story.');return;}
+ const {data,error}=await db.from('campus_interviews')
+  .select('id,athlete_name,sport,college,position_year,interview_title,video_url,photo_url,athlete_bio,interview_description,created_at')
+  .eq('id',id).eq('status','published').maybeSingle();
+ if(error){console.error(error);showError('We could not load this interview right now. Please try again in a moment.');return;}
+ if(!data){showError('This interview is not available. It may still be awaiting review or may have been removed.');return;}
+ $('sportTag').textContent=(data.sport||'Campus Spotlight')+' • FEATURED INTERVIEW';
+ $('interviewTitle').textContent=data.interview_title||'Athlete Interview';
+ $('meta').textContent=[data.athlete_name,data.position_year,data.college].filter(Boolean).join(' • ');
+ $('description').textContent=data.interview_description||'';
+ $('descriptionSection').hidden=!data.interview_description;
+ $('bio').textContent=data.athlete_bio||'';
+ $('bioSection').hidden=!data.athlete_bio;
+ const embed=videoEmbed(data.video_url),photo=safeWebUrl(data.photo_url);
+ if(embed){
+  const iframe=document.createElement('iframe');iframe.src=embed;iframe.title=(data.interview_title||'Campus Spotlight interview')+' video';iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;$('media').appendChild(iframe);
+ }else if(photo){
+  const img=document.createElement('img');img.src=photo;img.alt=(data.athlete_name||'Athlete')+' portrait';img.loading='lazy';$('media').appendChild(img);
+ }else{
+  const placeholder=document.createElement('div');placeholder.className='media-placeholder';placeholder.textContent='Interview media has not been added yet.';$('media').appendChild(placeholder);
+ }
+ $('loading').hidden=true;$('error').hidden=true;$('story').hidden=false;
+}
+$('year').textContent=new Date().getFullYear();
+loadInterview();
 </script>
 </body>
 </html>
