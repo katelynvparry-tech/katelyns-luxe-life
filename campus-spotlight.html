@@ -346,31 +346,63 @@ const MEDIA_BUCKET='luxe-member-media';
 function mediaStatus(message,bad=false){const el=$('mediaStatus');if(el){el.textContent=message;el.style.color=bad?'#a33b55':'#987080';}}
 function formatBytes(bytes){if(bytes<1024*1024)return Math.round(bytes/1024)+' KB';return (bytes/1024/1024).toFixed(1)+' MB';}
 function safeFileName(name){return String(name||'upload').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-90)||'upload';}
-async function loadMemberMedia(){
- const section=$('mediaLibrary');if(!campusUser){section.hidden=true;return;}
- section.hidden=false;$('mediaItems').innerHTML='<div class="empty">Loading your private media…</div>';
- const r=await campusSupabase.from('member_media').select('id,object_path,media_type,mime_type,file_name,file_size,created_at').eq('owner_id',campusUser.id).order('created_at',{ascending:false}).limit(100);
- if(r.error){$('mediaItems').innerHTML='<div class="empty">Could not load your library: '+esc(r.error.message)+'</div>';return;}
- const photoSelect=$('photoMedia'),videoSelect=$('videoMedia');
- photoSelect.innerHTML='<option value="">No saved photo selected</option>';
- videoSelect.innerHTML='<option value="">No saved video selected</option>';
- (r.data||[]).forEach(item=>{
-  const opt=document.createElement('option');opt.value=item.id;opt.textContent=item.file_name+' ('+formatBytes(Number(item.file_size))+')';
-  if(item.media_type==='photo')photoSelect.appendChild(opt.cloneNode(true));
-  if(item.media_type==='video')videoSelect.appendChild(opt.cloneNode(true));
- });
- if(!r.data?.length){$('mediaItems').innerHTML='<div class="empty">Your library is empty. Upload your first photo or video above.</div>';return;}
- const cards=await Promise.all(r.data.map(async item=>{
-  const signed=await campusSupabase.storage.from(MEDIA_BUCKET).createSignedUrl(item.object_path,3600);
-  const url=signed.data?.signedUrl||'';
-  const card=document.createElement('article');card.className='media-item';
-  const preview=item.media_type==='photo'&&url?'<img src="'+esc(url)+'" alt="'+esc(item.file_name)+'">':item.media_type==='video'&&url?'<video src="'+esc(url)+'" controls preload="metadata"></video>':'<span>Preview unavailable</span>';
-  card.innerHTML='<div class="media-thumb">'+preview+'</div><div class="media-meta"><strong>'+esc(item.file_name)+'</strong><small>'+esc(item.media_type.toUpperCase())+' · '+formatBytes(Number(item.file_size))+'</small><div class="media-actions"><button type="button" class="download">OPEN</button><button type="button" class="delete">DELETE</button></div></div>';
-  card.querySelector('.download').addEventListener('click',()=>{if(url)window.open(url,'_blank','noopener');});
-  card.querySelector('.delete').addEventListener('click',()=>deleteMemberMedia(item));
-  return card;
- }));
- $('mediaItems').replaceChildren(...cards);
+let mediaLoadPromise=null,mediaLoadedOwner=null;
+const signedMediaUrlCache=new Map();
+async function getCachedMediaUrl(objectPath,expiresIn=3600){
+ const cached=signedMediaUrlCache.get(objectPath);
+ if(cached&&cached.expiresAt>Date.now()+60000)return cached.url;
+ const result=await campusSupabase.storage.from(MEDIA_BUCKET).createSignedUrl(objectPath,expiresIn);
+ if(result.error||!result.data?.signedUrl)throw new Error(result.error?.message||'Could not create a secure media link.');
+ signedMediaUrlCache.set(objectPath,{url:result.data.signedUrl,expiresAt:Date.now()+Math.max(60,expiresIn-60)*1000});
+ return result.data.signedUrl;
+}
+function loadMemberMedia(force=false){
+ const section=$('mediaLibrary');
+ if(!campusUser){section.hidden=true;mediaLoadedOwner=null;return Promise.resolve();}
+ section.hidden=false;
+ const ownerId=campusUser.id;
+ if(!force&&mediaLoadedOwner===ownerId)return Promise.resolve();
+ if(mediaLoadPromise)return mediaLoadPromise;
+ mediaLoadPromise=(async()=>{
+  $('mediaItems').innerHTML='<div class="empty">Loading your private media…</div>';
+  const r=await campusSupabase.from('member_media').select('id,object_path,media_type,mime_type,file_name,file_size,created_at').eq('owner_id',ownerId).order('created_at',{ascending:false}).limit(100);
+  if(r.error){$('mediaItems').innerHTML='<div class="empty">Could not load your library: '+esc(r.error.message)+'</div>';return;}
+  if(campusUser?.id!==ownerId)return;
+  const photoSelect=$('photoMedia'),videoSelect=$('videoMedia');
+  photoSelect.innerHTML='<option value="">No saved photo selected</option>';
+  videoSelect.innerHTML='<option value="">No saved video selected</option>';
+  const items=r.data||[];
+  items.forEach(item=>{
+   const opt=document.createElement('option');opt.value=item.id;opt.textContent=item.file_name+' ('+formatBytes(Number(item.file_size))+')';
+   if(item.media_type==='photo')photoSelect.appendChild(opt.cloneNode(true));
+   if(item.media_type==='video')videoSelect.appendChild(opt.cloneNode(true));
+  });
+  if(!items.length){$('mediaItems').innerHTML='<div class="empty">Your library is empty. Upload your first photo or video above.</div>';mediaLoadedOwner=ownerId;return;}
+  const cards=items.map(item=>{
+   const card=document.createElement('article');card.className='media-item';
+   const thumb=document.createElement('div');thumb.className='media-thumb';thumb.innerHTML='<span>Preview loads when opened</span>';
+   const meta=document.createElement('div');meta.className='media-meta';
+   meta.innerHTML='<strong>'+esc(item.file_name)+'</strong><small>'+esc(item.media_type.toUpperCase())+' · '+formatBytes(Number(item.file_size))+'</small><div class="media-actions"><button type="button" class="preview">OPEN PREVIEW</button><button type="button" class="delete">DELETE</button></div>';
+   const openPreview=async()=>{
+    const button=meta.querySelector('.preview');button.disabled=true;button.textContent='LOADING…';
+    try{
+     const url=await getCachedMediaUrl(item.object_path);
+     if(item.media_type==='photo'){
+      const img=document.createElement('img');img.src=url;img.alt=item.file_name;img.loading='lazy';img.decoding='async';thumb.replaceChildren(img);
+     }else{
+      const video=document.createElement('video');video.src=url;video.controls=true;video.preload='metadata';thumb.replaceChildren(video);
+     }
+     button.textContent='OPEN FULL FILE';button.disabled=false;
+     button.onclick=()=>window.open(url,'_blank','noopener');
+    }catch(error){thumb.textContent='Preview unavailable';button.textContent='RETRY PREVIEW';button.disabled=false;button.onclick=openPreview;}
+   };
+   meta.querySelector('.preview').addEventListener('click',openPreview);
+   meta.querySelector('.delete').addEventListener('click',()=>deleteMemberMedia(item));
+   card.append(thumb,meta);return card;
+  });
+  $('mediaItems').replaceChildren(...cards);mediaLoadedOwner=ownerId;
+ })().finally(()=>{mediaLoadPromise=null;});
+ return mediaLoadPromise;
 }
 async function previewSelectedMedia(selectId,previewId){
  const selectedId=$(selectId).value,box=$(previewId);box.innerHTML='';
@@ -406,7 +438,7 @@ async function deleteMemberMedia(item){
  if(removed.error){mediaStatus('Could not delete file: '+removed.error.message,true);return;}
  const row=await campusSupabase.from('member_media').delete().eq('id',item.id).eq('owner_id',campusUser.id);
  if(row.error){mediaStatus('File removed, but its library record needs attention: '+row.error.message,true);return;}
- mediaStatus('File deleted from your library.');await loadMemberMedia();
+ signedMediaUrlCache.delete(item.object_path);mediaLoadedOwner=null;mediaStatus('File deleted from your library.');await loadMemberMedia(true);
 }
 function setStatus(m,bad){$('status').textContent=m;$('status').style.color=bad?'#a33b55':'#987080';}
 function updateMemberAccess(){
