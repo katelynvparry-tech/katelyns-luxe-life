@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf7f5">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Interviews | Campus Spotlight</title>
+<style>
+:root{--bg:#faf7f5;--paper:#fff;--pink:#c99eaa;--deep:#987080;--gold:#b99a72;--navy:#3d4655;--ink:#45434a;--muted:#817980;--line:#e9e1e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;line-height:1.65}a{color:inherit;text-decoration:none}
+.top{text-align:center;background:var(--navy);color:#fff;padding:10px;font-size:10px;letter-spacing:2px}
+header{background:#ffffffed;border-bottom:1px solid var(--line);padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font:bold 25px Georgia,serif;color:var(--navy);letter-spacing:1px}.logo span{color:var(--deep)}.sublogo{font-size:9px;letter-spacing:3px;color:var(--gold)}
+nav{display:flex;gap:16px;flex-wrap:wrap}nav a{font-size:11px;font-weight:bold;letter-spacing:1px;color:var(--navy)}nav a:hover{color:var(--deep)}
+.hero{text-align:center;padding:76px 7% 68px;background:linear-gradient(120deg,#f7edef,#fffaf6,#f1f3f6);border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--deep);font-weight:bold}
+h1{font:clamp(43px,7vw,68px)/1.1 Georgia,serif;color:var(--navy);margin:13px 0}
+.hero p{max-width:650px;margin:auto;color:var(--muted);font-size:15px}
+main{max-width:1200px;margin:auto;padding:48px 6% 70px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.toolbar p{margin:0;color:var(--muted);font-size:13px}
+input,select{padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font:inherit}
+input{min-width:230px;flex:1;max-width:420px}select{min-width:170px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 28px #51434a0c;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 38px #51434a18}
+.photo{height:215px;background:linear-gradient(135deg,#f4e9ec,#f3f0e8);display:grid;place-items:center;color:var(--navy);font:42px Georgia,serif;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.details{padding:21px;display:flex;flex-direction:column;flex:1}
+.tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--deep);font-weight:bold}
+h2{font:23px Georgia,serif;color:var(--navy);margin:8px 0}
+.details p{font-size:12px;color:var(--muted);margin:5px 0 12px}
+.meta{font-size:11px!important;color:var(--navy)!important}
+.button{display:inline-block;margin-top:auto;padding:11px 17px;background:var(--navy);color:white;border:1px solid var(--gold);border-radius:25px;font-size:10px;font-weight:bold;letter-spacing:1px;text-align:center;cursor:pointer}
+.empty{grid-column:1/-1;background:white;border:1px dashed var(--pink);border-radius:14px;padding:35px;text-align:center;color:var(--muted)}
+.empty h2{margin-top:0}
+footer{text-align:center;padding:35px 15px;background:var(--navy);color:white;font-size:12px}footer strong{color:#e5cda7;letter-spacing:3px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{position:static}.grid{grid-template-columns:1fr}.hero{padding:58px 7%}main{padding:35px 5%}nav{gap:12px}input,select{width:100%;max-width:none}}
+</style>
+</head>
+<body>
+<div class="top">KATELYN'S LUXE LIFE PRESENTS • COLLEGE ATHLETICS • CULTURE • STORIES</div>
+<header>
+ <div><div class="logo">CAMPUS <span>SPOTLIGHT</span></div><div class="sublogo">BEYOND THE GAME</div></div>
+ <nav>
+  <a href="campus-spotlight.html">HOME</a>
+  <a href="interviews.html">INTERVIEWS</a>
+  <a href="athletes.html">ATHLETES</a>
+  <a href="our-story.html">OUR STORY</a>
+  <a href="submit-interview.html">SUBMIT</a>
+  <a href="sign-in.html">SIGN IN</a>
+ </nav>
+</header>
+<section class="hero">
+ <div class="eyebrow">The voices behind the jerseys</div>
+ <h1>Stories Worth <span style="color:var(--deep)">Sharing.</span></h1>
+ <p>Meet the student-athletes, hear their experiences and discover the people behind the game. Every story published here has been selected for the Campus Spotlight community.</p>
+</section>
+<main>
+ <div class="toolbar">
+  <p id="count">Loading published interviews…</p>
+  <input id="search" type="search" placeholder="Search athletes, schools or stories…" aria-label="Search interviews">
+  <select id="sport" aria-label="Filter by sport"><option value="">All Sports</option><option>Basketball</option><option>Football</option><option>Soccer</option><option>Baseball</option><option>Softball</option><option>Volleyball</option><option>Swimming</option><option>Track &amp; Field</option><option>Golf</option><option>Tennis</option><option>Cheer</option><option>Other</option></select>
+ </div>
+ <div class="grid" id="interviewGrid"><div class="empty">Loading interviews…</div></div>
+</main>
+<footer><strong>CAMPUS SPOTLIGHT</strong><p>BEYOND THE GAME • PART OF KATELYN'S LUXE LIFE</p><p><a href="campus-spotlight.html">← Return to Campus Spotlight</a></p><p>© <span id="year"></span> Katelyn's Luxe Life</p></footer>
+<script>
+const db=window.supabase.createClient('https://aphoxrcceljstxvyueun.supabase.co','sb_publishable_7oDpTb8GgyT2iGwsGOZHdQ_Uu03rS0A');
+const $=id=>document.getElementById(id);let interviews=[];
+function safeUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initials(value){return String(value||'').trim().split(/\s+/).map(x=>x[0]||'').slice(0,2).join('').toUpperCase()}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),sport=$('sport').value;
+ const rows=interviews.filter(p=>(!sport||p.sport===sport)&&[p.athlete_name,p.sport,p.college,p.interview_title,p.interview_description].join(' ').toLowerCase().includes(q));
+ $('count').textContent=rows.length+' '+(rows.length===1?'published interview':'published interviews');
+ const grid=$('interviewGrid');grid.innerHTML='';
+ if(!rows.length){grid.innerHTML='<div class="empty"><h2>No interviews found just yet</h2><p>Try another search or sport filter. New stories will appear here as they are published.</p></div>';return}
+ rows.forEach(p=>{
+  const card=document.createElement('article');card.className='card';
+  const photo=safeUrl(p.photo_url);
+  card.innerHTML='<div class="photo">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(p.athlete_name||'Athlete')+'" loading="lazy">':esc(initials(p.athlete_name)))+'</div><div class="details"><div class="tag">'+esc(p.sport||'Campus Spotlight')+' • FEATURED STORY</div><h2>'+esc(p.interview_title||'Athlete Interview')+'</h2><p class="meta">'+esc(p.athlete_name||'Student-Athlete')+(p.college?' · '+esc(p.college):'')+'</p><p>'+esc(p.interview_description||'Discover this athlete’s story and experience beyond the game.')+'</p><a class="button" href="interview.html?id='+encodeURIComponent(p.id)+'">READ / WATCH INTERVIEW →</a></div>';
+  grid.appendChild(card);
+ });
+}
+async function load(){
+ const {data,error}=await db.from('campus_interviews').select('id,athlete_name,sport,college,position_year,interview_title,video_url,photo_url,athlete_bio,interview_description,created_at').eq('status','published').order('created_at',{ascending:false}).limit(100);
+ if(error){console.error(error);$('count').textContent='Interviews could not be loaded';$('interviewGrid').innerHTML='<div class="empty">We could not load published interviews right now. Please refresh and try again.</div>';return}
+ interviews=data||[];render();
+}
+$('search').addEventListener('input',render);$('sport').addEventListener('change',render);$('year').textContent=new Date().getFullYear();load();
+</script>
+</body>
+</html>
