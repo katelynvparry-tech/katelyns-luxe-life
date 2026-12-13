@@ -281,7 +281,7 @@ footer a{color:#f0c6d0}
         <input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple aria-label="Choose photos or videos">
         <button class="btn" type="button" id="uploadMedia">UPLOAD TO MY LIBRARY</button>
       </div>
-      <p class="media-hint">Photos: JPG, PNG or WebP. Videos: MP4, WebM or MOV. Maximum 100 MB per file.</p>
+      <p class="media-hint">Photos: JPG, PNG or WebP (large photos are automatically resized before upload). Videos: MP4, WebM or MOV, up to 25 MB each. Photos: up to 15 MB before automatic resizing. Please upload only media you own or have permission to share.</p>
       <p id="mediaStatus" aria-live="polite"></p>
       <div class="media-grid" id="mediaItems"><div class="empty">Sign in to view your private media library.</div></div>
     </div><div class="notice" id="submissionNotice">New interviews are reviewed before they appear publicly. Sign in with your existing Katelyn's Luxe Life account to submit.</div><div id="mySubmissions" class="notice" hidden></div>
@@ -406,31 +406,72 @@ function loadMemberMedia(force=false){
 }
 async function previewSelectedMedia(selectId,previewId){
  const selectedId=$(selectId).value,box=$(previewId);box.innerHTML='';
- if(!selectedId)return;
+ if(!selectedId||!campusUser)return;
  const r=await campusSupabase.from('member_media').select('object_path,media_type,file_name').eq('id',selectedId).eq('owner_id',campusUser.id).maybeSingle();
  if(r.error||!r.data){box.textContent='Could not load that saved item.';return;}
- const signed=await campusSupabase.storage.from(MEDIA_BUCKET).createSignedUrl(r.data.object_path,3600);
- if(signed.error||!signed.data?.signedUrl){box.textContent='Preview unavailable.';return;}
- const url=signed.data.signedUrl;
- box.innerHTML=r.data.media_type==='photo'?'<img src="'+esc(url)+'" alt="'+esc(r.data.file_name)+'" style="display:block;max-width:180px;max-height:140px;object-fit:cover;border-radius:9px;margin-top:8px">':'<video src="'+esc(url)+'" controls style="display:block;max-width:260px;max-height:150px;margin-top:8px"></video>';
+ try{
+  const url=await getCachedMediaUrl(r.data.object_path);
+  box.innerHTML=r.data.media_type==='photo'?'<img src="'+esc(url)+'" alt="'+esc(r.data.file_name)+'" loading="lazy" decoding="async" style="display:block;max-width:180px;max-height:140px;object-fit:cover;border-radius:9px;margin-top:8px">':'<video src="'+esc(url)+'" controls preload="metadata" style="display:block;max-width:260px;max-height:150px;margin-top:8px"></video>';
+ }catch(e){box.textContent='Preview unavailable.';}
+}
+async function compressPhotoForUpload(file){
+ if(!file.type.startsWith('image/')||file.size<=1.5*1024*1024)return file;
+ let bitmap;
+ try{bitmap=await createImageBitmap(file);}catch(e){return file;}
+ try{
+  const maxSide=1920,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx) return file;
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+  if(!blob)return file;
+  if(blob.size>8*1024*1024)blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.68));
+  if(!blob||blob.size>=file.size)return file;
+  const base=file.name.replace(/\\.[^.]+$/,'')||'photo';
+  return new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }finally{bitmap.close?.();}
 }
 async function uploadMemberMedia(){
  if(!campusUser){mediaStatus('Sign in to upload to your private library.',true);return;}
- const files=Array.from($('mediaFiles').files||[]);if(!files.length){mediaStatus('Choose at least one photo or video first.',true);return;}
+ const files=Array.from($('mediaFiles').files||[]);
+ if(!files.length){mediaStatus('Choose at least one photo or video first.',true);return;}
+ if(files.length>5){mediaStatus('Please upload no more than 5 files at a time.',true);return;}
  const button=$('uploadMedia');button.disabled=true;
- for(const file of files){
-  const allowed=['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'];
-  if(!allowed.includes(file.type)){mediaStatus(file.name+': this file type is not supported.',true);continue;}
-  if(file.size>100*1024*1024){mediaStatus(file.name+': files must be 100 MB or smaller.',true);continue;}
-  const path=campusUser.id+'/'+Date.now()+'-'+crypto.randomUUID()+'-'+safeFileName(file.name);
-  mediaStatus('Uploading '+file.name+'…');
-  const up=await campusSupabase.storage.from(MEDIA_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
-  if(up.error){mediaStatus('Upload failed for '+file.name+': '+up.error.message,true);continue;}
-  const mediaType=file.type.startsWith('image/')?'photo':'video';
-  const saved=await campusSupabase.from('member_media').insert({owner_id:campusUser.id,object_path:path,media_type:mediaType,mime_type:file.type,file_name:file.name,file_size:file.size});
-  if(saved.error){await campusSupabase.storage.from(MEDIA_BUCKET).remove([path]);mediaStatus('Could not save '+file.name+' to your library: '+saved.error.message,true);continue;}
+ let uploaded=0,failed=0;
+ try{
+  for(const originalFile of files){
+   const allowed=['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'];
+   if(!allowed.includes(originalFile.type)){failed++;mediaStatus(originalFile.name+': this file type is not supported.',true);continue;}
+   if(originalFile.size>15*1024*1024&&originalFile.type.startsWith('image/')){failed++;mediaStatus(originalFile.name+': photos must be 15 MB or smaller before resizing.',true);continue;}
+   if(originalFile.type.startsWith('video/')&&originalFile.size>25*1024*1024){failed++;mediaStatus(originalFile.name+': videos must be 25 MB or smaller.',true);continue;}
+   let file=originalFile;
+   if(file.type.startsWith('image/')){
+    mediaStatus('Preparing photo '+file.name+'…');
+    file=await compressPhotoForUpload(file);
+   }
+   if(file.size>25*1024*1024){failed++;mediaStatus(file.name+': this file is still too large after preparation. Please choose a smaller file.',true);continue;}
+   const path=campusUser.id+'/'+Date.now()+'-'+crypto.randomUUID()+'-'+safeFileName(file.name);
+   mediaStatus('Uploading '+file.name+' ('+formatBytes(file.size)+')…');
+   const up=await campusSupabase.storage.from(MEDIA_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+   if(up.error){failed++;mediaStatus('Upload failed for '+file.name+': '+up.error.message,true);continue;}
+   const mediaType=file.type.startsWith('image/')?'photo':'video';
+   const saved=await campusSupabase.from('member_media').insert({owner_id:campusUser.id,object_path:path,media_type:mediaType,mime_type:file.type,file_name:file.name,file_size:file.size});
+   if(saved.error){
+    await campusSupabase.storage.from(MEDIA_BUCKET).remove([path]);
+    failed++;mediaStatus('Could not save '+file.name+' to your library: '+saved.error.message,true);continue;
+   }
+   uploaded++;
+  }
+  $('mediaFiles').value='';
+  mediaLoadedOwner=null;
+  if(uploaded)await loadMemberMedia(true);
+  mediaStatus(uploaded+' file(s) uploaded'+(failed?' · '+failed+' file(s) not uploaded.':'' )+'.',failed>0);
+ }catch(error){
+  mediaStatus('Upload could not be completed: '+(error?.message||'Please try again.'),true);
+ }finally{
+  button.disabled=false;
  }
- $('mediaFiles').value='';button.disabled=false;mediaStatus('Finished processing your selected files.');await loadMemberMedia();
 }
 async function deleteMemberMedia(item){
  if(!confirm('Delete '+item.file_name+' from your private library? This cannot be undone.'))return;
