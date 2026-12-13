@@ -20,23 +20,31 @@ input[type=text],textarea{width:100%;padding:12px;border:1px solid #ead8dc;borde
 
 .journal-hero{max-width:720px;margin:0 auto 24px;padding:24px 20px;text-align:center;background:linear-gradient(125deg,#fffdf9,#fff4f5 58%,#f8f1e5);border:1px solid #e8d8c8;border-radius:26px;box-shadow:0 12px 35px #80576112}.journal-hero-mark{width:76px;height:76px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;font-size:38px;color:#fff;background:linear-gradient(135deg,#c9a34a,#d99eae);box-shadow:0 0 0 9px #f8eee8}.journal-hero h2{font-size:28px;font-weight:400;margin:8px 0;color:#876b57}.journal-hero .muted{max-width:520px;margin:0 auto}
 </style><style id="luxe-global-navigation">
-.luxe-global-nav{position:sticky;top:0;z-index:1000;padding:10px clamp(12px,3vw,28px);background:rgba(255,253,249,.96);backdrop-filter:blur(14px);border-bottom:1px solid #eadfd4;box-shadow:0 5px 20px rgba(91,70,53,.045)}
+.luxe-global-nav{position:sticky!important;top:0!important;z-index:1000!important;width:100%!important;padding:10px clamp(12px,3vw,28px)!important;background:#fffaf6!important;background-color:#fffaf6!important;background-image:none!important;backdrop-filter:blur(14px);border-bottom:1px solid #eadfd4!important;box-shadow:0 5px 20px rgba(91,70,53,.045)!important}
 .luxe-global-nav-inner{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
-.luxe-global-nav a{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:999px;border:1px solid #eee3d8;background:#faf7f3;color:#786b62;text-decoration:none;font:600 12px Arial,sans-serif;white-space:nowrap;transition:all .2s}
-.luxe-global-nav a:hover{background:#fff;border-color:#d9b9b5;color:#a66f78;transform:translateY(-1px)}
-.luxe-global-nav a[aria-current="page"]{background:linear-gradient(110deg,#c9a34a,#d98f9d);border-color:transparent;color:#fff}
-@media(max-width:600px){.luxe-global-nav{padding:8px}.luxe-global-nav-inner{gap:6px}.luxe-global-nav a{padding:8px 11px;font-size:11px}}
+.luxe-global-nav a{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:999px;border:1px solid #eee3d8!important;background:#faf7f3!important;background-image:none!important;color:#786b62!important;text-decoration:none;font:600 12px Arial,sans-serif;white-space:nowrap;transition:all .2s}
+.luxe-global-nav a:hover{background:#fff!important;border-color:#d9b9b5!important;color:#a66f78!important;transform:translateY(-1px)}
+.luxe-global-nav a[aria-current="page"]{background:linear-gradient(110deg,#c9a34a,#d98f9d)!important;border-color:transparent!important;color:#fff!important}
+@media(max-width:600px){.luxe-global-nav{padding:8px!important}.luxe-global-nav-inner{gap:6px}.luxe-global-nav a{padding:8px 11px;font-size:11px}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+<style>
+.journal-dashboard{max-width:980px;margin:0 auto 24px;display:grid;grid-template-columns:1.4fr .8fr;gap:14px}.journal-calendar-card,.streak-card{background:rgba(255,255,255,.9);border:1px solid #e8d8c8;border-radius:22px;padding:20px;box-shadow:0 10px 28px #8057610c}.journal-calendar-card h2,.streak-card h2{margin:0 0 6px}.journal-calendar-card .muted{margin:0 0 14px}.streak-number{font:42px Georgia,serif;color:#b78f52;margin:12px 0 2px}.streak-meta{font:12px/1.6 Arial,sans-serif;color:#927f83}.streak-days{display:flex;gap:6px;margin-top:16px}.streak-day{flex:1;text-align:center;font:10px Arial,sans-serif;color:#a18d91}.streak-dot{width:24px;height:24px;border-radius:50%;margin:0 auto 5px;background:#f5ece7;border:1px solid #ead8c8;display:grid;place-items:center;color:#a18d91}.streak-day.done .streak-dot{background:linear-gradient(135deg,#c9a34a,#d99eae);border-color:transparent;color:white}.calendar-add{border:0;border-radius:999px;padding:9px 14px;background:linear-gradient(110deg,#c9a34a,#d99eae);color:white;font:600 12px Arial,sans-serif}.journal-calendar-card .fc{font:12px Arial,sans-serif;--fc-border-color:#f0e7df;--fc-button-bg-color:#c18f83;--fc-button-border-color:#c18f83;--fc-button-hover-bg-color:#a97872;--fc-button-hover-border-color:#a97872;--fc-today-bg-color:#fbf0ec}.journal-calendar-card .fc .fc-toolbar-title{font:20px Georgia,serif;color:#876b57}.journal-calendar-card .fc .fc-button{font-size:11px;border-radius:8px}.journal-calendar-card .fc .fc-daygrid-day-number{color:#927f83;text-decoration:none}.journal-calendar-card .fc .fc-day-today .fc-daygrid-day-number{background:#c18f83;color:white;border-radius:50%;padding:4px 7px}.journal-calendar-card .fc .fc-daygrid-event{background:#f1dfe0;border:0;color:#806579}.journal-calendar-card .fc .fc-daygrid-event-dot{display:none}.journal-calendar-card .fc .fc-daygrid-day-frame{min-height:55px}.calendar-note{font:11px/1.5 Arial,sans-serif;color:#a18d91;margin-top:10px}@media(max-width:760px){.journal-dashboard{grid-template-columns:1fr}.journal-calendar-card{padding:14px}.journal-calendar-card .fc .fc-toolbar{flex-wrap:wrap;gap:7px}.journal-calendar-card .fc .fc-toolbar-title{font-size:17px}}
 </style>
 </head><body>
 <nav class="luxe-global-nav" aria-label="Katelyn's Luxe Life navigation"><div class="luxe-global-nav-inner">
 <a href="Luxe-Lens-Redesigned.html">⌂ Home</a>
 <a href="Luxe-Lens-Redesigned.html">✧ Luxe Lens</a>
-<a href="luxe-virtual-try-on.html" aria-current="page">♡ My Journal</a>
+<a href="luxe-virtual-try-on.html" aria-current="page">♡ Journal + Calendar</a>
 <a href="mood-tracker-refined.html">☼ Mood Tracker</a>
 <a href="luxe-wellness-coach.html">❀ Wellness Coach</a>
 <a href="my-planner.html">▦ My Luxe Planner</a>
 </div></nav><main class="page">
 <section class="journal-hero" aria-label="Luxe Lens journal welcome"><div class="journal-hero-mark" aria-hidden="true">✧</div><div class="eyebrow">LUXE LENS · YOUR PERSONAL SPACE</div><h2>A moment for you</h2><p class="muted">Reflect, capture your thoughts, and keep the little moments that make up your story.</p></section><header><div class="eyebrow">Luxe Lens · A quiet space for you</div><h1>My Journal ♡</h1><p class="sub">A private place to write, speak, record, and keep the moments that matter to you.</p></header>
+<section class="journal-dashboard" aria-label="Journal calendar and streaks">
+ <article class="journal-calendar-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>My Calendar ♡</h2><p class="muted">Your journal moments and plans, all in one place.</p></div><button class="calendar-add" id="addJournalEvent" type="button">＋ Add reminder</button></div><div id="journalCalendar"></div><p class="calendar-note">Journal days are marked automatically. Add reminders for the moments you want to remember.</p></article>
+ <aside class="streak-card"><div class="eyebrow">A little consistency goes a long way</div><h2>Your journaling streak</h2><div class="streak-number"><span id="streakCount">0</span> <span style="font-size:19px">days ♡</span></div><div class="streak-meta" id="streakMessage">Save a journal entry today to begin your streak.</div><div class="streak-days" id="streakDays"></div><div style="border-top:1px solid #f0e7df;margin-top:16px;padding-top:13px;font:12px/1.6 Arial,sans-serif;color:#927f83"><strong id="journalTotal">0</strong> entries saved<br><strong id="journalActiveDays">0</strong> days with a journal entry</div></aside>
+ </section>
 <div class="privacy"><strong>♡ Your journal is yours.</strong> This first version saves entries privately in this browser on this device. They are not sent to an AI service or shared with anyone. Clearing browser data may erase locally saved entries.</div>
 <div class="layout"><section class="panel"><h2>Create an entry</h2><p class="muted">Choose how you want to capture today. The microphone or camera is only requested when you press Start recording.</p>
 <div class="tabs"><button class="tab active" data-mode="written">✎ Written</button><button class="tab" data-mode="audio">♫ Audio diary</button><button class="tab" data-mode="video">▣ Video diary</button></div>
@@ -47,6 +55,7 @@ input[type=text],textarea{width:100%;padding:12px;border:1px solid #ead8dc;borde
 <div class="actions" style="justify-content:center;margin-top:22px"><a class="btn secondary" href="./Luxe-Lens-Redesigned.html" style="text-decoration:none">← Back to Luxe Lens</a></div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script>
 const DB='luxe-private-journal-v1',TABLE='entries';let db,mode='written',recorder,stream,chunks=[],pendingBlob=null,pendingUrl=null,pendingType='';
 const $=id=>document.getElementById(id);
@@ -55,6 +64,37 @@ function transact(kind,fn){return new Promise((resolve,reject)=>{const tx=db.tra
 async function all(){return (await transact('readonly',s=>s.getAll())).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));}
 async function save(e){await transact('readwrite',s=>s.put(e));await render();}
 async function render(){const root=$('entries'),filter=$('filterEntries').value,items=(await all()).filter(e=>filter==='all'||e.type===filter);root.replaceChildren();if(!items.length){root.innerHTML='<div class="empty">No entries here yet. Your moments will appear here when you save them. ♡</div>';return;}items.forEach(e=>{const card=document.createElement('article');card.className='entry';const h=document.createElement('h3');h.textContent=e.title||'Untitled entry';const meta=document.createElement('small');meta.textContent=(e.type==='written'?'Written':e.type==='audio'?'Audio diary':'Video diary')+' · '+new Date(e.createdAt).toLocaleString();card.append(h,meta);if(e.type==='written'){const p=document.createElement('p');p.textContent=e.body;card.append(p);}else if(e.blob){const media=document.createElement(e.type==='video'?'video':'audio');media.className='media';media.controls=true;media.src=URL.createObjectURL(e.blob);card.append(media);}const actions=document.createElement('div');actions.className='entry-actions';const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=async()=>{const v=prompt('Rename this entry:',e.title||'');if(v===null)return;e.title=v.trim()||'Untitled entry';await save(e);};const del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{if(confirm('Delete this entry from this browser?')){await transact('readwrite',s=>s.delete(e.id));await render();}};actions.append(rename,del);card.append(actions);root.append(card);});}
+
+const JOURNAL_EVENTS_KEY='luxeLensJournalCalendarEventsV1';
+const readJournalEvents=()=>{try{return JSON.parse(localStorage.getItem(JOURNAL_EVENTS_KEY))||[]}catch{return []}};
+const saveJournalEvents=items=>localStorage.setItem(JOURNAL_EVENTS_KEY,JSON.stringify(items));
+let journalCalendar;
+function dateKey(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function journalStreak(entries){
+ const active=[...new Set(entries.map(e=>dateKey(e.createdAt)))].sort();
+ const today=dateKey(new Date());let streak=0, cursor=new Date(today+'T12:00:00');
+ if(!active.includes(today))cursor.setDate(cursor.getDate()-1);
+ while(active.includes(dateKey(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}
+ $('streakCount').textContent=streak;
+ $('streakMessage').textContent=active.includes(today)?'You showed up for yourself today. Keep going!':streak?'Your streak is waiting for today’s entry.':'Save a journal entry today to begin your streak.';
+ $('journalTotal').textContent=entries.length;$('journalActiveDays').textContent=active.length;
+ const labels=['M','T','W','T','F','S','S'];const base=new Date();base.setDate(base.getDate()-6);
+ $('streakDays').innerHTML=labels.map((label,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);const key=dateKey(d);return '<div class="streak-day '+(active.includes(key)?'done':'')+'"><div class="streak-dot">'+(active.includes(key)?'✓':'·')+'</div>'+label+'</div>';}).join('');
+}
+async function refreshJournalCalendar(){
+ const entries=await all();journalStreak(entries);
+ if(!journalCalendar)return;
+ const entryEvents=entries.map(e=>({id:'entry-'+e.id,title:'♡ '+(e.title||'Journal entry'),start:dateKey(e.createdAt),allDay:true,backgroundColor:'#f1dfe0',borderColor:'#f1dfe0',textColor:'#806579'}));
+ const reminders=readJournalEvents();journalCalendar.removeAllEvents();[...entryEvents,...reminders].forEach(e=>journalCalendar.addEvent(e));
+}
+function initJournalCalendar(){
+ if(!window.FullCalendar||!$('journalCalendar'))return;
+ journalCalendar=new FullCalendar.Calendar($('journalCalendar'),{initialView:'dayGridMonth',height:'auto',headerToolbar:{left:'prev,next today',center:'title',right:'dayGridMonth,listMonth'},events:[],eventClick:info=>{if(info.event.id.startsWith('entry-')){$('entries').scrollIntoView({behavior:'smooth',block:'start'});}else if(confirm('Remove this reminder?')){const next=readJournalEvents().filter(e=>e.id!==info.event.id);saveJournalEvents(next);refreshJournalCalendar();}}});
+ journalCalendar.render();
+ $('addJournalEvent').onclick=()=>{const title=prompt('What would you like to remember?');if(!title?.trim())return;const date=prompt('Which date? Use YYYY-MM-DD.',dateKey(new Date()));if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;const next=readJournalEvents();next.push({id:'reminder-'+Date.now(),title:'✧ '+title.trim(),start:date,allDay:true,backgroundColor:'#eee5d3',borderColor:'#eee5d3',textColor:'#806c55'});saveJournalEvents(next);refreshJournalCalendar();};
+ refreshJournalCalendar();
+}
+
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('writtenPanel').hidden=m!=='written';$('recordPanel').hidden=m==='written';$('recordHint').textContent=m==='audio'?'Audio only: your microphone will be requested when recording starts.':'Video: your camera and microphone will be requested when recording starts.';$('editorStatus').textContent='';}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('saveWritten').onclick=async()=>{const body=$('writtenBody').value.trim();if(!body){$('editorStatus').textContent='Write a little something before saving.';return;}await save({id:crypto.randomUUID(),type:'written',title:$('writtenTitle').value.trim()||'Untitled entry',body,createdAt:new Date().toISOString()});$('writtenTitle').value='';$('writtenBody').value='';$('editorStatus').textContent='Saved privately in this browser.';};
@@ -65,7 +105,7 @@ function discard(){pendingBlob=null;if(pendingUrl)URL.revokeObjectURL(pendingUrl
 $('discardRecording').onclick=discard;
 $('saveRecording').onclick=async()=>{if(!pendingBlob)return;await save({id:crypto.randomUUID(),type:pendingType,title:$('recordTitle').value.trim()||'Untitled '+pendingType+' diary',blob:pendingBlob,createdAt:new Date().toISOString()});$('recordTitle').value='';discard();$('editorStatus').textContent='Recording saved privately in this browser.';};
 $('filterEntries').onchange=render;window.addEventListener('beforeunload',()=>{stopTracks();if(pendingUrl)URL.revokeObjectURL(pendingUrl);});
-(async()=>{try{db=await openDB();await render();}catch(e){$('entries').textContent='Private journal storage could not be opened in this browser.';$('editorStatus').textContent=e.message;}})();
+(async()=>{try{db=await openDB();initJournalCalendar();await render();}catch(e){$('entries').textContent='Private journal storage could not be opened in this browser.';$('editorStatus').textContent=e.message;}})();
 </script>
 
 </body></html>
