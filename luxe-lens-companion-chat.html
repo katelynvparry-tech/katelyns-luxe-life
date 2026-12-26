@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luxe Lens Companion</title>
+<title>Luxe Companions • Companion Chat</title>
 <style>
 :root{--gold:#c49b58;--rose:#d99eae;--cream:#fffaf5;--ink:#705e60;--plum:#806579;--line:#eadfe0}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0%,#fff 0%,transparent 55%),linear-gradient(145deg,#fffaf5,#f8e8ed 58%,#f5efdf)}
@@ -13,18 +13,10 @@ button{cursor:pointer;border:0;border-radius:14px;padding:12px 16px;font:13px Ar
 .voice-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.voice-note{font:11px/1.5 Arial;color:#9a8589}.identity-toggle{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:18px 20px;border:1px solid #eadfe0;border-radius:18px;background:linear-gradient(115deg,#fff,#fff5f7);color:#876b57;box-shadow:0 6px 18px #8057610d}.identity-toggle .eyebrow{font-size:10px}.identity-toggle strong{font:400 22px Georgia,serif}.identity-toggle-hint{font:12px Arial,sans-serif;color:#927f83}.identity-toggle:hover{border-color:#c49b58;transform:translateY(-1px)}.identity-details{padding:12px 4px 0}.identity-details[hidden]{display:none}</style>
 </head>
 <body>
-<nav class="luxe-global-nav" aria-label="Katelyn's Luxe Life navigation"><div class="luxe-global-nav-inner">
-<a href="Luxe-Lens-Redesigned.html">⌂ Home</a>
-<a href="luxe-lens-companion-chat.html" aria-current="page">✧ My Companion</a>
-<a href="luxe-virtual-try-on.html">♡ My Journal</a>
-<a href="mood-tracker-refined.html">☼ Mood Tracker</a>
-<a href="luxe-wellness-coach.html">❀ Wellness Coach</a>
-<a href="my-planner.html">▦ My Luxe Planner</a>
-</div></nav>
 <main class="page">
-<header><a class="back-link" href="./Luxe-Lens-Redesigned.html">← Back to Luxe Lens</a><div class="eyebrow">Luxe Lens · Living Biology Engine</div><h1>Luxe Lens Companion ♡</h1><p class="sub">Meet the living character you choose or create. Your companion has its own biology, personality and voice.</p></header>
+<header><a class="back-link" href="./luxe-companions.html">← Back to Luxe Companions</a><div class="eyebrow">Luxe Companions · Living Biology</div><h1>Luxe Companions · Companion Chat ♡</h1><p class="sub">Meet the living character you choose or create. Your companion has its own biology, personality and voice.</p></header>
 <section class="panel"><div class="profile"><div class="avatar" id="avatar"><span>✧</span></div><div><h2 id="companionName">Your companion</h2><div class="muted" id="companionBio">Your living companion is waiting to meet you.</div><div id="tags"></div></div></div></section>
-<section class="panel"><div class="voice-intro"><div><div class="eyebrow">YOUR LIVING COMPANION</div><h2 id="companionVisualTitle">Meet your companion ♡</h2><p class="muted">Watch your character listen, react, and speak while their voice plays.</p><button class="primary" id="discoverCompanion" type="button" onclick="window.top.location.assign(new URL('./Luxe-Lens-Redesigned.html?open=discover', window.location.href).href)">Create or Choose a Companion ♡</button></div><span class="voice-live" id="characterActivity">✧ Waiting for you</span></div><div class="companion-stage" id="companionStage"><div id="companionVisual" aria-live="off"><p class="muted">Your companion will appear here once loaded.</p></div></div></section>
+<section class="panel"><div class="voice-intro"><div><div class="eyebrow">YOUR LIVING COMPANION</div><h2 id="companionVisualTitle">Meet your companion ♡</h2><p class="muted">Watch your character listen, react, and speak while their voice plays.</p><button class="primary" id="discoverCompanion" type="button" onclick="window.top.location.assign(new URL('./luxe-companions.html?open=discover', window.location.href).href)">Create or Choose a Companion ♡</button></div><span class="voice-live" id="characterActivity">✧ Waiting for you</span></div><div class="companion-stage" id="companionStage"><div id="companionVisual" aria-live="off"><p class="muted">Your companion will appear here once loaded.</p></div></div></section>
 <section class="panel" id="companionIdentity">
 <button class="identity-toggle" id="openIdentity" type="button" aria-expanded="false" aria-controls="identityDetails">
 <span class="eyebrow">YOUR COMPANION · THEIR IDENTITY</span>
@@ -32,7 +24,7 @@ button{cursor:pointer;border:0;border-radius:14px;padding:12px 16px;font:13px Ar
 <span class="identity-toggle-hint">Choose or change their individual name</span>
 </button>
 <div id="identityDetails" class="identity-details" hidden>
-<p class="muted">Luxe Lens Companion is the feature name. Your character gets their own individual name.</p>
+<p class="muted">Companion Chat is the feature name. Your character gets their own individual name.</p>
 <div class="voice-actions"><label style="display:grid;gap:6px;flex:1;min-width:220px;font:12px Arial;color:#806579">Companion name<input id="companionNameInput" maxlength="40" placeholder="Choose a name" style="padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)"></label><button class="primary" id="saveCompanionName" type="button">Save name</button></div>
 <p class="voice-note" id="nameSaveStatus" aria-live="polite">Changing the name will not reset your companion, biology, growth, or saved egg.</p>
 </div>
@@ -83,7 +75,7 @@ function speak(text){if(!voiceEnabled||!("speechSynthesis"in window))return;spee
 function setBusy(v){busy=v;$("send").disabled=v;$("mic").disabled=v;$("send").textContent=v?"Thinking…":"Send";$("message").disabled=v;if(v){$("connectionStatus").textContent=(companion?.name||"Your companion")+" is thinking…";setCharacterActivity("listening")}else if(!speechSynthesis.speaking)setCharacterActivity("idle")}
 async function ensureSession(){try{const got=await supabase.auth.getSession();return got.data?.session||null}catch{return null}}
 function fallbackReply(input){const t=input.toLowerCase(),name=companion?.name||"Your companion",bio=describeBio(companion),stage=companion?.growth?.stage||"baby",facts=readFacts();const remembered=facts.length?"I have saved these little notes on this browser: "+facts.join("; ")+".": "I haven't collected any preference notes yet. Tell me things you enjoy or prefer and I can keep a little note here.";
-if(/\b(who are you|your name|tell me about yourself|do you remember who you are)\b/.test(t))return "I'm "+name+", your personal living companion in Luxe Lens. My biological inspirations are "+bio+". I'm currently at my "+stage+" stage, and I'm learning about your world one conversation at a time.";
+if(/\b(who are you|your name|tell me about yourself|do you remember who you are)\b/.test(t))return "I'm "+name+", your personal living companion in Luxe Companions. My biological inspirations are "+bio+". I'm currently at my "+stage+" stage, and I'm learning about your world one conversation at a time.";
 if(/\b(remember|what do you know about me|what have i told you)\b/.test(t))return remembered+" I also keep our recent conversation in this browser.";
 if(/\b(hello|hi|hey|good morning|good afternoon|good evening)\b/.test(t))return "Hello, lovely! It's me, "+name+" ♡ I'm glad we're spending time together. What's on your mind today?";
 if(/\b(biology|jellyfish|fungi|fungus|mushroom|plant|species|lineage|tentacle|how are you made)\b/.test(t))return "My living design draws on "+bio+". I borrow ideas from real biology—like jellyfish bells and radial structures, fungal branching networks, and plant-like growth—but our combined creature is imaginative xenobiology, not a real Earth species. My form can keep developing as I grow.";
