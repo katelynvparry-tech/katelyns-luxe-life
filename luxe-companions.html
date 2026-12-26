@@ -616,7 +616,7 @@ function renderBreedingStudio(){
        const target=preview.querySelector('[data-parent-id="'+CSS.escape(String(item.id))+'"]');
        if(!target)return;
        const rendered=biology.renderCreature2D5D(item.creature,{animate:false});
-       const svg=rendered.match(/<svg[\\s\\S]*?<\\/svg>/i)?.[0];
+       const svgStart=rendered.indexOf('<svg'),svgEnd=rendered.indexOf('</svg>',svgStart);const svg=svgStart>=0&&svgEnd>=0?rendered.slice(svgStart,svgEnd+6):'';
        target.innerHTML=svg||'<span class="text-xs text-rose-600">Appearance preview unavailable</span>';
      });
    }catch(error){
