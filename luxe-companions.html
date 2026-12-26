@@ -19,7 +19,7 @@
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
-    /* Luxe Lens navigation */
+    /* Luxe Companions navigation */
 .nav-btn {
   display: inline-flex;
   align-items: center;
@@ -74,7 +74,7 @@
 }
   </style>
 
-  <style id="luxe-lens-redesign">
+  <style id="luxe-companions-layout">
     body { background: linear-gradient(135deg,#fbf8f3 0%,#f8f1ed 52%,#f4f3ef 100%) !important; color:#51483f; }
     .gradient-text { background:linear-gradient(110deg,#b99652,#c98791); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
     .nav-btn { background:rgba(255,255,255,.82); border:1px solid #e9dfd4; color:#75685e; box-shadow:0 2px 8px rgba(90,70,50,.035); }
@@ -197,7 +197,7 @@
       <button data-page="companion" onclick="showPage('companion')" class="nav-btn">♡ Companion Chat</button>
       <button data-page="login" onclick="showPage('login')" class="nav-btn">Login</button>
       <button data-page="profile" onclick="showPage('profile')" class="nav-btn">Profile</button>
-      <a href="Luxe-Lens-Redesigned.html" class="nav-btn" style="text-decoration:none">↗ Luxe Lens</a>
+      <a href="index.html" class="nav-btn" style="text-decoration:none">⌂ App Home</a>
     </div>
   </div>
 </div>
@@ -211,7 +211,7 @@
      
   <footer class="luxe-site-footer">
     <span>♡ Katelyn's Luxe Life</span>
-    <a href="Luxe-Lens-Redesigned.html">Return to Luxe Lens</a>
+    <a href="index.html">Back to Katelyn\'s Luxe Life</a>
   </footer>
 
   <script>
@@ -416,11 +416,11 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
           <section class="luxe-intro text-center">
             <p class="luxe-eyebrow">YOUR PERSONAL COMPANION COLLECTION</p>
             <h2 class="luxe-wordmark">My Companions</h2>
-            <p class="luxe-subtitle">A little home for every life you've welcomed into Luxe Lens. ♡</p>
+            <p class="luxe-subtitle">A little home for every companion in your collection. ♡</p>
           </section>
           <section class="luxe-welcome mb-6">
             <div class="luxe-welcome-copy"><p class="luxe-eyebrow">YOUR GROWING LITTLE WORLD</p><h3>Every companion belongs.</h3>
-              <p>Keep your companions together, choose the one you'd like to feature in Luxe Lens, and visit each one as they grow.</p>
+              <p>Keep your companions together, choose your primary companion, and visit each one as they grow.</p>
               <div class="luxe-actions"><button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Create Another Companion →</button><button onclick="showPage('companion')" class="luxe-secondary">Meet My Primary Companion</button></div>
               <div class="luxe-actions"><button onclick="showPage('breeding')" class="luxe-primary">♡ Breeding Studio</button><button onclick="showPage('nursery')" class="luxe-secondary">🥚 Egg Nursery</button></div>
             </div><div class="luxe-welcome-mark" aria-hidden="true"><span>♡</span><small>MY<br>COMPANIONS</small></div>
@@ -437,13 +437,13 @@ showPage(luxeStartPage === 'discover' ? 'discover' : 'home'); });
         <main class="luxe-shell">
           <section class="luxe-intro text-center">
             <p class="luxe-eyebrow">YOUR LIVING BIOLOGY COMPANION</p>
-            <h2 class="luxe-wordmark">Luxe Lens Companion</h2>
+            <h2 class="luxe-wordmark">Companion Chat</h2>
             <p class="luxe-subtitle">Your same companion, now with a place to talk, listen and be heard.</p>
           </section>
           <section class="luxe-welcome" style="margin-bottom:18px">
             <div class="luxe-welcome-copy">
               <p class="luxe-eyebrow">ONE COMPANION · ONE IDENTITY</p>
-              <h3>Chat and voice belong right here in Luxe Lens.</h3>
+              <h3>Chat and voice belong right here in Luxe Companions.</h3>
               <p>This is the same living character you care for and grow in Luxe Companions. Give them their own name, talk with them, and choose a voice that fits their personality.</p>
               <div class="luxe-actions">
                 <button onclick="window.location.href='luxe-lens-studio.html'" class="luxe-primary">Open Companion Couture →</button>
@@ -541,7 +541,7 @@ function revealAlienPlanet(){
 }
 function chooseLuxeStarter(speciesId,companionName){
  if(!LUXE_PLANETS[speciesId])return;
- const p=LUXE_PLANETS[speciesId],organism=p.organisms.find(item=>item.id===document.getElementById('alien-organism-choice')?.value)||p.organisms[0],payload={planetId:p.name.toLowerCase(),planetName:p.name,speciesId,organismId:organism.id,organismName:organism.name,scientificName:organism.scientific||'',companionName,origin:'luxe-lens-quiz',createdAt:new Date().toISOString()};
+ const p=LUXE_PLANETS[speciesId],organism=p.organisms.find(item=>item.id===document.getElementById('alien-organism-choice')?.value)||p.organisms[0],payload={planetId:p.name.toLowerCase(),planetName:p.name,speciesId,organismId:organism.id,organismName:organism.name,scientificName:organism.scientific||'',companionName,origin:'luxe-companions-quiz',createdAt:new Date().toISOString()};
  try{localStorage.setItem(LUXE_STARTER_EGG_KEY,JSON.stringify(payload));}
  catch(error){alert('Your browser could not save the companion choice. Please allow site storage and try again.');return;}
  window.location.href='luxe-biology-engine/egg-visual.html?from=luxe-lens-quiz';
