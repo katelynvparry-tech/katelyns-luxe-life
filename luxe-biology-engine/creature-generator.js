@@ -88,13 +88,13 @@ function createBiologicalPalette(influences) {
 
 
 const SPECIES_ANATOMY = {
-"venus-flytrap":["pod","trap"],"pitcher-plant":["vase","pitcher"],"sundew":["pod","dew"],"cobra-lily":["bell","hood"],
-"beadlet-anemone":["bell","beads"],"bubble-tip-anemone":["bell","bubbles"],"plumose-anemone":["bell","plume"],"giant-green-anemone":["bell","radial"],"corkscrew-anemone":["bell","spiral"],
-"veiled-lady":["cluster","veil"],"bleeding-tooth-fungus":["cluster","drops"],"blue-pinkgill":["cluster","gills"],"lions-mane":["cluster","mane"],"birds-nest-fungus":["cluster","nest"],
-"senecio":["pod","pearls"],"faucaria":["pod","jaws"],"showy-stonecrop":["cluster","rosette"],"adromischus":["pod","speckles"],"conophytum":["pod","stone"],
-"harp-sponge":["sponge","harp"],"azure-vase-sponge":["vase","pores"],"stinging-sponge":["sponge","spikes"],"golf-ball-sponge":["orb","dimples"],
-"grooved-brain-coral":["coral","maze"],"table-coral":["coral","table"],"pulsing-xenia":["coral","pulses"],"sea-pen":["coral","feathers"],"sun-coral":["coral","polyps"],
-"olympia-oyster":["shell","shell-ridges"],"blue-mud-oyster":["shell","layers"],"suminoe-oyster":["shell","growth-rings"]
+"venus-flytrap":["flytrap","trap"],"pitcher-plant":["pitcher","pitcher"],"sundew":["sundew","dew"],"cobra-lily":["cobra","hood"],
+"beadlet-anemone":["anemone-column","beads"],"bubble-tip-anemone":["anemone-disc","bubbles"],"plumose-anemone":["anemone-plume","plume"],"giant-green-anemone":["anemone-radial","radial"],"corkscrew-anemone":["anemone-spiral","spiral"],
+"veiled-lady":["veil-mushroom","veil"],"bleeding-tooth-fungus":["toothed-fungus","drops"],"blue-pinkgill":["gilled-mushroom","gills"],"lions-mane":["mane-fungus","mane"],"birds-nest-fungus":["nest-fungus","nest"],
+"senecio":["pearl-succulent","pearls"],"faucaria":["jaw-succulent","jaws"],"showy-stonecrop":["succulent-rosette","rosette"],"adromischus":["leaf-succulent","speckles"],"conophytum":["stone-succulent","stone"],
+"harp-sponge":["sponge-branch","harp"],"azure-vase-sponge":["sponge-vase","pores"],"stinging-sponge":["spiked-sponge","spikes"],"golf-ball-sponge":["sponge-orb","dimples"],
+"grooved-brain-coral":["brain-coral","maze"],"table-coral":["table-coral","table"],"pulsing-xenia":["pulsing-coral","pulses"],"sea-pen":["sea-pen","feathers"],"sun-coral":["polyp-coral","polyps"],
+"olympia-oyster":["fan-shell","shell-ridges"],"blue-mud-oyster":["layered-shell","layers"],"suminoe-oyster":["ringed-shell","growth-rings"]
 };
 function renderSpeciesStructures(speciesId, light, mid, deep) {
  const form = SPECIES_ANATOMY[speciesId]?.[1];
@@ -480,14 +480,15 @@ export function renderCreature2D5D(creature, options = {}) {
     : "";
   // Keep the companion expressive, but let the biological silhouette lead.
   // Keep Lumi and the other companions expressive; biological details remain species-led.
-  const eyes = appearance.eyeStyle === "spark"
+  const nonFacialBiology = primaryIsPlant || primaryIsFungi || species.some(id => id.includes("sponge") || id.includes("coral") || id.includes("oyster") || id.includes("mussel") || id.includes("clam"));
+  const eyes = nonFacialBiology ? "" : appearance.eyeStyle === "spark"
     ? '<path d="M124 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z M174 119 l2 3 3 1 -3 2 -2 3 -2 -3 -3 -2 3 -1z" fill="#49394d" opacity=".9"/>'
     : stage === "baby"
       ? '<ellipse cx="126" cy="121" rx="6.2" ry="7.4" fill="#49394d"/><ellipse cx="174" cy="121" rx="6.2" ry="7.4" fill="#49394d"/><circle cx="128" cy="118.5" r="2" fill="#fff"/><circle cx="176" cy="118.5" r="2" fill="#fff"/>'
       : stage === "juvenile"
         ? '<ellipse cx="126" cy="121" rx="4.8" ry="5.8" fill="#49394d"/><ellipse cx="174" cy="121" rx="4.8" ry="5.8" fill="#49394d"/><circle cx="127.4" cy="119.5" r="1.5" fill="#fff"/><circle cx="175.4" cy="119.5" r="1.5" fill="#fff"/>'
         : '<path d="M119 120 Q126 113 133 120 Q126 126 119 120Z M167 120 Q174 113 181 120 Q174 126 167 120Z" fill="#49394d"/><circle cx="127" cy="119" r="1.5" fill="#fff"/><circle cx="175" cy="119" r="1.5" fill="#fff"/>';
-  const mouth = '<path d="M142 148 Q150 155 158 148" fill="none" stroke="#704e66" stroke-width="2.7" stroke-linecap="round"/>';
+  const mouth = nonFacialBiology ? "" : '<path d="M142 148 Q150 155 158 148" fill="none" stroke="#704e66" stroke-width="2.7" stroke-linecap="round"/>';
 
   let body;
   const hasCoral = species.some(id => id.includes("coral"));
@@ -497,12 +498,50 @@ export function renderCreature2D5D(creature, options = {}) {
   const hasCrinoid = species.some(id => id.includes("lily"));
   /* The primary inherited species owns the silhouette. Secondary biology adds features, never overwrites the core body plan. */
   const biologicalBodyShape = speciesProfile?.[0] || (primaryIsJelly ? "bell" : primaryIsPlant ? "pod" : primaryIsFungi ? "cluster" : primary.includes("coral") ? "coral" : primary.includes("sponge") ? "sponge" : (primary.includes("oyster") || primary.includes("mussel") || primary.includes("clam")) ? "shell" : primary.includes("squirt") ? "vase" : (primary.includes("lily") || primary.includes("crinoid")) ? "crinoid" : appearance.bodyShape);
-  if (biologicalBodyShape === "coral") {
+  if (biologicalBodyShape === "coral" || biologicalBodyShape === "brain-coral") {
     body = '<g fill="none" stroke="' + deep + '" stroke-width="17" stroke-linecap="round"><path d="M150 185 L150 122 M150 151 Q116 135 106 103 M150 145 Q183 126 195 91 M128 140 Q109 119 112 92 M172 132 Q187 111 181 83"/></g><g fill="' + mid + '"><circle cx="106" cy="101" r="13"/><circle cx="195" cy="89" r="14"/><circle cx="112" cy="90" r="10"/><circle cx="181" cy="81" r="11"/></g>';
+  } else if (biologicalBodyShape === "table-coral") {
+    body = '<path d="M143 185 L143 117 Q120 102 105 91 M157 185 L157 117 Q180 102 195 91" fill="none" stroke="' + deep + '" stroke-width="13" stroke-linecap="round"/><path d="M72 91 Q150 53 228 91 Q150 119 72 91Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="3"/>';
+  } else if (biologicalBodyShape === "pulsing-coral" || biologicalBodyShape === "polyp-coral") {
+    body = '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="3">' + Array.from({length:7},(_,i)=>'<circle cx="' + (82+i*22) + '" cy="' + (135+(i%2)*14) + '" r="' + (16+(i%3)*3) + '"/>').join("") + '</g>';
+  } else if (biologicalBodyShape === "sea-pen") {
+    body = '<path d="M150 207 Q125 145 150 43 Q175 145 150 207Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="3"/><path d="M150 68 Q110 90 104 112 M150 92 Q190 111 196 132 M150 118 Q111 138 107 160 M150 145 Q188 164 192 181" fill="none" stroke="' + light + '" stroke-width="7" stroke-linecap="round"/>';
+  } else if (biologicalBodyShape === "sponge-vase") {
+    body = '<path d="M121 205 Q98 175 111 123 Q116 92 131 69 L169 69 Q184 92 189 123 Q202 175 179 205Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/><ellipse cx="150" cy="72" rx="20" ry="8" fill="#f8ffff" stroke="' + deep + '" stroke-width="3"/>';
+  } else if (biologicalBodyShape === "sponge-branch") {
+    body = '<path d="M150 202 L150 115 M150 150 Q112 133 101 87 M150 164 Q188 143 203 96 M122 136 Q106 113 116 77 M178 136 Q194 113 184 77" fill="none" stroke="' + mid + '" stroke-width="18" stroke-linecap="round"/>';
+  } else if (biologicalBodyShape === "spiked-sponge") {
+    body = '<path d="M150 203 Q88 190 94 128 Q100 66 150 61 Q200 66 206 128 Q212 190 150 203Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="3"/><g stroke="' + deep + '" stroke-width="5" stroke-linecap="round">' + Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return '<path d="M' +(150+Math.cos(a)*54)+' '+(132+Math.sin(a)*56)+' l'+(Math.cos(a)*19)+' '+(Math.sin(a)*19)+'"/>';}).join("") + '</g>';
+  } else if (biologicalBodyShape === "sponge-orb") {
+    body = '<circle cx="150" cy="132" r="70" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/>';
+  } else if (biologicalBodyShape === "flytrap") {
+    body = '<path d="M150 204 Q143 157 150 126" fill="none" stroke="' + deep + '" stroke-width="13" stroke-linecap="round"/><path d="M150 132 Q91 118 87 62 Q133 56 150 112 Q167 56 213 62 Q209 118 150 132Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/>';
+  } else if (biologicalBodyShape === "pitcher") {
+    body = '<path d="M119 83 Q150 55 181 83 L175 190 Q150 214 125 190Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/><path d="M108 82 Q150 57 192 82 Q182 101 150 96 Q118 101 108 82Z" fill="' + light + '" stroke="' + deep + '" stroke-width="4"/>';
+  } else if (biologicalBodyShape === "cobra") {
+    body = '<path d="M150 207 Q130 164 145 123 Q113 98 121 59 Q150 29 179 59 Q187 98 155 123 Q170 164 150 207Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/><path d="M121 78 Q150 45 179 78" fill="none" stroke="' + light + '" stroke-width="8"/>';
+  } else if (biologicalBodyShape === "sundew") {
+    body = '<path d="M150 179 Q91 194 73 147 Q108 143 150 165 Q192 143 227 147 Q209 194 150 179Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="3"/><path d="M150 170 Q150 110 150 75" stroke="' + deep + '" stroke-width="7" fill="none"/>';
+  } else if (biologicalBodyShape.startsWith("anemone-")) {
+    const crown = biologicalBodyShape === "anemone-column" ? "M105 142 Q105 91 150 91 Q195 91 195 142" : "M83 137 Q95 83 150 83 Q205 83 217 137";
+    body = '<path d="M116 206 Q101 170 111 135 L189 135 Q199 170 184 206Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/><path d="' + crown + '" fill="' + light + '" stroke="' + deep + '" stroke-width="4"/>';
+  } else if (biologicalBodyShape === "veil-mushroom" || biologicalBodyShape === "toothed-fungus" || biologicalBodyShape === "gilled-mushroom" || biologicalBodyShape === "mane-fungus" || biologicalBodyShape === "nest-fungus") {
+    const cap = biologicalBodyShape === "mane-fungus" ? "M72 125 Q91 40 150 68 Q209 40 228 125 Q150 153 72 125Z" : biologicalBodyShape === "nest-fungus" ? "M91 139 Q99 83 150 91 Q201 83 209 139 Q150 164 91 139Z" : "M78 126 Q88 48 150 58 Q212 48 222 126 Q150 151 78 126Z";
+    body = '<path d="M137 124 Q127 169 128 205 L172 205 Q173 169 163 124Z" fill="' + light + '" stroke="' + deep + '" stroke-width="3"/><path d="' + cap + '" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/>';
+  } else if (biologicalBodyShape === "succulent-rosette" || biologicalBodyShape === "jaw-succulent" || biologicalBodyShape === "leaf-succulent") {
+    body = '<g fill="' + mid + '" stroke="' + deep + '" stroke-width="3">' + Array.from({length:9},(_,i)=>{const a=i*Math.PI*2/9,x=150+Math.cos(a)*28,y=145+Math.sin(a)*20;return '<path d="M150 151 Q'+(x+Math.cos(a)*38)+' '+(y+Math.sin(a)*38)+' '+(x+Math.cos(a)*15)+' '+(y+Math.sin(a)*14)+' Q150 165 150 151Z"/>';}).join("") + '<ellipse cx="150" cy="145" rx="27" ry="24"/></g>';
+  } else if (biologicalBodyShape === "pearl-succulent") {
+    body = '<path d="M150 190 Q140 137 112 99 M150 190 Q160 137 188 99 M150 190 L150 83" fill="none" stroke="' + deep + '" stroke-width="6"/><g fill="' + mid + '" stroke="' + deep + '" stroke-width="2">' + [[112,99],[188,99],[150,83],[130,137],[170,137]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="16"/>').join("") + '</g>';
+  } else if (biologicalBodyShape === "stone-succulent") {
+    body = '<path d="M93 166 Q88 99 128 76 Q150 63 172 76 Q212 99 207 166 Q150 199 93 166Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/><path d="M150 75 L150 169" stroke="' + light + '" stroke-width="5"/>';
+  } else if (biologicalBodyShape === "layered-shell" || biologicalBodyShape === "ringed-shell" || biologicalBodyShape === "fan-shell") {
+    body = '<path d="M66 173 Q76 73 150 49 Q224 73 234 173 Q193 208 150 202 Q107 208 66 173Z" fill="' + mid + '" stroke="' + deep + '" stroke-width="4"/><g fill="none" stroke="' + light + '" stroke-width="4" opacity=".8">' + Array.from({length:8},(_,i)=>'<path d="M150 57 Q'+(89+i*17)+' 123 '+(83+i*19)+' 177"/>').join("") + '</g>';
+  } else if (biologicalBodyShape === "coral") {
+    body = '<g fill="none" stroke="' + deep + '" stroke-width="17" stroke-linecap="round"><path d="M150 185 L150 122 M150 151 Q116 135 106 103 M150 145 Q183 126 195 91 M128 140 Q109 119 112 92 M172 132 Q187 111 181 83"/></g>';
   } else if (biologicalBodyShape === "sponge") {
     body = '<path d="M105 180 Q91 153 102 111 Q107 69 150 65 Q193 69 198 111 Q209 153 195 180 Q150 204 105 180Z"/>';
   } else if (biologicalBodyShape === "shell") {
-    body = '<path d="M65 167 Q73 75 150 54 Q227 75 235 167 Q204 202 150 203 Q96 202 65 167Z"/><path d="M150 58 L150 195 M117 69 Q106 128 106 184 M183 69 Q194 128 194 184 M91 91 Q83 142 91 178 M209 91 Q217 142 209 178" fill="none" stroke="' + deep + '" stroke-width="4" opacity=".55"/>';
+    body = '<path d="M65 167 Q73 75 150 54 Q227 75 235 167 Q204 202 150 203 Q96 202 65 167Z"/>';
   } else if (biologicalBodyShape === "vase") {
     body = '<path d="M126 55 Q132 88 112 111 Q91 145 111 181 Q150 204 189 181 Q209 145 188 111 Q168 88 174 55Z"/>';
   } else if (biologicalBodyShape === "crinoid") {
