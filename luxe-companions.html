@@ -598,11 +598,34 @@ function luxeMakeOffspringEgg(pa,pb){
 function renderBreedingStudio(){
  const aSel=document.getElementById('breed-parent-a'),bSel=document.getElementById('breed-parent-b');if(!aSel||!bSel)return;
  const adults=luxeGetAdultCompanions(),opts=adults.map(x=>'<option value="'+luxeEscape(x.id)+'">'+luxeEscape(x.creature.name||'Unnamed adult')+'</option>').join(''),empty='<option value="">'+(adults.length?'Choose an adult companion':'No adult companions available yet')+'</option>';
- aSel.innerHTML=empty+opts;bSel.innerHTML=empty+opts;if(adults.length>1)bSel.selectedIndex=2;
- const msg=document.getElementById('breeding-message'),btn=document.getElementById('create-offspring-egg');
+ aSel.innerHTML=empty+opts;bSel.innerHTML=empty+opts;
+ if(adults.length>1)bSel.selectedIndex=2;
+ const msg=document.getElementById('breeding-message'),btn=document.getElementById('create-offspring-egg'),preview=document.getElementById('breeding-parent-preview');
  if(msg)msg.textContent=adults.length<2?'You need two adult companions before breeding. Babies and juveniles cannot be parents.':'Choose two different adults to begin.';
- const preview=document.getElementById('breeding-parent-preview');if(preview)preview.innerHTML=adults.slice(0,2).map(x=>'<div class="rounded-2xl border border-rose-100 bg-rose-50/40 p-4"><strong>'+luxeEscape(x.creature.name||'Adult companion')+'</strong><p class="text-xs text-stone-500 mt-1">Adult · Eligible parent</p></div>').join('');
- const validate=()=>{if(btn)btn.disabled=adults.length<2||!aSel.value||!bSel.value||aSel.value===bSel.value;};aSel.onchange=validate;bSel.onchange=validate;validate();
+ let previewVersion=0;
+ const updateParentPreview=async()=>{
+   const version=++previewVersion;
+   if(!preview)return;
+   const selected=[aSel.value,bSel.value].map(id=>adults.find(item=>item.id===id)).filter(Boolean);
+   if(!selected.length){preview.innerHTML='<p class="text-sm text-stone-500 sm:col-span-2">Choose two adult companions to see their current appearances.</p>';return;}
+   preview.innerHTML=selected.map((item,index)=>'<article class="luxe-parent-specimen rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-violet-50 p-4 text-center"><div class="text-xs uppercase tracking-widest text-teal-700 mb-1">Parent '+(index?'B':'A')+'</div><h4 class="font-serif text-xl text-slate-700">'+luxeEscape(item.creature.name||'Unnamed companion')+'</h4><div class="parent-creature-art min-h-36 flex items-center justify-center" data-parent-id="'+luxeEscape(item.id)+'"><span class="text-xs text-slate-500">Loading saved appearance…</span></div><p class="text-xs text-slate-600">'+luxeEscape(item.creature.biologicalIdentity?.speciesName||item.creature.biologicalIdentity?.speciesId||item.creature.biologicalIdentity?.primary||'Unknown species')+'</p><p class="text-xs text-slate-500 mt-1">Adult · '+luxeEscape(item.creature.growth?.ageDays??0)+' days old</p></article>').join('');
+   try{
+     const biology=await (window.luxeCreatureRendererPromise||(window.luxeCreatureRendererPromise=import('./luxe-biology-engine/creature-generator.js')));
+     if(version!==previewVersion)return;
+     selected.forEach(item=>{
+       const target=preview.querySelector('[data-parent-id="'+CSS.escape(String(item.id))+'"]');
+       if(!target)return;
+       const rendered=biology.renderCreature2D5D(item.creature,{animate:false});
+       const svgStart=rendered.indexOf('<svg'),svgEnd=rendered.indexOf('</svg>',svgStart);const svg=svgStart>=0&&svgEnd>=0?rendered.slice(svgStart,svgEnd+6):'';
+       target.innerHTML=svg||'<span class="text-xs text-rose-600">Appearance preview unavailable</span>';
+     });
+   }catch(error){
+     console.error('Parent appearance preview could not be rendered.',error);
+     if(version===previewVersion)preview.querySelectorAll('.parent-creature-art').forEach(el=>el.innerHTML='<span class="text-xs text-rose-600">Could not load this companion’s saved appearance.</span>');
+   }
+ };
+ const validate=()=>{if(btn)btn.disabled=adults.length<2||!aSel.value||!bSel.value||aSel.value===bSel.value;};
+ aSel.onchange=()=>{validate();updateParentPreview();};bSel.onchange=()=>{validate();updateParentPreview();};validate();updateParentPreview();
  if(btn)btn.onclick=()=>{const current=luxeGetAdultCompanions(),p1=current.find(x=>x.id===aSel.value),p2=current.find(x=>x.id===bSel.value);if(!p1||!p2||p1.id===p2.id){if(msg)msg.textContent='Choose two different adult companions.';return;}if(p1.creature.growth?.stage!=='adult'||p2.creature.growth?.stage!=='adult'){if(msg)msg.textContent='Only adult companions can breed.';return;}const eggs=luxeReadBreedingEggs();eggs.push(luxeMakeOffspringEgg(p1,p2));try{luxeWriteBreedingEggs(eggs);if(msg)msg.textContent='A new offspring egg has been added to Egg Nursery! ♡';}catch(e){console.error(e);if(msg)msg.textContent='The egg could not be saved. Your existing companions were not changed.';}};
 }
 function renderEggNursery(){
