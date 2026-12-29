@@ -124,10 +124,32 @@
     @media(max-width:720px){.support-grid{grid-template-columns:1fr}.mood-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:520px){body{padding:18px 13px 34px}.site-top{flex-direction:row;align-items:center;margin-bottom:24px}.site-top a{font-size:11px;padding:9px 11px}.mood-heading{margin-bottom:20px}.mood-title{font-size:40px}.mood-card,.mood-history-card,.mood-extra-card{padding:20px 17px}.mood-choices{gap:8px}.mood-choice{min-height:90px}.mood-sliders{grid-template-columns:1fr;gap:10px;padding-top:28px}.mood-actions{flex-direction:column}.mood-actions>*{width:100%}.mood-history-head{align-items:flex-start}.mood-history-head h3{font-size:24px}.mood-chart{gap:6px;padding-left:0;padding-right:0}.chart-date{font-size:9px}.mood-day{min-height:45px}.recent-heading-row{align-items:flex-start;flex-direction:column;gap:2px}}
 
-  </style>
+  
+/* Shared Luxe Lens navigation */
+.luxe-nav-wrap{position:sticky;top:10px;z-index:1000;width:min(1320px,100%);margin:0 auto 30px;padding:0 2px}
+.luxe-nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:13px 15px;border:1px solid #eadccf;border-radius:25px;background:rgba(255,250,246,.96);backdrop-filter:blur(18px);box-shadow:0 10px 28px rgba(160,125,105,.10)}
+.luxe-nav .nav-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border:1px solid #e9dfd5;border-radius:14px;background:#fffdfa;color:#766b62;text-decoration:none;white-space:nowrap;font:600 13px/1.2 Arial,sans-serif;box-shadow:0 2px 8px rgba(90,70,50,.035);transition:all .2s ease}
+.luxe-nav .nav-btn:hover{background:#fff;color:#a66f78;border-color:#d9b9b5;transform:translateY(-1px)}
+.luxe-nav .nav-btn.active{background:linear-gradient(110deg,#b99a5b,#cb9298);color:#fff;border-color:transparent}
+.luxe-nav .nav-divider{width:1px;height:25px;background:#eadccf;margin:0 5px}
+@media(max-width:760px){.luxe-nav-wrap{top:5px;margin-bottom:22px}.luxe-nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:10px;border-radius:18px;scrollbar-width:thin}.luxe-nav .nav-btn{flex:0 0 auto;min-height:40px;padding:9px 12px;font-size:12px}.luxe-nav .nav-divider{display:none}}
+
+</style>
 </head>
 <body>
-<header class="site-top"><span>♡ Katelyn's Luxe Life</span><a href="Luxe-Lens-Redesigned.html">← Back to Luxe Lens</a></header>
+<nav class="luxe-nav-wrap" aria-label="Luxe Lens navigation"><div class="luxe-nav">
+<a class="nav-btn" href="Luxe-Lens-Redesigned.html">⌂ Home</a>
+<a class="nav-btn" href="Luxe-Lens-Redesigned.html#account">♡ Account</a>
+<a class="nav-btn" href="Luxe-Lens-Redesigned.html#profile">♙ Profile</a>
+<a class="nav-btn active" href="mood-tracker-refined.html">☼ Mood Tracker</a>
+<a class="nav-btn" href="luxe-wellness-coach.html">❀ Wellness Coach</a>
+<span class="nav-divider" aria-hidden="true"></span>
+<a class="nav-btn" href="my-planner.html">▦ My Luxe Planner</a>
+<a class="nav-btn" href="Luxe-Lens-Redesigned.html#planner">☷ My Planner</a>
+<a class="nav-btn" href="my-planner.html#homework">📚 Homework</a>
+<a class="nav-btn" href="my-planner.html#shopping">🛍 Shopping List</a>
+<a class="nav-btn" href="my-planner.html#glowup">✨ Glow-Up Goals</a>
+</div></nav>
         <section class="mood-page">
           <div class="mood-heading">
             <p class="luxe-eyebrow">A MOMENT FOR YOU</p>
